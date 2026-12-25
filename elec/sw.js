@@ -1,5 +1,5 @@
 /* MUPGLOBAL SARL – MupELEC : disponible hors connexion, mise à jour automatique quand Internet est disponible */
-const CACHE = "mupglobal-elec-202612251800";
+const CACHE = "mupglobal-elec-202612251900";
 const FONTS = "mupglobal-elec-fonts";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-192.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./nacl-fast.min.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
@@ -13,7 +13,7 @@ self.addEventListener("fetch", (e) => {
   }
   if (u.origin !== location.origin) return;
   if (e.request.mode === "navigate") {
-    e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put("./index.html", cp)); } return r; }).catch(() => caches.match("./index.html")));
+    e.respondWith(fetch(e.request.url, { cache: "no-cache" }).then((r) => { if (r.redirected) return fetch(e.request); if (r.ok) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put("./index.html", cp)); } return r; }).catch(() => caches.match("./index.html")));
     return;
   }
   e.respondWith(caches.match(e.request).then((m) => m || fetch(e.request).then((r) => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, cp)); } return r; })));
