@@ -1,10 +1,11 @@
 {
- "build": "202612252100",
+ "build": "202612252300",
  "ver": "2.3",
  "notes": [
   "Essais et réception : contrôle visuel, terre, isolement, continuité, polarité, différentiels, ordre des phases",
   "Réserves, décision et procès-verbal en PDF",
   "Une mesure est « à refaire » si le circuit change",
-  "Chantier et maintenance : tâches, journal, fournitures, anomalies, garantie, visites et pannes"
+  "Chantier et maintenance : tâches, journal, fournitures, anomalies, garantie, visites et pannes",
+  "Tableau de bord, clients, suivi des projets, étages, et présentation large sur PC"
  ]
 }

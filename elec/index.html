@@ -168,6 +168,60 @@ textarea#fb{width:100%;height:200px;font:12px var(--f-mono);background:var(--bg)
 .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:50;max-width:90vw}
 .note{font-size:12.5px;color:var(--muted);margin:0}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+
+.legend .ln{stroke:var(--ink);stroke-width:1.6;fill:none}.legend text{fill:var(--ink)}
+/* ===== Tableaux larges, tuiles, planning (téléphone et PC) ===== */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border-radius:14px;padding:12px 14px;color:#fff;min-width:0}
+.tile.a{background:#1450B4}.tile.b{background:#1B7A34}.tile.c{background:#B4500A}.tile.d{background:#6330B8}
+.tile b{display:block;font:700 27px/1.15 var(--f-display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:13px;font-weight:600}.tile small{display:block;font-size:12px;opacity:.92}
+.hbar{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 66px;gap:10px;align-items:center;padding:6px 0;font-size:13.5px}
+.hbar>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbar i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--mark);min-width:2px}
+.hbar b{font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.gantt{overflow-x:auto}.gantt svg{display:block;min-width:520px;width:100%;height:auto}.gantt text{font-family:var(--f-body);fill:var(--ink)}
+.tw{overflow-x:auto}.tw table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tw th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:700;padding:8px 10px;background:var(--sunk);white-space:nowrap}
+.tw td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:middle}.tw .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw tr[data-edit-c],.tw tr[data-cli],.tw tr[data-edit-r]{cursor:pointer}.tw tbody tr:hover{background:var(--bg)}.tw tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.lk{border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:700;color:var(--ink);text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.side-pc,.pcsel,.pc-only{display:none}
+.tw select{min-height:36px;padding:5px 8px;font-size:14px;width:auto}
+@media (max-width:999px){.g2{display:grid;gap:14px}}
+:root{--mark:#1D62C9}@media (prefers-color-scheme:dark){:root{--mark:#5B93EA}}
+/* ===== Présentation PC ===== */
+@media screen and (min-width:1000px) and (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#EDF1F8;--sunk:#E1E8F3;--line:#D2DBE8;--accent:#1450B4;--accent-soft:#DFE9FA;--ink:#0F1B33;--muted:#52607A}}
+@media screen and (min-width:1000px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#7FAEF5;--accent-ink:#0A1428;--accent-soft:#1B2C4C}}
+@media screen and (min-width:1000px){
+  :root{--head:#0B1B3D;--head-muted:#AEBEDD;--nav-h:0px}
+  .side-pc{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:236px;background:#0B1B3D;color:#E8EEFA;overflow-y:auto;z-index:22;scrollbar-width:thin;scrollbar-color:#33486F transparent}
+  .side-pc .lg{display:flex;gap:11px;align-items:center;padding:14px 14px 12px;position:sticky;top:0;background:#0B1B3D;z-index:1}
+  .side-pc .lg img{width:46px;height:46px;border-radius:9px;flex:none}.side-pc .lg b{display:block;font:800 19px/1.1 var(--f-display)}.side-pc .lg small{color:#AEBEDD;font-size:12px}
+  .side-pc h4{margin:14px 16px 4px;font-size:12px;font-weight:600;color:#AEBEDD}
+  .side-pc a{display:flex;align-items:center;gap:10px;margin:1px 8px;padding:7px 9px;border-radius:8px;color:#E8EEFA;text-decoration:none;font-size:14px;font-weight:600}
+  .side-pc a svg{width:18px;height:18px;flex:none}.side-pc a:hover{background:#1A2E5A}.side-pc a[aria-current]{background:#1B7A34;color:#fff}
+  .side-pc a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+  .side-pc .ft{padding:14px 16px;font-size:12px;color:#AEBEDD;margin-top:auto}
+  .app{max-width:none;margin:0 0 0 236px}
+  header.top .in{max-width:1500px;margin:0;padding-block:12px}.gut{padding-left:24px;padding-right:24px}
+  .wires,nav.tabs,.fab,.ph-only,.sg-calc,.sg-sch{display:none!important}.pc-only{display:block}
+  .pcsel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--head-muted)}.pcsel select{width:300px;min-height:40px;padding:6px 10px;font-size:14px;background:#1A2E5A;color:#fff;border-color:#33486F}
+  main{padding-block:20px 40px}.view{gap:16px;max-width:1500px}
+  input,select{font-size:15px;min-height:40px;padding:8px 10px}.card{border-radius:12px;padding:16px}
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.tile{padding:14px 18px}.tile b{font-size:32px}
+  .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.g2.w{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
+  .g2>div{display:grid;gap:16px;min-width:0}.g2>.card{display:block}
+  .v-accueil,.v-projet{display:block;columns:2;column-gap:16px}.v-accueil>*,.v-projet>*{break-inside:avoid;margin-bottom:16px}
+  .v-accueil>.card:has(+.kpis){column-span:all}.btns.grow>button,.btns.grow>a.btnlink{flex:0 1 auto!important;min-width:150px}
+  .v-accueil>.kpis{column-span:all;grid-template-columns:repeat(6,minmax(0,1fr))}.v-projet>a.btnlink{display:flex}
+  .list{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}.res{grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:12px}
+  .v-calculs{grid-template-columns:repeat(auto-fit,minmax(440px,1fr));align-items:start}.v-calculs>.res,.v-calculs>.list,.v-calculs>#ccRes,.v-calculs>.empty,.v-calculs>.note,.v-calculs>.full{grid-column:1/-1}
+  .v-devis{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto auto 1fr;align-items:start}.v-devis>*{grid-column:2}.v-devis>:nth-child(2){grid-column:1;grid-row:1/span 4}.dv{grid-template-columns:minmax(0,1fr) 110px 100px}.dv .t{grid-column:3;grid-row:1}
+  .v-essais,.v-chantier,.v-maint{max-width:1200px}
+  .cadw svg{height:66vh}.schwrap{max-height:74vh}.cadl{grid-template-columns:repeat(4,1fr)}
+  .sheet{top:6vh;bottom:auto;margin:0 auto;width:660px;max-height:86vh;border-radius:16px;padding-top:18px}.sheet .in{max-width:none}.grab{display:none}
+  .toast{bottom:28px}
+}
 </style>
 <style>
 @media screen{#print{display:none}}
@@ -210,6 +264,7 @@ textarea#fb{width:100%;height:200px;font:12px var(--f-mono);background:var(--bg)
 <body>
 
 
+<aside class="side-pc" id="side" aria-label="Menu"></aside>
 <div class="app">
 <header class="top gut">
   <div class="in">
@@ -218,6 +273,7 @@ textarea#fb{width:100%;height:200px;font:12px var(--f-mono);background:var(--bg)
       <h1 id="hdTitle">MupELEC™</h1>
       <div class="wires" aria-hidden="true"><i style="background:#9A5E36"></i><i style="background:#555"></i><i style="background:#8A949C"></i><i style="background:#3B7BC8"></i><i style="background:linear-gradient(90deg,#3E8E3E 50%,#E2C33B 50%)"></i></div>
     </div>
+    <label class="pcsel">Projet ouvert <select id="pcProj"></select></label>
     <button class="iconbtn" id="btnReport" type="button" aria-label="Partager le rapport complet" title="Partager le rapport">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg>
     </button>
@@ -294,7 +350,7 @@ const PROFILS={
 };
 const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
 const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
-const BUILD='202612252100';
+const BUILD='202612252300';
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -379,7 +435,7 @@ const bgH=g=>{let m=0;for(let i=1;i<g.l.length;i+=2)m=Math.max(m,g.l[i]);return 
 function cadFit(){const b=cadBox(),m=.8,w=Math.max(4,b[2]-b[0]+2*m),h=Math.max(3,b[3]-b[1]+2*m),el=$('cadSvg'),ra=el?el.clientHeight/el.clientWidth:1;const W=Math.max(w,h/ra);cad.v={x:(b[0]+b[2])/2-W/2,y:(b[1]+b[3])/2-W*ra/2,w:W}}
 /* Première implantation : pièces côte à côte à l'échelle, symboles répartis. À corriger ensuite selon le plan réel. */
 function cadAuto(){
-  let x=0,y=0,H=0;S.rooms.forEach(r=>{if(r.px==null){const w=+r.L||3,h=+r.W||3;if(x+w>16&&x>0){x=0;y+=H+.6;H=0}r.px=r3(x);r.py=r3(y);x+=w+.6;H=Math.max(H,h)}});
+  let x=0,y=0,H=0,fe=-1;[...S.rooms].sort((a,b)=>a.e-b.e).forEach(r=>{if(r.px==null){const w=+r.L||3,h=+r.W||3;if(S.etg.length>1&&r.e!==fe){if(fe>=0){x=0;y+=H+2;H=0}fe=r.e;S.cad.e.push({t:'txt',x:0,y:r3(y-.35),r:0,c:-1,s:S.etg[fe]})}if(x+w>16&&x>0){x=0;y+=H+.6;H=0}r.px=r3(x);r.py=r3(y);x+=w+.6;H=Math.max(H,h)}});
   const E=S.cad.e;S.rooms.forEach((r,i)=>{const w=+r.L||3,h=+r.W||3,X=r.px,Y=r.py,n=+r.lum||0,P=(t,a,b,o={})=>E.push(Object.assign({t,x:r3(X+a),y:r3(Y+b),r:0,c:-1,s:''},o));
     if(n){const cols=Math.max(1,Math.min(n,Math.round(Math.sqrt(n*w/h)))),rows=Math.ceil(n/cols);for(let k=0;k<n;k++){const c=k%cols,q=Math.floor(k/cols),m=q===rows-1?n-cols*(rows-1):cols;P('lum',w*(c+.5)/m,h*(q+.5)/rows)}}
     for(let k=0;k<(+r.int||0);k++)P('int',Math.min(w-.2,.5+k*.4),h-.15);
@@ -584,7 +640,7 @@ function eclOf(r){const A=(+r.L||0)*(+r.W||0),m=[['E','éclairement visé'],['F'
 function vEcl(){
   if(!S.rooms.length)return '<div class="empty">Aucune pièce.<br>Ajoutez vos pièces dans l\'onglet Pièces.</div>';
   return `<div class="card"><h3>Étude d'éclairage</h3><p class="note" style="margin:0">N = (E × A) / (F × CU × FM). Relevez le flux et le coefficient d'utilisation dans la fiche du luminaire, et l'éclairement dans votre cahier des charges. Le logiciel n'invente pas ces valeurs.</p></div>
-  <div class="list">${S.rooms.map((r,i)=>{const e=eclOf(r);return `<button class="item" type="button" data-edit-r="${i}"><span class="num">${pad2(i+1)}</span><span style="min-width:0"><b>${esc(r.name)}</b><small>${e.miss?(e.any?'À renseigner : '+e.miss.join(', '):'Non calculé : touchez pour saisir les données'):`${fr(e.N)} luminaire${e.N>1?'s':''} nécessaire${e.N>1?'s':''}, ${e.n} prévu${e.n>1?'s':''} · ${fr(e.Eo)} lux obtenus pour ${fr(+r.E)} visés`}</small></span><span class="side"><span class="pill ${e.miss?'warn':e.ok?'ok':'bad'}">${e.miss?'Données':e.ok?'Suffisant':'Insuffisant'}</span></span></button>`}).join('')}</div>
+  <div class="list">${S.rooms.map((r,i)=>{const e=eclOf(r);return `<button class="item" type="button" data-edit-r="${i}"><span class="num">${pad2(i+1)}</span><span style="min-width:0"><b>${esc(rName(r))}</b><small>${e.miss?(e.any?'À renseigner : '+e.miss.join(', '):'Non calculé : touchez pour saisir les données'):`${fr(e.N)} luminaire${e.N>1?'s':''} nécessaire${e.N>1?'s':''}, ${e.n} prévu${e.n>1?'s':''} · ${fr(e.Eo)} lux obtenus pour ${fr(+r.E)} visés`}</small></span><span class="side"><span class="pill ${e.miss?'warn':e.ok?'ok':'bad'}">${e.miss?'Données':e.ok?'Suffisant':'Insuffisant'}</span></span></button>`}).join('')}</div>
   <p class="note">Calcul moyen simplifié. L'uniformité et l'éblouissement se vérifient par une étude photométrique.</p>`}
 /* ================= Essais et réception (lot 07) =================
    Une mesure = valeur, unité, date, appareil, technicien, critère, résultat, observation. Une mesure faite avant une modification du circuit est « à refaire ». */
@@ -739,6 +795,7 @@ function vChantier(){
     <div class="fgrid" style="margin-top:12px">${fld('h_chef','Chef de chantier',c.chef,'text','full')}${fld('h_deb','Début',c.deb,'date')}${fld('h_fin','Fin prévue',c.fin,'date')}</div></div>
   ${secX('task','Tâches',c.tasks.map((t,i)=>rowB('task',i,t.n,[t.q,t.b?'fin '+dFr(t.b):'',t.h?fr(t.h)+' h':''].filter(Boolean).join(' · ')||'À compléter',t.p>=100?pl('ok','Terminée'):t.b&&t.b<d?pl('bad',fr(t.p)+' % · retard'):pl('warn',fr(t.p)+' %'))),'Aucune tâche.')}
   ${c.tasks.length?'':'<button type="button" data-act="chstd" style="width:100%">Proposer les étapes d\'un chantier électrique</button>'}
+  ${(g=>g?`<div class="card"><h2 style="margin-bottom:10px">Planning</h2>${g}</div>`:'')(gantt(c.tasks.map(t=>({n:t.n,a:t.a,b:t.b,p:t.p,late:t.p<100&&t.b&&t.b<d}))))}
   ${secX('jour','Journal de chantier',c.jour.map((j,i)=>[j,i]).sort((a,b)=>a[0].d<b[0].d?1:-1).slice(0,60).map(([j,i])=>rowB('jour',i,dFr(j.d),j.s,j.h?pl('ok',fr(j.h)+' h'):'')),'Aucune journée enregistrée.')}
   <div class="card"><h2>Fournitures</h2><p class="sub">Quantités prévues au devis, reçues et utilisées. Touchez une ligne pour la mettre à jour.</p>
     ${F.map((f,i)=>`<button type="button" data-fo="${i}" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 0;background:transparent;font-weight:400"><b style="font-weight:600">${esc(f.n)}</b><br><span class="sub" style="margin:0;display:inline">${f.old?'Absent du devis actuel · ':`Prévu ${fr(f.q)} ${f.un} · `}reçu ${fr(f.r)} · utilisé ${fr(f.u)}</span>${f.u>f.r?' '+pl('bad','Utilisé > reçu'):!f.old&&f.u>f.q?' '+pl('warn','Dépassement'):''}</button>`).join('')}
@@ -759,7 +816,7 @@ function vMaint(){
 }
 function workCard(){const s=chSum(S.ch),m=mtSum(S.mt),D=dues();
   return `<div class="card"><h2>Chantier et maintenance</h2><p class="sub" style="margin-bottom:12px">${S.ch.tasks.length?`Avancement ${fr(s.pct)} %${s.late.length?`, ${s.late.length} tâche${s.late.length>1?'s':''} en retard`:''}`:'Chantier non planifié'} · ${m.st[1].toLowerCase()}${m.open.length?` · ${m.open.length} panne${m.open.length>1?'s':''} à traiter`:''}</p><div class="btns grow"><a class="btnlink" href="#chantier" style="flex:1">Chantier</a><a class="btnlink" href="#maint" style="flex:1">Maintenance</a></div>
-    ${D.length?`<h3 style="margin-top:16px">Échéances, tous projets</h3>${D.slice(0,12).map(x=>`<button type="button" data-due="${x.id}:${x.r}" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:8px 0;font-weight:400"><b style="font-weight:600;color:${x.late?'var(--bad)':'inherit'}">${dFr(x.d)}${x.late?' · en retard':''}</b> ${x.t}${x.x?' : '+esc(short(x.x,50)):''}<br><span class="sub" style="margin:0">${esc(x.p)}</span></button>`).join('')}${D.length>12?`<p class="note">Et ${D.length-12} autres.</p>`:''}`:''}</div>`}
+    ${D.length?`<h3 style="margin-top:16px">Échéances, tous projets</h3>${dueRows(D,12)}`:''}</div>`}
 /* ---- saisie ---- */
 function xEdit(k,i){
   if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');
@@ -791,6 +848,12 @@ function mtHTML(){const m=S.mt,s=mtSum(m),d=today();
   <h2>2. Pannes et interventions</h2>${tb(['Date','Panne','Cause','Intervention','Pièces','Technicien','Coût','État'],[...m.pan].sort((a,b)=>a.d<b.d?-1:1).map(p=>[dFr(p.d),esc(p.s),esc(p.c)||'—',esc(p.a)||'—',esc(p.r)||'—',esc(p.q)||'—',p.m?`${fr(p.m,2)} ${esc(S.devis.dev)}`:'—',p.l?'Résolue':'<b>À traiter</b>']),'Aucune intervention enregistrée.')}
   <h2>3. Tableau électrique</h2>${tb(['Différentiel','Circuits'],R.diffs.map(x=>[`${x.id} · ${x.poles} ${x.cal} A type ${x.type}`,x.circ.map(y=>`${pad2(y.i+1)} ${esc(y.c.name)} (${y.curve}${y.In})`).join(' · ')]),'Aucun circuit.')}
   <p>Après toute modification de l'installation, refaites les mesures concernées avant la remise en service.</p><p class="pr-mut">${respMention()}</p>`}
+/* Clients : mêmes contrôles stricts */
+const PHASES=[['Étude','warn'],['Devis envoyé','warn'],['Accepté','ok'],['Chantier','warn'],['Terminé','ok'],['Sans suite','bad']];
+const CTYPE={ent:'Entreprise',par:'Particulier',ins:'Institution'};
+const isCid=k=>/^k[a-z0-9]{4,24}$/.test(String(k));
+const cleanCli=c=>{c=c&&typeof c==='object'?c:{};return {n:str(c.n,80),t:oneOf(c.t,Object.keys(CTYPE),'ent'),ct:str(c.ct,80),tel:String(c.tel||'').replace(/[^0-9+ ]/g,'').slice(0,20),mail:str(c.mail,100),adr:str(c.adr,120),note:str(c.note,300)}};
+function cleanClis(o){const r={};if(o&&typeof o==='object')for(const k of Object.keys(o).slice(0,1000)){const v=isCid(k)&&cleanCli(o[k]);if(v&&v.n.trim())r[k]=v}return r}
 /* Profil créé par l'utilisateur : mêmes contrôles stricts que les projets */
 function cleanProf(o){
   if(!o||typeof o!=='object')return null;const q=o.p&&typeof o.p==='object'?o.p:{},p={};
@@ -803,14 +866,15 @@ function fix(p){
   p=p&&typeof p==='object'?p:{};const b=BLANK(),t=p.terre||{},dv=p.devis||{},sr=p.src&&typeof p.src==='object'?p.src:{},z=(v,a,m)=>{const q=clampN(v,0,m,0);return q>0?Math.max(a,q):0};
   // Référentiel : profil intégré, ou copie figée du profil utilisateur au moment du choix
   const own=isPid(p.ref)?cleanProf(p.refc):null,known=Object.prototype.hasOwnProperty.call(PROFILS,p.ref);
+  const etg=(Array.isArray(p.etg)?p.etg:[]).slice(0,40).map(x=>str(x,40).trim()||'Étage');if(!etg.length)etg.push('Rez-de-chaussée');
   return {ref:known?p.ref:own?p.ref:'nf2024',refc:known?null:own,refx:(p.refx||(p.ref&&!known&&!own))?1:0,usage:oneOf(p.usage,Object.keys(USAGE),'logement'),pos:oneOf(p.pos,['public','prive'],'public'),
     name:str(p.name??b.name,120)||'Projet',lieu:str(p.lieu??b.lieu,120),auteur:str(p.auteur??b.auteur,120),
     alim:oneOf(p.alim,['mono','tri'],'mono'),pose:oneOf(p.pose,['B','C'],'B'),temp:oneOf(p.temp,['25','30','35','40','45'],'30'),
-    ks:(p.ks==null||p.ks==='auto')?'auto':String(clampN(p.ks,0.3,1,0.8)),res:clampN(p.res,0,100,20),lbr:clampN(p.lbr,1,1000,15),tabRoom:clampI(p.tabRoom,0,59,0),
+    ks:(p.ks==null||p.ks==='auto')?'auto':String(clampN(p.ks,0.3,1,0.8)),res:clampN(p.res,0,100,20),lbr:clampN(p.lbr,1,1000,15),tabRoom:clampI(p.tabRoom,0,199,0),cli:isCid(p.cli)?p.cli:'',phase:clampI(p.phase,0,5,0),etg,
     circuits:(Array.isArray(p.circuits)?p.circuits:[]).slice(0,60).map(c=>{c=c&&typeof c==='object'?c:{};return {name:str(c.name,80)||'Circuit',
       type:Object.prototype.hasOwnProperty.call(TYPES,c.type)?c.type:'autre',n:clampI(c.n,0,99,1),pu:clampN(c.pu,0,100000,0),L:clampN(c.L,0,1000,0),ph:oneOf(c.ph,['auto','L1','L2','L3'],'auto'),
       dem:oneOf(c.dem,Object.keys(DEM),'direct'),kd:z(c.kd,1,12),cos:z(c.cos,0.3,1),eta:z(c.eta,0.3,1)}}),
-    rooms:(Array.isArray(p.rooms)?p.rooms:[]).slice(0,60).map(r=>{r=r&&typeof r==='object'?r:{};return {name:str(r.name,60)||'Pièce',L:clampN(r.L,0,100,3),W:clampN(r.W,0,100,3),
+    rooms:(Array.isArray(p.rooms)?p.rooms:[]).slice(0,200).map(r=>{r=r&&typeof r==='object'?r:{};return {name:str(r.name,60)||'Pièce',e:clampI(r.e,0,etg.length-1,0),L:clampN(r.L,0,100,3),W:clampN(r.W,0,100,3),
       lum:clampI(r.lum,0,99,0),int:clampI(r.int,0,99,0),pc:clampI(r.pc,0,99,0),spe:str(r.spe,120),E:z(r.E,1,5000),F:z(r.F,10,200000),cu:z(r.cu,0.05,1.5),fm:z(r.fm,0.1,1),...(r.px!=null&&isFinite(r.px)&&isFinite(r.py)?{px:r3(clampN(r.px,-2000,2000,0)),py:r3(clampN(r.py,-2000,2000,0))}:{})}}),
     ch:cleanWork(p.ch,'ch'),mt:cleanWork(p.mt,'mt'),
     ctl:cleanCtl(p.ctl,Array.isArray(p.circuits)?Math.min(60,p.circuits.length):0),
@@ -825,6 +889,7 @@ for(const k of Object.keys(DB.list))DB.list[k]=fix(DB.list[k]);
 PR=cleanPR(PR);
 function cleanProfs(o){const r={};if(o&&typeof o==='object')for(const k of Object.keys(o).slice(0,30)){const v=isPid(k)&&cleanProf(o[k]);if(v)r[k]=v}return r}
 DB.profils=cleanProfs(DB.profils);
+DB.clients=cleanClis(DB.clients);
 DB.issuer=Object.assign({name:'',adr:'',tel:'',rccm:''},DB.issuer&&typeof DB.issuer==='object'?DB.issuer:{});
 for(const k of ['name','adr','tel','rccm'])DB.issuer[k]=str(DB.issuer[k],120);
 let S=DB.list[DB.cur];
@@ -1087,32 +1152,144 @@ const ICON={
   devis:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>'
 };
 const TABS=[['accueil','Accueil'],['circuits','Circuits'],['pieces','Pièces'],['calculs','Calculs'],['schemas','Schémas'],['devis','Devis']];
-const ROUTES=['accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint'];
+const ROUTES=['accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint','bord','projets','clients'];
 $('tabs').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</a>`).join('');
 let route='accueil',calcSeg='circuits',schSeg='unif',cxSel=0;
 const zoom={unif:1,plan:1,cx:1};
 function go(){
-  const h=(location.hash||'').slice(1);route=ROUTES.includes(h)?h:'accueil';
-  const tab=['projet','essais','chantier','maint'].includes(route)?'accueil':route;
+  const h=(location.hash||'').slice(1);route=ROUTES.includes(h)?h:PC.matches?'bord':'accueil';
+  const tab=['projet','essais','chantier','maint','bord','projets','clients'].includes(route)?'accueil':route;
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   render();window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',go);
+
+/* ================= Clients, étages, tableau de bord et présentation PC =================
+   Une seule application : la mise en page large s'active à partir de 1000 px. Les calculs restent dans compute(). */
+const PC=matchMedia('(min-width:1000px)');
+const cliOf=p=>Object.prototype.hasOwnProperty.call(DB.clients,p.cli)?DB.clients[p.cli]:null;
+const cliOpts=()=>[['','Aucun client choisi'],...Object.entries(DB.clients).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')).map(([k,c])=>[k,esc(c.n)])];
+const rName=r=>(S.etg.length>1?(S.etg[r.e]||S.etg[0])+' · ':'')+r.name;
+const LOCKMSG='Essai gratuit terminé : activez votre licence pour modifier vos projets.';
+let cliSel=null,cliQ='',prjQ='',prjF='';
+/* Chaque projet est recalculé avec ses propres données ; le projet ouvert n'est pas modifié */
+function projStats(){
+  const o=S,out=[];
+  try{Object.entries(DB.list).forEach(([id,p])=>{S=p;const r=compute(),u={};r.cs.forEach(x=>u[x.c.type]=(u[x.c.type]||0)+x.P);
+    out.push({id,p,Pd:r.Pd,Pinst:r.Pinst,u,n:r.cs.length,etat:r.etat,bad:r.alerts.filter(a=>a[0]==='bad'),ttc:totals(buildBom(r)).ttc,ch:chSum(p.ch)})})}finally{S=o}
+  return out;
+}
+const hbars=(l,un)=>{const m=Math.max(...l.map(x=>x[1]),1e-9);return l.map(x=>`<div class="hbar" title="${esc(x[0])} : ${fr(x[1],1)} ${un}"><span>${esc(x[0])}</span><i style="width:${x[1]/m*100}%"></i><b>${fr(x[1],1)} ${un}</b></div>`).join('')};
+const dueRows=(D,n)=>D.slice(0,n).map(x=>`<button type="button" data-due="${x.id}:${x.r}" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:8px 0;font-weight:400"><b style="font-weight:600;color:${x.late?'var(--bad)':'inherit'}">${dFr(x.d)}${x.late?' · en retard':''}</b> ${x.t}${x.x?' : '+esc(short(x.x,50)):''}<br><span class="sub" style="margin:0">${esc(x.p)}</span></button>`).join('')+(D.length>n?`<p class="note">Et ${D.length-n} autres.</p>`:'');
+/* Planning : barres entre deux dates réelles, avec la ligne du jour */
+function gantt(L){
+  L=L.filter(x=>x.a&&x.b&&x.a<=x.b).slice(0,40);if(!L.length)return '';
+  const d0=L.reduce((m,x)=>x.a<m?x.a:m,L[0].a),d1=L.reduce((m,x)=>x.b>m?x.b:m,L[0].b),a=addM(d0.slice(0,8)+'01',0),b=addM(d1.slice(0,8)+'01',1),N=dayD(a,b),X=210,W=900,k=(W-X-10)/N,H=30+L.length*28,x=d=>X+dayD(a,d)*k,t=today();let o='';
+  const nm=Math.round(N/30.4),st=nm>36?12:nm>18?3:nm>9?2:1;
+  for(let m=a,i=0;m<b&&i<400;m=addM(m,1),i++)if(i%st===0)o+=`<path d="M${x(m)} 22V${H}" stroke="var(--line)"/><text x="${x(m)+4}" y="15" font-size="11.5" style="fill:var(--muted)">${new Date(m+'T12:00').toLocaleDateString('fr-FR',{month:'short',year:'2-digit'})}</text>`;
+  L.forEach((q,i)=>{const y=34+i*28,w=Math.max(4,(dayD(q.a,q.b)+1)*k),c=q.late?'var(--bad)':'var(--mark)';o+=`<g><title>${esc(q.n)} : du ${dFr(q.a)} au ${dFr(q.b)}, ${fr(q.p)} %${q.late?', en retard':''}</title><text x="0" y="${y+11}" font-size="13">${esc(short(q.n,30))}</text><rect x="${x(q.a)}" y="${y}" width="${w}" height="14" rx="4" fill="${c}" opacity=".28"/><rect x="${x(q.a)}" y="${y}" width="${w*q.p/100}" height="14" rx="4" fill="${c}"/><text x="${Math.min(x(q.a)+w+5,W-62)}" y="${y+11}" font-size="11.5" font-weight="600">${fr(q.p)} %${q.late?' retard':''}</text></g>`});
+  if(t>=a&&t<b)o+=`<path d="M${x(t)} 20V${H}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  return `<div class="gantt"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Planning">${o}</svg></div><p class="note">Partie pleine : avancement. Trait pointillé : aujourd'hui.</p>`;
+}
+const chDates=c=>{const a=c.deb||c.tasks.map(t=>t.a).filter(Boolean).sort()[0]||'',b=c.fin||c.tasks.map(t=>t.b).filter(Boolean).sort().pop()||'';return [a,b]};
+const phPill=p=>pl(PHASES[p.phase][1],PHASES[p.phase][0]);
+const subNav=k=>`<div class="seg ph-only" role="navigation" aria-label="Vue générale">${[['bord','Tableau de bord'],['projets','Projets'],['clients','Clients'],['accueil','Projet ouvert']].map(a=>`<button type="button" data-goto="${a[0]}" aria-pressed="${a[0]===k}">${a[1]}</button>`).join('')}</div>`;
+const projActs=()=>`<div class="btns grow"><button type="button" data-act="ex">Ajouter l'exemple</button><button type="button" data-act="backup">Sauvegarde complète</button><button type="button" data-act="import">Importer un fichier</button></div>`;
+function vBord(){
+  const st=projStats(),D=dues(),late=D.filter(d=>d.late).length,U={};st.forEach(s=>Object.keys(s.u).forEach(k=>U[k]=(U[k]||0)+s.u[k]));
+  const nbad=st.reduce((a,s)=>a+s.bad.length,0),ch=st.filter(s=>s.p.phase===3),us=Object.entries(U).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[TYPES[k].label,v/1000]),pw=[...st].filter(s=>s.Pd>0).sort((a,b)=>b.Pd-a.Pd).slice(0,10).map(s=>[s.p.name,s.Pd/1000]);
+  const nc=Object.keys(DB.clients).length;
+  return subNav('bord')+`<div class="tiles"><div class="tile a"><span>Projets</span><b>${st.length}</b><small>${nc} client${nc>1?'s':''}</small></div><div class="tile b"><span>Chantiers en cours</span><b>${ch.length}</b><small>étape indiquée par vous</small></div><div class="tile c"><span>Échéances en retard</span><b>${late}</b><small>${D.length-late} dans les 30 jours</small></div><div class="tile d"><span>Points bloquants</span><b>${nbad}</b><small>calculs de tous les projets</small></div></div>
+  <div class="btns grow"><button type="button" class="primary" data-act="new">Nouveau projet</button><button type="button" data-act="clinew">Nouveau client</button></div>
+  <div class="g2"><div>
+    <div class="card"><h2 style="margin-bottom:10px">Puissance de pointe par projet</h2>${pw.length?hbars(pw,'kW')+(st.length>10?'<p class="note">Les 10 plus puissants.</p>':''):'<p class="note">Aucune puissance : ajoutez des circuits.</p>'}</div>
+    <div class="card"><h2 style="margin-bottom:10px">Puissance installée par usage</h2>${us.length?hbars(us,'kW')+'<p class="note">Total de tous les projets, avant coefficients.</p>':'<p class="note">Aucun circuit saisi.</p>'}</div></div>
+   <div><div class="card"><div class="row" style="margin-bottom:10px"><h2>Projets</h2><a class="btnlink sm" href="#projets">Tous les projets</a></div>${st.slice(-6).reverse().map(s=>`<button type="button" data-due="${s.id}:accueil" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:9px 0;font-weight:400;align-items:center"><span style="min-width:0"><b>${esc(s.p.name)}</b><br><span class="sub" style="margin:0">${esc((cliOf(s.p)||{n:'Client non indiqué'}).n)} · ${fr(s.Pd/1000,1)} kW</span></span>${phPill(s.p)}</button>`).join('')}</div>
+    <div class="card"><h2 style="margin-bottom:6px">Points bloquants</h2>${nbad?`<ul class="alerts">${st.flatMap(s=>s.bad.map(b=>`<li class="bad"><b>${esc(s.p.name)}</b><br>${esc(b[1])}</li>`)).slice(0,6).join('')}</ul>${nbad>6?`<p class="note" style="margin-top:6px">Et ${nbad-6} autres.</p>`:''}`:'<p class="note">Aucun point bloquant sur les contrôles réalisés par le logiciel.</p>'}</div>
+    <div class="card"><h2 style="margin-bottom:6px">Échéances</h2>${D.length?dueRows(D,8):'<p class="note">Rien en retard ni prévu dans les 30 jours.</p>'}</div></div></div>`;
+}
+function prjList(){
+  const q=prjQ.trim().toLowerCase(),L=projStats().filter(s=>(prjF===''||s.p.phase===+prjF)&&(!q||[s.p.name,s.p.lieu,(cliOf(s.p)||{n:''}).n].join(' ').toLowerCase().includes(q)));
+  if(!L.length)return '<div class="empty">Aucun projet ne correspond.</div>';
+  const ps=s=>`<select data-phase="${s.id}" aria-label="Étape de ${esc(s.p.name)}"${locked()?' disabled':''}>${PHASES.map((p,i)=>`<option value="${i}"${i===s.p.phase?' selected':''}>${p[0]}</option>`).join('')}</select>`,cn=s=>esc((cliOf(s.p)||{n:'—'}).n),av=s=>s.p.ch.tasks.length?fr(s.ch.pct)+' %':'—',bl=s=>s.bad.length?pl('bad',s.bad.length+' bloquant'+(s.bad.length>1?'s':'')):pl(...s.etat);
+  if(PC.matches)return `<div class="card" style="padding:0;overflow:hidden"><div class="tw"><table><thead><tr><th>Projet</th><th>Client</th><th>Lieu</th><th class="r">Circuits</th><th class="r">Pointe</th><th class="r">Devis TTC</th><th class="r">Chantier</th><th>Étude</th><th>Étape</th></tr></thead><tbody>${L.map(s=>`<tr class="${s.id===DB.cur?'cur':''}"><td><button type="button" class="lk" data-due="${s.id}:accueil">${esc(s.p.name)}</button></td><td>${cn(s)}</td><td>${esc(s.p.lieu)}</td><td class="r">${s.n}</td><td class="r">${fr(s.Pd/1000,1)} kW</td><td class="r">${fr(s.ttc)} ${esc(s.p.devis.dev)}</td><td class="r">${av(s)}</td><td>${bl(s)}</td><td>${ps(s)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return `<div class="list">${L.map(s=>`<div class="card"><button type="button" class="lk" data-due="${s.id}:accueil" style="min-height:40px">${esc(s.p.name)}</button><p class="sub">${cn(s)} · ${esc(s.p.lieu)}<br>${s.n} circuits · ${fr(s.Pd/1000,1)} kW · ${fr(s.ttc)} ${esc(s.p.devis.dev)} · chantier ${av(s)}</p><div class="row" style="margin-top:10px">${bl(s)}<span style="flex:1;max-width:190px">${ps(s)}</span></div></div>`).join('')}</div>`;
+}
+function vProjets(){
+  const g=gantt(Object.values(DB.list).map(p=>{const [a,b]=chDates(p.ch),s=chSum(p.ch);return {n:p.name,a,b,p:s.pct,late:s.pct<100&&b&&b<today()}}));
+  return subNav('projets')+`<div class="card"><div class="fgrid">${fld('q_prj','Rechercher',prjQ)}${sel('q_ph','Étape',prjF,[['','Toutes les étapes'],...PHASES.map((p,i)=>[i,p[0]])])}</div><div class="btns grow" style="margin-top:12px"><button type="button" class="primary" data-act="new">Nouveau projet</button></div></div>
+  <div id="prjList">${prjList()}</div><div class="card"><h2 style="margin-bottom:10px">Planning des chantiers</h2>${g||'<p class="note">Indiquez le début et la fin prévue dans la rubrique Chantier de chaque projet.</p>'}</div>
+  <div class="card"><h2 style="margin-bottom:10px">Fichiers</h2>${projActs()}<p class="note" style="margin-top:10px">Les projets restent sur cet appareil : le téléphone et le PC ne se synchronisent pas tout seuls. Pour passer un projet de l'un à l'autre, exportez-le puis importez le fichier.</p></div>`;
+}
+function cliList(){
+  const q=cliQ.trim().toLowerCase(),L=Object.entries(DB.clients).filter(([,c])=>!q||[c.n,c.ct,c.tel,c.adr].join(' ').toLowerCase().includes(q)).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')),np=k=>Object.values(DB.list).filter(p=>p.cli===k).length;
+  if(!L.length)return `<div class="empty">${q?'Aucun client ne correspond.':'Aucun client.<br>Touchez « Nouveau client » pour créer le premier.'}</div>`;
+  if(PC.matches)return `<div class="card" style="padding:0;overflow:hidden"><div class="tw"><table><thead><tr><th>Client</th><th>Type</th><th>Contact</th><th>Téléphone</th><th>Adresse</th><th class="r">Projets</th></tr></thead><tbody>${L.map(([k,c])=>`<tr data-cli="${k}" class="${k===cliSel?'cur':''}"><td><button type="button" class="lk">${esc(c.n)}</button></td><td>${CTYPE[c.t]}</td><td>${esc(c.ct)||'—'}</td><td>${esc(c.tel)||'—'}</td><td>${esc(c.adr)||'—'}</td><td class="r">${np(k)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return `<div class="list">${L.map(([k,c])=>`<button type="button" class="item${k===cliSel?' cur':''}" data-cli="${k}"><span class="num">${np(k)}</span><span style="min-width:0"><b>${esc(c.n)}</b><small>${[CTYPE[c.t],esc(c.ct),esc(c.tel)].filter(Boolean).join(' · ')}</small></span><span></span></button>`).join('')}</div>`;
+}
+function vClients(){
+  if(!DB.clients[cliSel])cliSel=null;const c=cliSel&&DB.clients[cliSel],P=c?Object.entries(DB.list).filter(([,p])=>p.cli===cliSel):[],V=Object.values(DB.clients),n=t=>V.filter(x=>x.t===t).length;
+  const det=c?`<div class="card" id="cliDet"><div class="row"><h2>${esc(c.n)}</h2>${pl('ok',CTYPE[c.t])}</div><dl class="dl" style="margin-top:12px;grid-template-columns:auto minmax(0,1fr)">${[['Contact',c.ct],['Téléphone',c.tel],['E-mail',c.mail],['Adresse',c.adr],['Remarque',c.note]].map(r=>`<dt>${r[0]}</dt><dd style="overflow-wrap:anywhere">${esc(r[1])||'—'}</dd>`).join('')}</dl>
+    <div class="btns grow" style="margin-top:12px"><button type="button" data-act="cliedit">Modifier</button>${c.tel?`<a class="btnlink" href="tel:${c.tel.replace(/ /g,'')}">Appeler</a>`:''}</div>
+    <h3 style="margin-top:16px">Projets de ce client</h3>${P.length?P.map(([id,p])=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><button type="button" class="lk" data-due="${id}:accueil">${esc(p.name)}</button>${phPill(p)}</div>`).join(''):'<p class="note">Aucun projet lié. Choisissez ce client dans les paramètres d\'un projet.</p>'}
+    <div class="btns grow" style="margin-top:12px"><button type="button" class="primary" data-act="cliprj">Nouveau projet pour ce client</button></div></div>`:'';
+  return subNav('clients')+`<div class="tiles"><div class="tile a"><span>Clients</span><b>${V.length}</b></div><div class="tile b"><span>Entreprises</span><b>${n('ent')}</b></div><div class="tile c"><span>Particuliers</span><b>${n('par')}</b></div><div class="tile d"><span>Institutions</span><b>${n('ins')}</b></div></div>
+  <div class="card"><div class="fgrid">${fld('q_cli','Rechercher un client',cliQ,'text','full')}</div><div class="btns grow" style="margin-top:12px"><button type="button" class="primary" data-act="clinew">Nouveau client</button></div></div>
+  ${c?`<div class="g2 w">${PC.matches?`<div id="cliList">${cliList()}</div>${det}`:`${det}<div id="cliList">${cliList()}</div>`}</div>`:`<div id="cliList">${cliList()}</div>`}`;
+}
+function cliEdit(k){
+  if(locked())return openLic(LOCKMSG);const c=DB.clients[k]||cleanCli({});
+  openSheet(k?'Client':'Nouveau client',`<div class="fgrid">${fld('l_n','Nom ou raison sociale',c.n,'text','full')}${sel('l_t','Type',c.t,Object.entries(CTYPE),'full')}${fld('l_ct','Personne à contacter',c.ct,'text','full')}${fld('l_tel','Téléphone',c.tel,'tel')}${fld('l_mail','E-mail',c.mail,'email')}${fld('l_adr','Adresse',c.adr,'text','full')}${fld('l_note','Remarque',c.note,'text','full')}</div>`,ACT_EDIT(!!k),{kind:'l',i:k||-1,focus:!k});
+}
+function cliSave(k){
+  const o={};['n','t','ct','tel','mail','adr','note'].forEach(f=>o[f]=$('l_'+f).value);const c=cleanCli(o);if(!c.n.trim())return toast('Rien enregistré : le nom est vide');
+  if(k===-1){if(Object.keys(DB.clients).length>=1000)return toast('1 000 clients au plus');k='k'+Date.now().toString(36)}DB.clients[k]=c;cliSel=k;toast('Client enregistré');
+}
+/* ---- étages ---- */
+function etgEdit(i){if(locked())return openLic(LOCKMSG);if(i<0&&S.etg.length>=40)return toast('40 étages au plus');openSheet(i<0?'Nouvel étage':'Étage',`<div class="fgrid">${fld('g_n','Nom de l\'étage',i<0?(S.etg.length?'Étage '+S.etg.length:'Rez-de-chaussée'):S.etg[i],'text','full')}</div>`,ACT_EDIT(i>=0&&S.etg.length>1),{kind:'e',i})}
+function etgSave(i){const n=str($('g_n').value,40).trim();if(!n)return toast('Rien enregistré : le nom est vide');if(i<0)S.etg.push(n);else S.etg[i]=n;toast('Étage enregistré')}
+function etgDel(i){if(S.rooms.some(r=>r.e===i))return toast('Étage non vide : déplacez ou supprimez d\'abord ses pièces');S.etg.splice(i,1);S.rooms.forEach(r=>{if(r.e>i)r.e--});toast('Étage supprimé')}
+function etgCopy(i){
+  if(locked())return openLic(LOCKMSG);const L=S.rooms.filter(r=>r.e===i);if(!L.length)return toast('Cet étage est vide');if(S.rooms.length+L.length>200||S.etg.length>=40)return toast('Limite atteinte : 200 pièces et 40 étages');
+  S.etg.push(str(S.etg[i]+' (copie)',40));const e=S.etg.length-1;L.forEach(r=>{const c=clone(r);delete c.px;delete c.py;c.e=e;S.rooms.push(c)});render();toast('Étage copié. Ajoutez aussi ses circuits : ils ne sont pas copiés.');
+}
+/* ---- tableaux PC ---- */
+function cirTable(){return `<div class="card full" style="padding:0;overflow:hidden"><div class="tw"><table><thead><tr><th>N°</th><th>Désignation</th><th>Type</th><th class="r">Points</th><th class="r">Puissance</th><th>Phase</th><th class="r">Ib</th><th>Disjoncteur</th><th>Câble</th><th class="r">Iz</th><th class="r">Longueur</th><th class="r">ΔU / maxi</th><th>Différentiel</th><th>Contrôle</th></tr></thead><tbody>${R.cs.map(x=>`<tr data-edit-c="${x.i}"><td>${pad2(x.i+1)}</td><td><button type="button" class="lk">${esc(x.c.name)}</button></td><td>${esc(x.t.label)}</td><td class="r">${x.n}</td><td class="r">${fr(x.P)} W</td><td><span class="ph ${x.phase}">${x.phase==='T'?'Tri':x.phase}</span></td><td class="r">${fr(x.Ib,1)} A</td><td>${x.curve}${x.In}</td><td style="white-space:nowrap">${x.ncond}G${fsec(x.sec)}</td><td class="r">${fr(x.iz,1)} A</td><td class="r">${fr(x.L)} m</td><td class="r">${fr(x.duTot,2)} / ${fsec(x.lim)} %</td><td>${x.id}</td><td>${pl(x.status,x.status==='ok'?'Contrôles OK':x.status==='warn'?'À revoir':'Non conforme')}</td></tr>`).join('')}</tbody></table></div></div>`}
+function cirPC(){const n=k=>R.cs.filter(x=>x.status===k).length;
+  return `<div class="tiles"><div class="tile a"><span>Circuits</span><b>${R.cs.length}</b></div><div class="tile b"><span>Puissance installée</span><b>${fr(R.Pinst/1000,1)} kW</b></div><div class="tile c"><span>À revoir</span><b>${n('warn')}</b></div><div class="tile d"><span>Non conformes</span><b>${n('bad')}</b></div></div><div><button type="button" class="primary" data-add="c">Ajouter un circuit</button></div>${R.cs.length?cirTable():'<div class="empty">Aucun circuit.</div>'}`}
+/* ---- menu PC ---- */
+const NI={bord:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',cli:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 7M19 14c2 1 3 4 3 7',prj:'M3 6h7l2 3h9v11H3z',bat:'M5 21V3h10v18M15 9h5v12M3 21h18M8 7h1M11 7h1M8 11h1M11 11h1M8 15h1M11 15h1',cir:'M13 2 5 14h6l-1 8 9-13h-6z',cal:'M5 2h14v20H5zM8 6h8M8 11h1M12 11h1M16 11h.1M8 15h1M12 15h1M16 15v4M8 19h1M12 19h1',cab:'M3 8c5 0 5 8 10 8h8M3 12c4 0 4 8 9 8M3 4c6 0 7 8 12 8h6',sh:'M12 2 4 5v6c0 5 3 9 8 11 5-2 8-6 8-11V5zM8 12l3 3 5-6',mot:'M4 7h11v10H4zM15 10h5v4h-5M7 17v3M12 17v3M7 7V4h5v3',lum:'M9 18h6M10 21h4M7 13a6 6 0 1 1 10 0c-1 1-2 2-2 4H9c0-2-1-3-2-4z',ter:'M12 2v10M4 12h16M7 16h10M10 20h4',ref:'M4 4h7v16H4zM13 4h7v16h-7',pla:'M3 3h18v18H3zM3 11h8V3M11 21v-6M15 11h6',uni:'M12 2v6M5 8h14M5 8v5M12 8v5M19 8v5M3 13h4v5H3zM10 13h4v5h-4zM17 13h4v5h-4z',dev:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5',cha:'M3 18h18M5 18v-3a7 7 0 0 1 14 0v3M10 8V5h4v3',ess:'M9 3h6v3H9zM5 5h14v17H5zM8 14l3 3 5-6',mai:'M14 6a4 4 0 0 1 6-1l-3 3 1 2 3-1a4 4 0 0 1-6 4l-8 8-3-3 8-8a4 4 0 0 1 2-4z',par:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6'};
+const MENU=[['Général',[['bord','Tableau de bord','bord'],['clients','Clients','cli'],['projets','Projets','prj']]],
+  ['Projet ouvert',[['accueil','Synthèse','cal'],['projet','Paramètres','par'],['pieces','Bâtiment et pièces','bat'],['circuits','Circuits','cir']]],
+  ['Calculs',[['calculs:branchement','Bilan de puissance','cal'],['calculs:phases','Équilibrage des phases','uni'],['calculs:circuits','Câbles et chutes de tension','cab'],['calculs:sel','Protections et sélectivité','sh'],['calculs:cc','Court-circuit','cir'],['calculs:mot','Moteurs','mot'],['calculs:ecl','Éclairage','lum'],['calculs:ter','Mise à la terre','ter'],['calculs:tableau','Tableau électrique','bord'],['calculs:ref','Référentiel','ref']]],
+  ['Plans et schémas',[['schemas:cad','Plan CAO 2D','pla'],['schemas:unif','Schéma unifilaire','uni'],['schemas:plan','Schéma de position','bat'],['schemas:cx','Schéma de connexion','cab']]],
+  ['Réalisation',[['devis','Devis et métrés','dev'],['chantier','Chantier','cha'],['essais','Contrôle et réception','ess'],['maint','Maintenance','mai']]]];
+const segKey=()=>route==='calculs'?'calculs:'+(calcSeg==='terre'?'ter':calcSeg):route==='schemas'?'schemas:'+schSeg:route;
+function sidePaint(){
+  const k=segKey();$('side').innerHTML=`<div class="lg"><img src="icon-192.png" alt="Logo MupGlobal SARL"><div><b>MupELEC™</b><small>MupGlobal SARL</small></div></div>${MENU.map(g=>`<h4>${g[0]}</h4>${g[1].map(m=>`<a href="#${m[0].split(':')[0]}" data-nav="${m[0]}"${m[0]===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${NI[m[2]]}"/></svg>${m[1]}</a>`).join('')}`).join('')}<div class="ft">${esc(licLabel())}<br>MupELEC™ ${APPV}</div>`;
+  if(PC.matches){const m=MENU.flatMap(g=>g[1]).find(m=>m[0]===k),q=$('side').querySelector('[aria-current]');if(m)$('hdTitle').textContent=m[1];$('hdEb').textContent=['bord','clients','projets'].includes(route)?'MupGlobal SARL':S.name;if(q){const a=$('side'),t=q.offsetTop;if(t<a.scrollTop+90||t>a.scrollTop+a.clientHeight-50)a.scrollTop=t-a.clientHeight/2}}
+  $('pcProj').innerHTML=Object.entries(DB.list).map(([id,p])=>`<option value="${id}"${id===DB.cur?' selected':''}>${esc(p.name)}</option>`).join('');
+}
+$('side').addEventListener('click',e=>{const a=e.target.closest('[data-nav]');if(!a||e.ctrlKey||e.metaKey)return;const [r,s]=a.dataset.nav.split(':');if(s){if(r==='calculs')calcSeg=s==='ter'?'terre':s;else schSeg=s}if(route===r){e.preventDefault();render();scrollTo(0,0)}});
+$('pcProj').addEventListener('change',e=>{if(DB.list[e.target.value]){DB.cur=e.target.value;S=DB.list[DB.cur];if(['bord','clients','projets'].includes(route))location.hash='#accueil';else render();toast('Projet ouvert')}});
+PC.addEventListener('change',()=>{if($('sheet').hidden)render()});
 
 /* ================= Rendu ================= */
 let R;
 function render(){
   R=compute();
   const v=$('view');
-  $('hdTitle').textContent=S.name||'Projet sans nom';
-  $('hdEb').textContent={accueil:'Tableau de bord',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception',chantier:'Chantier',maint:'Maintenance'}[route]+' · '+licLabel();
+  const gen={bord:'Tableau de bord',projets:'Projets',clients:'Clients'}[route];
+  $('hdTitle').textContent=gen||S.name||'Projet sans nom';
+  $('hdEb').textContent=gen?'MupELEC™ · '+licLabel():{accueil:'Projet ouvert',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception',chantier:'Chantier',maint:'Maintenance'}[route]+' · '+licLabel();
   const fab=$('fab');fab.hidden=!(route==='circuits'||route==='pieces');
   $('fabTxt').textContent=route==='circuits'?'Circuit':'Pièce';
-  v.innerHTML=({accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
+  v.className='view v-'+route;sidePaint();
+  v.innerHTML=({bord:vBord,projets:vProjets,clients:vClients,accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
   if(route==='schemas'){if(schSeg==='cad')cadPaint();else drawSchema()}
   const sg=v.querySelector('.seg [aria-pressed="true"]');if(sg){const p=sg.parentElement;p.scrollLeft=sg.offsetLeft-p.offsetLeft-(p.clientWidth-sg.offsetWidth)/2}
   trialTrack();
-  if(locked()){fab.hidden=true;v.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.closest('#licCard'))el.disabled=true})}
+  if(locked()){fab.hidden=true;v.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.closest('#licCard')&&!el.id.startsWith('q_'))el.disabled=true})}
   save();
 }
 function kpi(k,v,u,n,hl){return `<div class="kpi${hl?' hl':''}"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div><div class="n">${n}</div></div>`}
@@ -1121,8 +1298,8 @@ function vAccueil(){
   const nb=R.alerts.filter(a=>a[0]==='bad').length,nw=R.alerts.filter(a=>a[0]==='warn').length;
   const al=R.alerts.length?R.alerts:[['ok','Aucune alerte sur les contrôles réalisés par le logiciel.']];
   const ids=Object.keys(DB.list);
-  return `${installCard()}${licensed()?'':licCard()}
-  <div class="card"><div class="row"><div style="min-width:0"><h2>${esc(S.name)}</h2><p class="sub">${esc(S.lieu)} · ${S.alim==='tri'?'Triphasé 400 V':'Monophasé 230 V'} · ${R.cs.length} circuits<br>${esc(profTag())}</p></div>
+  return `${subNav('accueil')}${installCard()}${licensed()?'':licCard()}
+  <div class="card"><div class="row"><div style="min-width:0"><h2>${esc(S.name)}</h2><p class="sub">${cliOf(S)?esc(cliOf(S).n)+' · ':''}${esc(S.lieu)} · ${S.alim==='tri'?'Triphasé 400 V':'Monophasé 230 V'} · ${R.cs.length} circuits<br>${esc(profTag())}</p></div>
     <a class="btnlink sm" href="#projet">Paramètres</a></div></div>
   <div class="kpis">
     ${kpi('Puissance installée',fr(R.Pinst/1000,1),'kW',`ku et ks non appliqués`)}
@@ -1143,7 +1320,7 @@ function vAccueil(){
   <div class="card"><h2>Documents</h2><p class="sub" style="margin-bottom:12px">Note de calcul et devis datés, à enregistrer en PDF ou à imprimer.</p>
     <div class="btns grow"><button type="button" class="primary" data-act="note">Note de calcul (PDF)</button><button type="button" data-act="devispdf">Devis (PDF)</button><button type="button" data-act="share">Partager le rapport</button></div></div>
   <div class="card"><div class="row" style="margin-bottom:10px"><h2>Mes projets</h2><span class="sub">${ids.length} projet${ids.length>1?'s':''} sur cet appareil</span></div>
-    <div class="list">${ids.map(id=>{const p=DB.list[id];return `<button class="item${id===DB.cur?' cur':''}" type="button" data-proj="${id}">
+    <div class="list ph-only">${ids.map(id=>{const p=DB.list[id];return `<button class="item${id===DB.cur?' cur':''}" type="button" data-proj="${id}">
       <span class="num">${id===DB.cur?'●':'○'}</span><span style="min-width:0"><b>${esc(p.name)}</b><small>${esc(p.lieu)} · ${p.circuits.length} circuits</small></span>
       <span class="side">${id===DB.cur?'<span class="pill ok">Ouvert</span>':'<span class="pill warn">Ouvrir</span>'}</span></button>`}).join('')}</div>
     <div class="btns grow" style="margin-top:12px">
@@ -1157,7 +1334,7 @@ function vAccueil(){
       <button type="button" data-act="backup">Sauvegarde complète</button>
       <button type="button" data-act="import">Importer un fichier</button>
     </div>
-    <p class="note" style="margin-top:10px">Les projets restent sur ce téléphone. Faites régulièrement une « Sauvegarde complète » et gardez le fichier dans Google Drive ou WhatsApp : il permet de tout retrouver sur un autre appareil avec « Importer un fichier ».</p></div>
+    <p class="note" style="margin-top:10px">Les projets restent sur cet appareil. Faites régulièrement une « Sauvegarde complète » et gardez le fichier dans Google Drive ou WhatsApp : il permet de tout retrouver sur un autre appareil avec « Importer un fichier ».</p></div>
   ${licensed()?licCard():''}
   <p class="note" style="text-align:center">MupELEC™ ${APPV} · édité par MUPGLOBAL SARL, Lubumbashi</p>
   <div style="text-align:center"><button type="button" class="ghost sm" data-act="upd">Vérifier les mises à jour</button></div>`;
@@ -1166,10 +1343,10 @@ function fld(id,label,val,type='text',extra=''){return `<label class="f${extra.i
 function sel(id,label,val,opts,cls=''){return `<label class="f ${cls}">${label}<select id="${id}">${opts.map(o=>`<option value="${o[0]}"${String(val)===String(o[0])?' selected':''}>${o[1]}</option>`).join('')}</select></label>`}
 function vProjet(){
   const I=DB.issuer;
-  return `<div class="card"><h2>Entreprise émettrice des documents</h2><p class="sub" style="margin-bottom:12px">Imprimée en tête des notes de calcul et des devis, qui sont établis sous sa responsabilité. Ce réglage vaut pour tous les projets de ce téléphone.</p>
+  return `<div class="card"><h2>Entreprise émettrice des documents</h2><p class="sub" style="margin-bottom:12px">Imprimée en tête des notes de calcul et des devis, qui sont établis sous sa responsabilité. Ce réglage vaut pour tous les projets de cet appareil.</p>
     <div class="fgrid">${licensed()?`<label class="f full">Raison sociale (titulaire de la licence, non modifiable)<input id="i_name_ro" type="text" value="${esc(LIC.name)}" disabled></label>`:fld('i_name','Raison sociale',I.name,'text','full')}${fld('i_adr','Adresse',I.adr,'text','full')}${fld('i_tel','Téléphone',I.tel)}${fld('i_rccm','RCCM ou Id. nat.',I.rccm)}</div></div>
   <div class="card"><h2>Projet</h2><p class="sub" style="margin-bottom:12px">Ces informations figurent sur le rapport et le devis.</p>
-    <div class="fgrid">${fld('p_name','Client / ouvrage',S.name,'text','full')}${fld('p_lieu','Localisation',S.lieu,'text','full')}${fld('p_auteur','Réalisé par',S.auteur,'text','full')}</div></div>
+    <div class="fgrid">${fld('p_name','Nom du projet ou de l\'ouvrage',S.name,'text','full')}${sel('p_cli','Client',S.cli,cliOpts(),'full')}${sel('p_phase','Étape',S.phase,PHASES.map((p,i)=>[i,p[0]]),'full')}${fld('p_lieu','Localisation',S.lieu,'text','full')}${fld('p_auteur','Réalisé par',S.auteur,'text','full')}</div></div>
   <div class="card"><h2>Référentiel</h2><p class="sub" style="margin-bottom:12px">Un seul référentiel par projet : ses règles ne sont jamais mélangées à celles d'un autre.</p>
     <div class="fgrid">${sel('p_ref','Référentiel appliqué',S.ref,refOpts(),'full')}${sel('p_usage','Type de bâtiment',S.usage,Object.entries(USAGE),'full')}${sel('p_pos','Alimentation depuis',S.pos,[['public','Réseau public basse tension'],['prive','Poste de transformation privé']],'full')}</div>
     <p class="note" style="margin-top:10px">Détail, comparaison et profils personnalisés : Calculs › Référentiel.</p></div>
@@ -1238,6 +1415,7 @@ function liveProjet(){
   el.innerHTML=[['Puissance de pointe',fr(R.Pd)+' W'],['AGCP',(R.triSupply?'4P ':'2P ')+R.feed.In+' A'],['Câble arrivée',(R.triSupply?'5G':'3G')+fsec(R.feed.sec)+' mm²'],['Alertes',R.alerts.length]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
 }
 function vCircuits(){
+  if(PC.matches)return cirPC();
   if(!R.cs.length)return `<div class="empty">Aucun circuit.<br>Touchez « Circuit » pour ajouter le premier.</div>`;
   const tot=`<div class="card"><div class="row"><div><h2>${R.cs.length} circuits</h2><p class="sub">${fr(R.Pinst)} W installés · touchez un circuit pour le modifier</p></div></div></div>`;
   return tot+`<div class="list">${R.cs.map(x=>`<button class="item" type="button" data-edit-c="${x.i}">
@@ -1246,23 +1424,18 @@ function vCircuits(){
     <span class="side"><span class="ph ${x.phase}">${x.phase==='T'?'Tri':x.phase}</span><span class="pill ${x.status}">${x.status==='ok'?'OK':x.status==='warn'?'!':'✕'}</span></span></button>`).join('')}</div>`;
 }
 function vPieces(){
-  const opts=S.rooms.map((r,i)=>[i,esc(r.name)]);
-  const head=`<div class="card"><h2>Pièces du bâtiment</h2><p class="sub">Dimensions et équipements de chaque pièce. Ils servent au schéma de position et au contrôle des circuits.</p>
-    ${S.rooms.length?`<div style="margin-top:12px">${sel('p_tab','Tableau de répartition situé dans',S.tabRoom,opts)}</div>`:''}</div>`;
-  if(!S.rooms.length)return head+`<div class="empty">Aucune pièce.<br>Touchez « Pièce » pour ajouter la première.</div>`;
-  const surf=S.rooms.reduce((a,r)=>a+(+r.L||0)*(+r.W||0),0);
-  return head+`<div class="list">${S.rooms.map((r,i)=>`<button class="item" type="button" data-edit-r="${i}">
-    <span class="num">${pad2(i+1)}</span>
-    <span style="min-width:0"><b>${esc(r.name)}</b><small>${fr(+r.L,1)} × ${fr(+r.W,1)} m · ${r.lum} lum. · ${r.int} inter. · ${r.pc} prises${speList(r).length?' · '+esc(speList(r).join(', ')):''}</small></span>
-    <span class="side">${+S.tabRoom===i?'<span class="pill ok">TD</span>':''}<span class="sub" style="margin:0;font-family:var(--f-mono);font-size:12px">${fr((+r.L||0)*(+r.W||0),1)} m²</span></span></button>`).join('')}</div>
-    <p class="note">Surface totale : ${fr(surf,1)} m².</p>`;
+  const ar=r=>(+r.L||0)*(+r.W||0),surf=S.rooms.reduce((a,r)=>a+ar(r),0),sum=k=>S.rooms.reduce((a,r)=>a+(+r[k]||0),0),n=S.rooms.length,ne=S.etg.length;
+  return `<div class="tiles"><div class="tile a"><span>Étage${ne>1?'s':''}</span><b>${ne}</b></div><div class="tile b"><span>Pièces</span><b>${n}</b></div><div class="tile c"><span>Surface totale</span><b>${fr(surf,1)} m²</b></div><div class="tile d"><span>Prises 16 A</span><b>${fr(sum('pc'))}</b></div></div>
+  <div class="card"><h2>${esc(USAGE[S.usage])}</h2><p class="sub">Les pièces servent au plan, au schéma de position et au contrôle des circuits.</p>${n?`<div style="margin-top:12px">${sel('p_tab','Tableau de répartition situé dans',S.tabRoom,S.rooms.map((r,i)=>[i,esc(rName(r))]))}</div>`:''}<div class="btns grow" style="margin-top:12px"><button type="button" data-et="-1">Ajouter un étage</button></div></div>
+  ${S.etg.map((g,k)=>{const L=S.rooms.map((r,i)=>[r,i]).filter(a=>a[0].e===k);return `<section style="display:grid;gap:10px;min-width:0"><div class="row"><div style="min-width:0"><h2>${esc(g)}</h2><p class="sub">${L.length} pièce${L.length>1?'s':''} · ${fr(L.reduce((a,q)=>a+ar(q[0]),0),1)} m²</p></div><div class="btns"><button type="button" class="sm" data-add="r:${k}">Ajouter une pièce</button><button type="button" class="sm" data-et="${k}">Renommer</button>${L.length?`<button type="button" class="sm" data-etc="${k}">Copier</button>`:''}</div></div>
+    ${L.length?`<div class="list">${L.map(([r,i])=>`<button class="item" type="button" data-edit-r="${i}"><span class="num">${pad2(i+1)}</span><span style="min-width:0"><b>${esc(r.name)}</b><small>${fr(+r.L,1)} × ${fr(+r.W,1)} m · ${r.lum} lum. · ${r.int} inter. · ${r.pc} prises${speList(r).length?' · '+esc(speList(r).join(', ')):''}</small></span><span class="side">${+S.tabRoom===i?'<span class="pill ok">TD</span>':''}<span class="sub" style="margin:0;font-family:var(--f-mono);font-size:12px">${fr(ar(r),1)} m²</span></span></button>`).join('')}</div>`:'<p class="note">Aucune pièce à cet étage.</p>'}</section>`}).join('')}`;
 }
-function segBar(name,cur,items){return `<div class="seg" role="group">${items.map(([k,l])=>`<button type="button" data-seg="${name}:${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`}
+function segBar(name,cur,items){return `<div class="seg sg-${name}" role="group">${items.map(([k,l])=>`<button type="button" data-seg="${name}:${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`}
 function vCalculs(){
   const segs=[['circuits','Circuits'],['phases','Phases'],['branchement','Branchement'],['cc','Court-circuit'],['sel','Sélectivité'],['mot','Moteurs'],['ecl','Éclairage'],['tableau','Tableau'],['terre','Terre'],['ref','Référentiel']];
   let body='';
   if(calcSeg==='circuits'){
-    body=R.cs.length?`<div class="res">${R.cs.map(x=>`<div class="rc"><div class="hd"><span class="num">${pad2(x.i+1)}</span><b>${esc(x.c.name)}</b><span class="ph ${x.phase}">${x.phase==='T'?'Tri':x.phase}</span><span class="pill ${x.status}">${x.status==='ok'?'Contrôles OK':x.status==='warn'?'À revoir':'Non conforme'}</span></div>
+    body=R.cs.length&&PC.matches?cirTable():R.cs.length?`<div class="res">${R.cs.map(x=>`<div class="rc"><div class="hd"><span class="num">${pad2(x.i+1)}</span><b>${esc(x.c.name)}</b><span class="ph ${x.phase}">${x.phase==='T'?'Tri':x.phase}</span><span class="pill ${x.status}">${x.status==='ok'?'Contrôles OK':x.status==='warn'?'À revoir':'Non conforme'}</span></div>
       <div class="vals"><div><span>Ib</span><strong>${fr(x.Ib,1)} A</strong></div><div><span>Disj.</span><strong>${x.curve}${x.In}</strong></div><div><span>Câble</span><strong>${x.ncond}G${fsec(x.sec)}</strong></div><div><span>ΔU</span><strong>${fr(x.duTot,2)}%</strong></div></div>
       <p class="note" style="margin-top:6px">${fr(x.P)} W · Iz ${fr(x.iz,1)} A · ${x.id} · ΔU maxi ${x.lim} %${x.t.motor?` · rendement ${fr(x.eff,2)} · ΔU démarrage ${fr(x.duStart,1)} %`:''}</p></div>`).join('')}</div>`:`<div class="empty">Aucun circuit à calculer.</div>`;
   }else if(calcSeg==='phases'){
@@ -1352,7 +1525,7 @@ function vDevis(){
     <div class="card"><div class="row"><h2>Matériel</h2><span class="sub" style="margin:0">Prix unitaires en ${esc(D.dev)}</span></div>
     ${bom.map((b,j)=>`<div class="dv"><div><div class="d">${esc(b[0])}</div><div class="q">${fr(b[1])} ${b[2]}</div></div><input id="pr${j}" type="number" inputmode="decimal" step="any" min="0" data-d="${esc(b[0])}" value="${priceOf(b[0])}" aria-label="Prix unitaire ${esc(b[0])}"><div class="t" id="dt${j}">${fr(b[1]*priceOf(b[0]),2)}</div></div>`).join('')}</div>
     <div class="card"><dl class="dl" id="devTot">${devTot(bom)}</dl></div>
-    <div class="btns grow"><button type="button" class="primary" data-act="csv">Copier le devis (CSV)</button><button type="button" data-act="prixreset">Prix indicatifs</button></div>
+    <div class="btns grow"><button type="button" class="primary" data-act="devispdf">Devis (PDF)</button><button type="button" data-act="csv">Copier le devis (CSV)</button><button type="button" data-act="prixreset">Prix indicatifs</button></div>
     <p class="note">Prix de départ indicatifs : remplacez-les par vos prix fournisseurs. Ils sont gardés pour tous vos projets.</p>`;
 }
 function devTot(bom){const t=totals(bom),D=S.devis,u=' '+esc(D.dev);
@@ -1396,9 +1569,9 @@ const HATCH=`<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnU
 function svgPlan(){
   const rooms=S.rooms;if(!rooms.length)return null;
   const Wmax=760,G=18,pad=20,maxL=Math.max(...rooms.map(r=>+r.L||1)),sc=Math.min(44,(Wmax-2*pad)/maxL);
-  let x=pad,y=pad,rowH=0,wUsed=0;const pos=[];
-  rooms.forEach((r,i)=>{const w=Math.max(1,+r.L||1)*sc,h=Math.max(1,+r.W||1)*sc;if(x+w>Wmax-pad&&x>pad){x=pad;y+=rowH+G;rowH=0}pos.push({r,i,x,y,w,h});x+=w+G;wUsed=Math.max(wUsed,x);rowH=Math.max(rowH,h)});
-  const W=Math.max(wUsed-G+pad,300),H=y+rowH+pad+16;let o=`<defs>${HATCH}</defs>`;
+  const fl=S.etg.length>1,ttl=[];let x=pad,y=pad,rowH=0,wUsed=0,fe=-1;const pos=[];
+  rooms.map((r,i)=>[r,i]).sort((a,b)=>a[0].e-b[0].e).forEach(([r,i])=>{if(fl&&r.e!==fe){if(fe>=0)y+=rowH+G;x=pad;rowH=0;fe=r.e;y+=18;ttl.push([y-6,S.etg[fe]])}const w=Math.max(1,+r.L||1)*sc,h=Math.max(1,+r.W||1)*sc;if(x+w>Wmax-pad&&x>pad){x=pad;y+=rowH+G;rowH=0}pos.push({r,i,x,y,w,h});x+=w+G;wUsed=Math.max(wUsed,x);rowH=Math.max(rowH,h)});
+  const W=Math.max(wUsed-G+pad,300),H=y+rowH+pad+16;let o=`<defs>${HATCH}</defs>`+ttl.map(t=>`<text x="${pad}" y="${t[0]}" font-weight="700" font-size="13">${esc(t[1])}</text>`).join('');
   pos.forEach(({r,i,x,y,w,h})=>{
     const ext=/ext|clôt|jardin|cour/i.test(r.name),d0=0.25*sc,d1=Math.min(1.05*sc,w*0.45),hasDoor=!ext&&w>1.6*sc;
     let g=`<rect x="0" y="0" width="${w}" height="${h}" fill="${ext?'var(--bg)':'var(--surface)'}"/>`;
@@ -1503,10 +1676,10 @@ function editCircuit(i){
   $('e_type').addEventListener('change',()=>{const t=ruleOf($('e_type').value);$('e_pu').value=t.pu;if(!['ecl','pc','autre'].includes($('e_type').value))$('e_n').value=1;if(!$('e_name').value.trim())$('e_name').placeholder=t.label;hint()});
   hint();
 }
-function editRoom(i){
-  const isNew=i==null,r=isNew?{name:'',L:3.5,W:3,lum:1,int:1,pc:3,spe:''}:S.rooms[i];
+function editRoom(i,et=0){
+  const isNew=i==null,r=isNew?{e:et,name:'',L:3.5,W:3,lum:1,int:1,pc:3,spe:''}:S.rooms[i];
   openSheet(isNew?'Nouvelle pièce':esc(r.name),
-    `<div class="fgrid">${fld('r_name','Nom de la pièce',r.name,'text','full')}
+    `<div class="fgrid">${fld('r_name','Nom de la pièce',r.name,'text','full')}${S.etg.length>1?sel('r_e','Étage',r.e,S.etg.map((g,k)=>[k,esc(g)]),'full'):''}
      ${fld('r_L','Longueur (m)',r.L,'number')}${fld('r_W','Largeur (m)',r.W,'number')}
      ${fld('r_lum','Points lumineux',r.lum,'number')}${fld('r_int','Interrupteurs',r.int,'number')}
      ${fld('r_pc','Prises 16 A',r.pc,'number')}<span></span>
@@ -1518,21 +1691,27 @@ function saveSheet(){
   if(c.kind==='c'){const t=$('e_type').value;
     const o={name:$('e_name').value.trim()||TYPES[t].label,type:t,n:Math.round(num('e_n')),pu:num('e_pu'),L:num('e_L'),ph:$('e_ph').disabled?'auto':$('e_ph').value};
     if(TYPES[t].motor){let eta=num('e_eta');if(eta>1)eta/=100;Object.assign(o,{dem:$('e_dem').value==='yd'&&!TYPES[t].tri?'direct':$('e_dem').value,cos:num('e_cos')?Math.min(1,Math.max(0.3,num('e_cos'))):0,eta:eta?Math.min(1,Math.max(0.3,eta)):0,kd:num('e_kd')?Math.min(12,Math.max(1,num('e_kd'))):0})}
+    if(c.i==null&&S.circuits.length>=60){toast('60 circuits au plus par projet');return}
     if(c.i==null)S.circuits.push(o);else S.circuits[c.i]=o;toast(c.i==null?'Circuit ajouté':'Circuit enregistré')}
-  else if(c.kind==='r'){const o={name:$('r_name').value.trim()||'Pièce',L:num('r_L'),W:num('r_W'),lum:Math.round(num('r_lum')),int:Math.round(num('r_int')),pc:Math.round(num('r_pc')),spe:$('r_spe').value,E:num('r_E'),F:num('r_F'),cu:Math.min(1.5,num('r_cu')),fm:Math.min(1,num('r_fm'))};
+  else if(c.kind==='r'){const o={name:$('r_name').value.trim()||'Pièce',e:$('r_e')?+$('r_e').value:c.i==null?0:S.rooms[c.i].e,L:num('r_L'),W:num('r_W'),lum:Math.round(num('r_lum')),int:Math.round(num('r_int')),pc:Math.round(num('r_pc')),spe:$('r_spe').value,E:num('r_E'),F:num('r_F'),cu:Math.min(1.5,num('r_cu')),fm:Math.min(1,num('r_fm'))};
+    if(c.i==null&&S.rooms.length>=200){toast('200 pièces au plus par projet');return}
     if(c.i==null)S.rooms.push(o);else S.rooms[c.i]=Object.assign({},S.rooms[c.i],o);toast(c.i==null?'Pièce ajoutée':'Pièce enregistrée')}
   else if(c.kind==='p')saveProf(c.i);
   else if(c.kind==='m')ctlSave(c.k,c.i);
   else if(c.kind==='x')xSave(c);
+  else if(c.kind==='l')cliSave(c.i);
+  else if(c.kind==='e')etgSave(c.i);
   closeSheet();render();
 }
 function delSheet(btn){
   const c=sheetCtx;if(!c||c.i==null||c.kind==='p')return;
   arm(btn,'Confirmer la suppression',()=>{
+    if(c.kind==='l'){delete DB.clients[c.i];cliSel=null;Object.values(DB.list).forEach(p=>{if(p.cli===c.i)p.cli=''});closeSheet();render();toast('Client supprimé. Ses projets sont gardés.');return}
+    if(c.kind==='e'){etgDel(c.i);closeSheet();render();return}
     if(c.kind==='x'){if(c.k!=='fo')S[FORMS[c.k][0]][FORMS[c.k][1]].splice(c.i,1);closeSheet();render();toast('Supprimé');return}
     if(c.kind==='m'){ctlDel(c.k,c.i);closeSheet();render();toast('Supprimé');return}
     cad.undo=[];cad.redo=[];if(c.kind==='c'){S.circuits.splice(c.i,1);const z={};Object.keys(S.ctl.c).forEach(k=>{k=+k;if(k<c.i)z[k]=S.ctl.c[k];else if(k>c.i)z[k-1]=S.ctl.c[k]});S.ctl.c=z;S.cad.e.forEach(e=>{if(e.c===c.i)e.c=-1;else if(e.c>c.i)e.c--})}
-    else{S.rooms.splice(c.i,1);if(+S.tabRoom>=S.rooms.length)S.tabRoom=Math.max(0,S.rooms.length-1)}
+    else{S.rooms.splice(c.i,1);if(+S.tabRoom>c.i)S.tabRoom--;if(+S.tabRoom>=S.rooms.length)S.tabRoom=Math.max(0,S.rooms.length-1)}
     closeSheet();render();toast('Supprimé')});
 }
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh;
@@ -1558,6 +1737,11 @@ $('view').addEventListener('click',e=>{
   if((b=e.target.closest('[data-edit-c]')))return editCircuit(+b.dataset.editC);
   if((b=e.target.closest('[data-edit-r]')))return editRoom(+b.dataset.editR);
   if((b=e.target.closest('[data-proj]'))){if(b.dataset.proj!==DB.cur){DB.cur=b.dataset.proj;S=DB.list[DB.cur];render();toast('Projet ouvert')}return}
+  if((b=e.target.closest('[data-goto]'))){location.hash='#'+b.dataset.goto;return}
+  if((b=e.target.closest('[data-cli]'))){cliSel=b.dataset.cli;render();if(!PC.matches&&$('cliDet'))$('cliDet').scrollIntoView({block:'center'});return}
+  if((b=e.target.closest('[data-add]'))){if(locked())return openLic(LOCKMSG);const [k,f]=b.dataset.add.split(':');return k==='c'?editCircuit(null):editRoom(null,+f)}
+  if((b=e.target.closest('[data-etc]')))return etgCopy(+b.dataset.etc);
+  if((b=e.target.closest('[data-et]')))return etgEdit(+b.dataset.et);
   if((b=e.target.closest('[data-tool]'))){if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');cad.tool=b.dataset.tool;cad.pts=[];cad.sel=cad.room=-1;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cadPaint();return}
   if((b=e.target.closest('[data-vdone]'))){if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');const i=+b.dataset.vdone;arm(b,'Confirmer : visite faite',()=>visDone(i));return}
   if((b=e.target.closest('[data-fo]')))return xEdit('fo',+b.dataset.fo);
@@ -1571,7 +1755,10 @@ $('view').addEventListener('click',e=>{
     else zoom[schSeg]=Math.max(0.2,Math.min(3,zoom[schSeg]*(d>0?1.25:0.8)));drawSchema();return}
   if((b=e.target.closest('[data-act]'))){const a=b.dataset.act;
     if(a==='new'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(BLANK());DB.cur=id;S=DB.list[id];location.hash='#projet';if(route==='projet')render();toast('Projet créé')}
-    else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';c.ctl=CTL0();c.ch=WORK0('ch');c.mt=WORK0('mt');DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
+    else if(a==='clinew')cliEdit();
+    else if(a==='cliedit')cliEdit(cliSel);
+    else if(a==='cliprj'){if(!canCreate())return;const id='p'+Date.now().toString(36),k=DB.clients[cliSel];DB.list[id]=fix(BLANK());DB.list[id].cli=cliSel;DB.list[id].name=str('Projet '+k.n,120);DB.cur=id;S=DB.list[id];location.hash='#projet';toast('Projet créé')}
+    else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';c.phase=0;c.ctl=CTL0();c.ch=WORK0('ch');c.mt=WORK0('mt');DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
     else if(a==='ex'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(clone(EXAMPLE));DB.cur=id;S=DB.list[id];render();toast('Exemple ajouté')}
     else if(a==='del'){if(Object.keys(DB.list).length<2){toast('Gardez au moins un projet : créez-en un autre avant de supprimer celui-ci');return}
       arm(b,'Confirmer : supprimer « '+short(S.name,18)+' »',()=>{delete DB.list[DB.cur];DB.cur=Object.keys(DB.list)[0];S=DB.list[DB.cur];render();toast('Projet supprimé')})}
@@ -1594,8 +1781,8 @@ $('view').addEventListener('click',e=>{
     else if(a==='note')printDoc('note');
     else if(a==='devispdf')printDoc('devis');
     else if(a==='share')shareReport();
-    else if(a==='export')download(`MupELEC-${slug(S.name)}.json`,JSON.stringify({app:'mupglobal-elec',type:'projet',ver:1,date:new Date().toISOString(),project:S},null,1));
-    else if(a==='backup')download(`MupELEC-sauvegarde-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'mupglobal-elec',type:'sauvegarde',ver:1,date:new Date().toISOString(),list:DB.list,prices:PR,profils:DB.profils},null,1));
+    else if(a==='export')download(`MupELEC-${slug(S.name)}.json`,JSON.stringify({app:'mupglobal-elec',type:'projet',ver:1,date:new Date().toISOString(),project:S,client:cliOf(S)||undefined},null,1));
+    else if(a==='backup')download(`MupELEC-sauvegarde-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'mupglobal-elec',type:'sauvegarde',ver:1,date:new Date().toISOString(),list:DB.list,prices:PR,profils:DB.profils,clients:DB.clients},null,1));
     else if(a==='import')$('fileIn').click();
     else if(a==='install')doInstall();
     else if(a==='prixreset')arm(b,'Confirmer : effacer mes prix',()=>{PR={};render();toast('Prix indicatifs rétablis')});
@@ -1604,11 +1791,13 @@ $('view').addEventListener('click',e=>{
 $('view').addEventListener('input',e=>{
   const t=e.target,id=t.id;
   if(id==='lr_n'||id==='lr_w'){if(id==='lr_n')LRQ.n=str(t.value,40);else LRQ.w=t.value.replace(/[^0-9+ ]/g,'').slice(0,20);licReqSync();return}
+  if(id==='q_cli'){cliQ=t.value;$('cliList').innerHTML=cliList();return}
+  if(id==='q_prj'){prjQ=t.value;$('prjList').innerHTML=prjList();return}
   if(!id||(locked()&&id!=='licKey'))return;
   const nv=()=>t.type==='number'?(parseFloat(String(t.value).replace(',','.'))||0):t.value;
   if(id.startsWith('i_')){DB.issuer[id.slice(2)]=str(t.value,120);save()}
   else if(id==='p_ref'){setRef(t.value);liveProjet();save()}
-  else if(id.startsWith('p_')&&id!=='p_tab'){const k=id.slice(2);S[k]=nv();$('hdTitle').textContent=S.name||'Projet sans nom';liveProjet();save()}
+  else if(id.startsWith('p_')&&id!=='p_tab'){const k=id.slice(2);S[k]=k==='phase'?+t.value:nv();$(PC.matches?'hdEb':'hdTitle').textContent=S.name||'Projet sans nom';liveProjet();save()}
   else if(id.startsWith('t_')){S.terre[id.slice(2)]=nv();R=compute();$('terreRes').innerHTML=terreRes();save()}
   else if(id.startsWith('s_')){S.src[id.slice(2)]=nv();R=compute();if($('ccRes')&&id!=='s_mode')$('ccRes').innerHTML=ccRes();save()}
   else if(id.startsWith('h_')&&route==='chantier'){const k=id.slice(2);S.ch[k]=k==='chef'?str(t.value,60):isoOk(t.value);save()}
@@ -1618,7 +1807,8 @@ $('view').addEventListener('input',e=>{
   else if(id.startsWith('pr')){const d=t.dataset.d;if(t.value==='')delete PR[d];else PR[d]=nv();const bom=buildBom(R),j=+id.slice(2);$('dt'+j).textContent=fr(bom[j][1]*priceOf(bom[j][0]),2);$('devTot').innerHTML=devTot(bom);save()}
 });
 $('view').addEventListener('change',e=>{
-  const t=e.target,id=t.id;if(!id)return;
+  const t=e.target,id=t.id;if(t.dataset.phase){const p=DB.list[t.dataset.phase];if(p&&!locked()){p.phase=clampI(t.value,0,5,0);save();toast('Étape enregistrée');$('prjList').innerHTML=prjList()}return}if(!id)return;
+  if(id==='q_ph'){prjF=t.value;$('prjList').innerHTML=prjList();return}
   if(id==='p_tab'){S.tabRoom=+t.value;render()}
   else if(id==='cx_sel'){cxSel=+t.value;drawSchema()}
   else if(t.tagName==='SELECT'&&(id.startsWith('t_')||id.startsWith('d_')||id.startsWith('s_'))){if(id==='d_dev')return;render()}
@@ -1698,6 +1888,7 @@ function download(name,text,type='application/json'){
         const arr=o&&o.type==='sauvegarde'&&o.list&&typeof o.list==='object'?Object.values(o.list):o&&o.project?[o.project]:o&&Array.isArray(o.circuits)?[o]:[];
         if(!arr.length)throw new Error('vide');
         if(!canCreate(arr.length)){fi.value='';return}
+        const cl=cleanClis(o.type==='sauvegarde'?o.clients:o.project&&o.client?{[o.project.cli]:o.client}:{});for(const k in cl)if(!DB.clients[k])DB.clients[k]=cl[k];
         arr.forEach(addP);if(o.type==='sauvegarde'&&o.prices)Object.assign(PR,cleanPR(o.prices));if(o.type==='sauvegarde'&&o.profils){const q=cleanProfs(o.profils);for(const k in q)if(!DB.profils[k]||DB.profils[k].rev<q[k].rev)DB.profils[k]=q[k]}
         if(!last)throw new Error('vide');
         DB.cur=last;S=DB.list[last];render();toast(n>1?`${n} projets importés`:'Projet importé');
@@ -1720,7 +1911,7 @@ function docHead(title,code){
   return `<header class="pr-head"><div><div class="pr-co">${esc(issuerName())}</div><div class="pr-mut">${esc([I.adr,I.tel,I.rccm?'RCCM / Id. nat. '+I.rccm:''].filter(Boolean).join(' · '))}</div></div>
     <div class="pr-right"><div class="pr-title">${title}</div><div class="pr-mut">N° ${no} · ${d.toLocaleDateString('fr-FR')}</div></div></header>
     ${licensed()?'':`<div class="pr-trial">VERSION D'ESSAI GRATUIT du logiciel MupELEC™ – document sans valeur contractuelle</div><div class="pr-wm">VERSION D'ESSAI</div>`}
-    <table class="pr-kv"><tr><th>Ouvrage</th><td>${esc(S.name)}</td><th>Lieu</th><td>${esc(S.lieu)}</td></tr>
+    <table class="pr-kv"><tr><th>Ouvrage</th><td>${esc(S.name)}</td><th>Lieu</th><td>${esc(S.lieu)}</td></tr>${(c=>c?`<tr><th>Client</th><td colspan="3">${esc([c.n,c.ct,c.tel,c.adr].filter(Boolean).join(' · '))}</td></tr>`:'')(cliOf(S))}
     <tr><th>Établi par</th><td>${esc(S.auteur)}</td><th>Logiciel</th><td>MupELEC™ ${APPV}</td></tr></table>`;
 }
 function respMention(){const n=esc(issuerName());const lic=licensed()?`, titulaire de la licence n° ${String(LIC.serial).padStart(4,'0')}`:'';if(!licensed())return `VERSION D'ESSAI GRATUIT du logiciel MupELEC™ : document sans valeur contractuelle, établi par ${n}.`;return /mupglobal/i.test(issuerName())?`Document établi par ${n} avec le logiciel MupELEC™ ${APPV}.`:`Document établi sous la seule responsabilité de ${n}${lic}. MUPGLOBAL SARL, éditeur du logiciel MupELEC™, n'est pas partie à ce document.`}
@@ -1751,7 +1942,7 @@ function noteHTML(){
   <h2>7. Moteurs</h2>
   ${ms.length?`<table class="pr-t"><thead><tr><th>N°</th><th>Désignation</th><th>Démarrage</th><th class="r">In (A)</th><th class="r">Id (A)</th><th class="r">Relais therm.</th><th class="r">Contacteur AC-3</th><th class="r">ΔU dém.</th><th>Valeurs non relevées</th></tr></thead><tbody>${ms.map(x=>`<tr><td>${pad2(x.i+1)}</td><td>${esc(x.c.name)}</td><td>${DEM[x.dem][0]}</td><td class="r">${fr(x.m.Im,1)}</td><td class="r">${fr(x.m.Id)}</td><td class="r">${fr(x.m.Im,1)} A</td><td class="r">${x.m.cont?'≥ '+x.m.cont+' A':'étude'}</td><td class="r">${fr(x.duStart,1)} %</td><td>${x.m.def.join(', ')||'aucune'}</td></tr>`).join('')}</tbody></table>`:'<p>Aucun moteur dans ce projet.</p>'}
   <h2>8. Éclairage</h2>
-  ${(l=>l.length?`<table class="pr-t"><thead><tr><th>Pièce</th><th class="r">A (m²)</th><th class="r">E visé (lux)</th><th class="r">F (lm)</th><th class="r">CU</th><th class="r">FM</th><th class="r">N calculé</th><th class="r">N prévu</th><th class="r">E obtenu</th><th>État</th></tr></thead><tbody>${l.map(([r,e])=>`<tr><td>${esc(r.name)}</td><td class="r">${fr(e.A,1)}</td><td class="r">${fr(+r.E)}</td><td class="r">${fr(+r.F)}</td><td class="r">${fr(+r.cu,2)}</td><td class="r">${fr(+r.fm,2)}</td><td class="r">${e.N}</td><td class="r">${e.n}</td><td class="r">${fr(e.Eo)} lux</td><td>${e.ok?'Suffisant':'Insuffisant'}</td></tr>`).join('')}</tbody></table><p>N = (E × A) / (F × CU × FM). Calcul moyen, à confirmer par une étude photométrique.</p>`:'<p>Non calculé : données des luminaires non renseignées.</p>')(S.rooms.map(r=>[r,eclOf(r)]).filter(a=>!a[1].miss))}
+  ${(l=>l.length?`<table class="pr-t"><thead><tr><th>Pièce</th><th class="r">A (m²)</th><th class="r">E visé (lux)</th><th class="r">F (lm)</th><th class="r">CU</th><th class="r">FM</th><th class="r">N calculé</th><th class="r">N prévu</th><th class="r">E obtenu</th><th>État</th></tr></thead><tbody>${l.map(([r,e])=>`<tr><td>${esc(rName(r))}</td><td class="r">${fr(e.A,1)}</td><td class="r">${fr(+r.E)}</td><td class="r">${fr(+r.F)}</td><td class="r">${fr(+r.cu,2)}</td><td class="r">${fr(+r.fm,2)}</td><td class="r">${e.N}</td><td class="r">${e.n}</td><td class="r">${fr(e.Eo)} lux</td><td>${e.ok?'Suffisant':'Insuffisant'}</td></tr>`).join('')}</tbody></table><p>N = (E × A) / (F × CU × FM). Calcul moyen, à confirmer par une étude photométrique.</p>`:'<p>Non calculé : données des luminaires non renseignées.</p>')(S.rooms.map(r=>[r,eclOf(r)]).filter(a=>!a[1].miss))}
   <h2>9. Points de contrôle</h2><ul>${al.map(a=>`<li>${a[0]==='bad'?'<b>Bloquant :</b> ':a[0]==='warn'?'<b>À revoir :</b> ':''}${esc(a[1])}</li>`).join('')}</ul>
   <h2>10. Méthode et limites</h2>
   <p>Courant d'emploi Ib = P / (U·cos φ·η). Protection : Ib ≤ In ≤ Iz·kθ, courants admissibles selon la CEI 60364-5-52 (méthodes B et C, PVC). Chute de tension : ΔU = b·ρ·L·Ib·cos φ / S, limites cumulées depuis l'origine de l'installation : ${(d=>d(ruleOf('ecl').du)+' pour l\'éclairage et '+d(ruleOf('pc').du))(v=>v<100?fr(v,Number.isInteger(v)?0:1)+' %':'sans limite')} pour les autres usages (${esc(prof().nom)}). Puissance de pointe : appareils spécialisés à 100 % après ku, éclairage et prises affectés du coefficient ks.</p>
@@ -1788,7 +1979,7 @@ let INSTALL_EVT=null;
 const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_EVT=e;if(route==='accueil')render()});
-window.addEventListener('appinstalled',()=>{INSTALL_EVT=null;toast('Application installée sur ce téléphone');if(route==='accueil')render()});
+window.addEventListener('appinstalled',()=>{INSTALL_EVT=null;toast('Application installée sur cet appareil');if(route==='accueil')render()});
 function installCard(){
   if(isStandalone())return '';
   if(INSTALL_EVT)return `<div class="card inst"><div class="row"><div style="min-width:0"><h2>Installer l'application</h2><p class="sub">Une icône sur l'écran d'accueil ; fonctionne sans Internet.</p></div><button type="button" class="primary" data-act="install">Installer</button></div></div>`;
