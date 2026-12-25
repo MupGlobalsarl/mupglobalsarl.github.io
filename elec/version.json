@@ -1,11 +1,11 @@
 {
- "build": "202612251700",
- "ver": "2.0",
+ "build": "202612251800",
+ "ver": "2.1",
  "notes": [
-  "MG Électricité devient MupELEC™ : projets et licences conservés",
-  "Courts-circuits maxi et mini, pouvoir de coupure, longueur protégée",
-  "Sélectivité entre l'appareil général et les circuits",
-  "Moteurs : plaque, démarrage, relais thermique, contacteur",
-  "Groupement des circuits, état de l'étude et données manquantes"
+  "Référentiels séparés : IEC 60364, NF C 15-100 (2024) et RDC (NF C 15-100:2017)",
+  "Profils nationaux et personnalisés, avec révisions, historique et validation",
+  "Comparaison d'un projet sous chaque référentiel, sans mélange des règles",
+  "Type de bâtiment et alimentation par poste privé",
+  "Demande de licence avec titulaire, type et numéro WhatsApp, comme MupSOLAR"
  ]
 }

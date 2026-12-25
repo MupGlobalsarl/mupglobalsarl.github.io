@@ -260,16 +260,39 @@ const AC3=[9,12,18,25,32,40,50,65,80,95,115,150,185,225,265];
 const DEM={direct:['Direct',6],yd:['Étoile-triangle',2],prog:['Démarreur progressif',3],var:['Variateur de vitesse',1.5]};
 const SRC0=()=>({mode:'inconnu',ik:0,sn:0,ucc:0,lt:0,st:0,mat:'al'});
 const TYPES={
-  ecl:{label:'Éclairage',gen:true,pu:25,cos:0.95,ku:1,minSec:1.5,fixIn:16,maxPts:8,du:3},
-  pc:{label:'Prises de courant 16 A',gen:true,pu:250,cos:0.9,ku:0.3,minSec:2.5,fixIn:20,maxPts:12,du:5},
-  spe:{label:'Prise spécialisée',pu:2200,cos:0.9,ku:0.7,minSec:2.5,fixIn:20,maxPts:1,du:5,typeA:true},
-  cuis:{label:'Cuisinière / plaques',pu:6500,cos:1,ku:0.7,minSec:6,fixIn:32,maxPts:1,du:5,typeA:true},
-  ce:{label:'Chauffe-eau',pu:2000,cos:1,ku:1,minSec:2.5,fixIn:20,maxPts:1,du:5},
-  clim:{label:'Climatiseur (variateur)',pu:1500,cos:0.85,ku:1,minSec:2.5,fixIn:16,maxPts:1,du:5,typeF:true},
-  pompe:{label:'Pompe / moteur mono',pu:1100,cos:0.8,ku:1,minSec:2.5,fixIn:16,maxPts:1,du:5,motor:true,eff:0.8},
-  tri:{label:'Moteur triphasé',pu:2200,cos:0.85,ku:1,minSec:2.5,maxPts:1,du:5,tri:true,typeA:true,motor:true,eff:0.85},
-  autre:{label:'Autre circuit',pu:1000,cos:0.9,ku:1,minSec:1.5,maxPts:99,du:5}
+  ecl:{label:'Éclairage',gen:true,pu:25,cos:0.95,ku:1},
+  pc:{label:'Prises de courant 16 A',gen:true,pu:250,cos:0.9,ku:0.3},
+  spe:{label:'Prise spécialisée',pu:2200,cos:0.9,ku:0.7,typeA:true},
+  cuis:{label:'Cuisinière / plaques',pu:6500,cos:1,ku:0.7,typeA:true},
+  ce:{label:'Chauffe-eau',pu:2000,cos:1,ku:1},
+  clim:{label:'Climatiseur (variateur)',pu:1500,cos:0.85,ku:1,typeF:true},
+  pompe:{label:'Pompe / moteur mono',pu:1100,cos:0.8,ku:1,motor:true,eff:0.8},
+  tri:{label:'Moteur triphasé',pu:2200,cos:0.85,ku:1,tri:true,typeA:true,motor:true,eff:0.85},
+  autre:{label:'Autre circuit',pu:1000,cos:0.9,ku:1}
 };
+/* ================= Référentiels (lot 04) =================
+   Un projet n'utilise qu'un seul profil. Aucune règle ne passe d'un profil à l'autre, sauf copie demandée par l'utilisateur et tracée dans l'historique.
+   Chaque paramètre indique son origine : n = règle du référentiel, c = choix du logiciel (usage courant, non normatif). Valeur 0 : pas de règle dans ce profil. */
+const RULES={
+  duE:['Chute de tension éclairage, réseau public (%)',0,20],duA:['Chute de tension autres usages, réseau public (%)',0,20],
+  duEp:['Chute de tension éclairage, poste privé (%)',0,20],duAp:['Chute de tension autres usages, poste privé (%)',0,20],
+  ptE:['Points lumineux par circuit',0,99],ptP:['Prises 16 A par circuit',0,99],pt1:['Appareils par circuit spécialisé',0,99],
+  sE:['Section mini éclairage (mm²)',1.5,95],sP:['Section mini prises (mm²)',1.5,95],sS:['Section mini prise spécialisée (mm²)',1.5,95],sC:['Section mini cuisson (mm²)',1.5,95],sCe:['Section mini chauffe-eau (mm²)',1.5,95],sCl:['Section mini climatiseur (mm²)',1.5,95],sM:['Section mini moteurs (mm²)',1.5,95],
+  iE:['Calibre éclairage (A)',0,63],iP:['Calibre prises (A)',0,63],iS:['Calibre prise spécialisée (A)',0,63],iC:['Calibre cuisson (A)',0,63],iCe:['Calibre chauffe-eau (A)',0,63],iCl:['Calibre climatiseur (A)',0,63],iM:['Calibre pompe mono (A)',0,63],
+  nD:['Circuits par différentiel 30 mA',1,24],tG:['Différentiel : éclairage, prises, chauffe-eau','AC,A,F'],tC:['Différentiel : cuisson, lave-linge, moteurs triphasés','AC,A,F'],tV:['Différentiel : climatiseurs, variateurs mono','AC,A,F'],
+  rT:['Résistance de terre maxi, en plus de UL/IΔn (Ω)',0,2000]};
+const NF_P={duE:3,duA:5,duEp:6,duAp:8,ptE:8,ptP:12,pt1:1,sE:1.5,sP:2.5,sS:2.5,sC:6,sCe:2.5,sCl:2.5,sM:2.5,iE:16,iP:20,iS:20,iC:32,iCe:20,iCl:16,iM:16,nD:8,tG:'AC',tC:'A',tV:'F',rT:100};
+const PROFILS={
+  nf2024:{type:'NF',nom:'NF C 15-100 (2024)',org:'AFNOR (France)',ref:'Série NF C 15-100, dont 15-100-1 et 15-100-10 (habitation)',ed:'Août 2024',effet:'1er septembre 2025 (France)',dom:'Basse tension. Nombre de points et de circuits par différentiel : habitation seulement.',
+    src:'Guides publics CAPEB, Consuel, Legrand et Schneider Electric. Texte de la norme non reproduit.',log:1,choix:['sCl','iCl','sM','iM','rT'],p:NF_P},
+  rdc2023:{type:'National',nom:'RDC – NF C 15-100:2017',org:'ARE, Autorité de Régulation du Secteur de l\'Électricité (RDC)',ref:'ARE-TECH-DOC-01-01, entrée 570 : NF C 15-100:2017',ed:'Révision 0',effet:'9 août 2023 (création de la liste)',dom:'Liste de référence de l\'ARE. Confirmez avec la SNEL ou l\'ARE les prescriptions propres à votre raccordement.',
+    src:'Liste des normes applicables publiée par l\'ARE ; règles NF antérieures à 2024 d\'après les guides Legrand.',log:1,choix:['sCl','iCl','sM','iM','rT','tV'],p:Object.assign({},NF_P,{tV:'A'})},
+  iec:{type:'IEC',nom:'IEC 60364',org:'IEC (international)',ref:'IEC 60364-4-41, 4-43, 5-52, 5-53 et 5-54',ed:'5-52 : 2009 + A1:2024',effet:'Selon l\'adoption par chaque pays',dom:'Basse tension, tous bâtiments. Ni nombre de points ni calibre imposé par usage.',
+    src:'Annexe G (informative) de l\'IEC 60364-5-52 pour les chutes de tension ; tableau 52.2 pour la section minimale.',log:0,choix:['sP','sS','sC','sCe','sCl','sM','iE','iP','iS','iC','iCe','iCl','iM','nD','tG','tC','tV'],
+    p:Object.assign({},NF_P,{ptE:0,ptP:0,pt1:0,iP:16,iS:16,iCe:16,tG:'A',rT:0})}
+};
+const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
+const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -290,7 +313,7 @@ const EXAMPLE={
   devis:{dev:'USD',mo:35,fr:5,tva:16}
 };
 const BLANK=()=>({name:'Nouveau projet',lieu:'Lubumbashi',auteur:'MupGlobal SARL',alim:'mono',pose:'B',temp:'30',ks:'auto',res:20,lbr:15,tabRoom:0,
-  circuits:[],rooms:[],terre:{rho:300,idn:0.5,ul:50,perim:0,npiq:1,lpiq:2},devis:{dev:'USD',mo:35,fr:5,tva:16}});
+  ref:'nf2024',usage:'logement',pos:'public',circuits:[],rooms:[],terre:{rho:300,idn:0.5,ul:50,perim:0,npiq:1,lpiq:2},devis:{dev:'USD',mo:35,fr:5,tva:16}});
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ================= Stockage ================= */
@@ -305,9 +328,20 @@ const clampN=(v,a,b,d)=>{v=parseFloat(String(v).replace(',','.'));return isFinit
 const clampI=(v,a,b,d)=>Math.round(clampN(v,a,b,d));
 const str=(v,n)=>String(v==null?'':v).replace(/[<>"`]/g,'').slice(0,n);
 const oneOf=(v,list,d)=>list.map(String).includes(String(v))?(typeof d==='number'?+v:String(v)):d;
+/* Profil créé par l'utilisateur : mêmes contrôles stricts que les projets */
+function cleanProf(o){
+  if(!o||typeof o!=='object')return null;const q=o.p&&typeof o.p==='object'?o.p:{},p={};
+  for(const k in RULES){const r=RULES[k];p[k]=typeof r[1]==='string'?oneOf(q[k],r[1].split(','),NF_P[k]):clampN(q[k],r[1],r[2],NF_P[k]);if(/^(pt|nD)/.test(k))p[k]=Math.round(p[k]);if(/^i/.test(k)&&p[k]>0)p[k]=RATINGS.find(v=>v>=p[k])}
+  return {type:oneOf(o.type,['National','Personnalisé'],'Personnalisé'),nom:str(o.nom,60)||'Profil sans nom',org:str(o.org,80),ref:str(o.ref,120),ed:str(o.ed,60),effet:str(o.effet,60),dom:str(o.dom,200),src:str(o.src,200),valide:str(o.valide,80),base:str(o.base,60),
+    log:o.log?1:0,rev:clampI(o.rev,1,9999,1),choix:[],p,hist:(Array.isArray(o.hist)?o.hist:[]).slice(0,60).map(h=>str(h,400))};
+}
+const isPid=k=>/^u[a-z0-9]{4,24}$/.test(String(k));
 function fix(p){
   p=p&&typeof p==='object'?p:{};const b=BLANK(),t=p.terre||{},dv=p.devis||{},sr=p.src&&typeof p.src==='object'?p.src:{},z=(v,a,m)=>{const q=clampN(v,0,m,0);return q>0?Math.max(a,q):0};
-  return {name:str(p.name??b.name,120)||'Projet',lieu:str(p.lieu??b.lieu,120),auteur:str(p.auteur??b.auteur,120),
+  // Référentiel : profil intégré, ou copie figée du profil utilisateur au moment du choix
+  const own=isPid(p.ref)?cleanProf(p.refc):null,known=Object.prototype.hasOwnProperty.call(PROFILS,p.ref);
+  return {ref:known?p.ref:own?p.ref:'nf2024',refc:known?null:own,refx:(p.refx||(p.ref&&!known&&!own))?1:0,usage:oneOf(p.usage,Object.keys(USAGE),'logement'),pos:oneOf(p.pos,['public','prive'],'public'),
+    name:str(p.name??b.name,120)||'Projet',lieu:str(p.lieu??b.lieu,120),auteur:str(p.auteur??b.auteur,120),
     alim:oneOf(p.alim,['mono','tri'],'mono'),pose:oneOf(p.pose,['B','C'],'B'),temp:oneOf(p.temp,['25','30','35','40','45'],'30'),
     ks:(p.ks==null||p.ks==='auto')?'auto':String(clampN(p.ks,0.3,1,0.8)),res:clampN(p.res,0,100,20),lbr:clampN(p.lbr,1,1000,15),tabRoom:clampI(p.tabRoom,0,59,0),
     circuits:(Array.isArray(p.circuits)?p.circuits:[]).slice(0,60).map(c=>{c=c&&typeof c==='object'?c:{};return {name:str(c.name,80)||'Circuit',
@@ -323,6 +357,8 @@ function fix(p){
 function cleanPR(o){const r={};if(o&&typeof o==='object')for(const k in o){const v=parseFloat(o[k]);if(isFinite(v)&&v>=0&&v<1e7&&k.length<200)r[k]=v}return r}
 for(const k of Object.keys(DB.list))DB.list[k]=fix(DB.list[k]);
 PR=cleanPR(PR);
+function cleanProfs(o){const r={};if(o&&typeof o==='object')for(const k of Object.keys(o).slice(0,30)){const v=isPid(k)&&cleanProf(o[k]);if(v)r[k]=v}return r}
+DB.profils=cleanProfs(DB.profils);
 DB.issuer=Object.assign({name:'',adr:'',tel:'',rccm:''},DB.issuer&&typeof DB.issuer==='object'?DB.issuer:{});
 for(const k of ['name','adr','tel','rccm'])DB.issuer[k]=str(DB.issuer[k],120);
 let S=DB.list[DB.cur];
@@ -341,6 +377,14 @@ const kt=()=>KT[S.temp]||1;
 const kg=()=>KG[S.grp]||1;
 const izOf=(i,n,g=1)=>IZ[S.pose][n][i]*kt()*g;
 const idnL=()=>({'0.5':'500 mA type S','0.3':'300 mA type S','0.03':'30 mA'}[String(S.terre.idn)]||'500 mA type S');
+const prof=()=>PROFILS[S.ref]||S.refc||PROFILS.nf2024;
+const profTag=()=>{const f=prof();return f.nom+(S.refc&&!PROFILS[S.ref]?` (profil ${f.type.toLowerCase()}, rév. ${f.rev})`:'')};
+/* Règles d'un type de circuit dans le référentiel du projet */
+function ruleOf(k){
+  const f=prof(),p=f.p,m=RMAP[k]||RMAP.autre,lim=!f.log||(S.usage||'logement')==='logement',pr=S.pos==='prive';
+  const du=k==='ecl'?(pr?p.duEp:p.duE):(pr?p.duAp:p.duA),mx=m[2]&&lim?p[m[2]]:0;
+  return Object.assign({},TYPES[k]||TYPES.autre,{minSec:p[m[0]],fixIn:m[1]?p[m[1]]:0,maxPts:mx>0?mx:99,du:du>0?du:100});
+}
 function pickSec(In,n,minSec,g=1){for(let i=0;i<SECS.length;i++){if(SECS[i]>=minSec&&izOf(i,n,g)>=In-1e-9)return i}return -1}
 const duPct=(tri,L,Ib,cos,s)=>(tri?Math.sqrt(3):2)*RHO*L*Ib*cos/s/(tri?400:230)*100;
 const ksAuto=n=>n<=1?1:n<=3?0.9:n<=5?0.8:n<=9?0.7:0.6;
@@ -403,8 +447,9 @@ function calcCc(cs,feed,tri,alerts){
 
 /* ================= Calcul ================= */
 function compute(){
-  const triSupply=S.alim==='tri',alerts=[];
-  const cs=S.circuits.map((c,i)=>{const t=TYPES[c.type]||TYPES.autre;const n=Math.max(0,+c.n||0),pu=Math.max(0,+c.pu||0),L=Math.max(0,+c.L||0);const P=n*pu;
+  const triSupply=S.alim==='tri',alerts=[],pf=prof(),pp=pf.p;
+  if(S.usage&&S.usage!=='logement')alerts.push(['warn',`Bâtiment « ${USAGE[S.usage]} » : les règles particulières de ce type de bâtiment (locaux médicaux, public, évacuation, atmosphères explosives, éclairage de sécurité) ne sont pas couvertes. À vérifier par un ingénieur.`]);
+  const cs=S.circuits.map((c,i)=>{const t=ruleOf(TYPES[c.type]?c.type:'autre');const n=Math.max(0,+c.n||0),pu=Math.max(0,+c.pu||0),L=Math.max(0,+c.L||0);const P=n*pu;
     // Moteurs : la puissance saisie est la puissance utile (plaque) ; le bilan retient la puissance absorbée P/η
     const cos=t.motor&&+c.cos>0?+c.cos:t.cos,eff=t.motor?(+c.eta>0?+c.eta:t.eff||1):1,dem=t.motor?(c.dem==='yd'&&!t.tri?'direct':c.dem||'direct'):null;
     return {i,c,t,n,pu,L,P,cos,eff,dem,Pu:P*t.ku/eff,tri:!!t.tri,gen:!!t.gen}});
@@ -475,13 +520,13 @@ function compute(){
   if(triSupply){const v=[load.L1,load.L2,load.L3],mx=Math.max(...v),mn=Math.min(...v);imbal=mx>0?(mx-mn)/mx*100:0;
     if(imbal>25)alerts.push(['warn',`Déséquilibre entre phases de ${fr(imbal)} %. Changez la phase de certains circuits pour descendre sous 25 %.`])}
   // Différentiels 30 mA (correctif audit T7) : type F pour les appareils à variateur, type A pour cuisson, lave-linge et triphasé
-  const dtype=x=>x.dem==='var'||x.t.typeF?'F':x.t.typeA?'A':'AC',groups={};
+  const dtype=x=>x.dem==='var'||x.t.typeF?pp.tV:x.t.typeA?pp.tC:pp.tG,groups={};
   cs.filter(x=>!x.tri).forEach(x=>{const k=dtype(x)+'|'+x.phase;(groups[k]=groups[k]||[]).push(x)});
   const diffs=[];
   Object.keys(groups).sort().forEach(k=>{const [ty,ph]=k.split('|'),arr=groups[k];
-    for(let j=0;j<arr.length;j+=8){const g=arr.slice(j,j+8),I=g.reduce((a,x)=>a+x.Ib*x.t.ku,0);
+    for(let j=0;j<arr.length;j+=pp.nD){const g=arr.slice(j,j+pp.nD),I=g.reduce((a,x)=>a+x.Ib*x.t.ku,0);
       diffs.push({type:ty,phase:ph,poles:'2P',cal:I>25||g.some(x=>x.c.type==='cuis')?63:40,circ:g})}});
-  cs.filter(x=>x.tri).forEach(x=>diffs.push({type:x.dem==='var'?'B':'A',phase:'T',poles:'4P',cal:Math.max(40,nextRating(x.In)),circ:[x]}));
+  cs.filter(x=>x.tri).forEach(x=>diffs.push({type:x.dem==='var'?'B':pp.tC,phase:'T',poles:'4P',cal:Math.max(40,nextRating(x.In)),circ:[x]}));
   diffs.forEach((d,j)=>{d.id='ID'+(j+1);d.circ.forEach(x=>x.id=d.id)});
   if(diffs.some(d=>d.type==='B'))alerts.push(['warn','Moteur triphasé sur variateur : différentiel 30 mA type B prévu. Son prix n\'a pas de valeur indicative : saisissez-le dans le devis.']);
   const modDisj=cs.reduce((a,x)=>a+(x.tri?4:1),0),modDiff=diffs.reduce((a,d)=>a+(d.poles==='4P'?4:2),0),modGen=triSupply?4:2;
@@ -495,7 +540,7 @@ function compute(){
   }
   // Réseau de terre
   const T=S.terre,rho=Math.max(0,+T.rho||0),idn=Math.max(0.001,+T.idn||0.5),ul=Math.max(1,+T.ul||50);
-  const Rmax=ul/idn,Rvis=Math.min(Rmax,100);
+  const Rmax=ul/idn,Rvis=pp.rT>0?Math.min(Rmax,pp.rT):Rmax;
   const Rb=+T.perim>0?2*rho/+T.perim:Infinity,Rp1=+T.lpiq>0?rho/+T.lpiq:Infinity,np=Math.max(0,Math.round(+T.npiq||0));
   const Rp=np>0?Rp1/np*(np>1?1.2:1):Infinity;
   const g=(isFinite(Rb)?1/Rb:0)+(isFinite(Rp)?1/Rp:0),Rt=g>0?1/g:Infinity;
@@ -505,6 +550,8 @@ function compute(){
   if(!terre.ok)alerts.push(['bad',`Prise de terre : ${isFinite(Rt)?fr(Rt,1)+' Ω':'non définie'} pour ${fr(Rvis)} Ω maximum. Ajoutez des piquets ou une boucle à fond de fouille.`]);
   // État de l'étude : une donnée manquante empêche toute conclusion favorable
   const missing=[];if(!cc.ok)missing.push(cc.miss);
+  if(S.refx)missing.push("référentiel d'origine introuvable : choisissez-le de nouveau");
+  if(S.refc&&!PROFILS[S.ref]){const m=[['org','organisme'],['ref','référence'],['ed','édition'],['valide','responsable de la validation']].filter(a=>!pf[a[0]]).map(a=>a[1]);if(m.length)missing.push(`profil « ${pf.nom} » (${m.join(', ')})`)}
   cs.filter(x=>x.m&&x.m.def.length).forEach(x=>missing.push(`plaque du moteur, circuit ${x.i+1} (${x.m.def.join(', ')})`));
   const etat=!cs.length?['warn','Non calculée']:alerts.some(a=>a[0]==='bad')?['bad','Non conforme']:missing.length?['warn','Données manquantes']:alerts.length?['warn','À vérifier par un ingénieur']:['ok','Conforme selon les vérifications réalisées'];
   return {cc,missing,etat,cs,Pinst,Pku,Pgen,Pspe,Pd,PdOld,ks,nGen,res,cosm,Skva,feed,load,imbal,diffs,mod:{modDisj,modDiff,modGen,modTot,rows},alerts,triSupply,terre,horsDomaine};
@@ -609,7 +656,7 @@ function vAccueil(){
   const al=R.alerts.length?R.alerts:[['ok','Aucune alerte sur les contrôles réalisés par le logiciel.']];
   const ids=Object.keys(DB.list);
   return `${installCard()}${licensed()?'':licCard()}
-  <div class="card"><div class="row"><div style="min-width:0"><h2>${esc(S.name)}</h2><p class="sub">${esc(S.lieu)} · ${S.alim==='tri'?'Triphasé 400 V':'Monophasé 230 V'} · ${R.cs.length} circuits</p></div>
+  <div class="card"><div class="row"><div style="min-width:0"><h2>${esc(S.name)}</h2><p class="sub">${esc(S.lieu)} · ${S.alim==='tri'?'Triphasé 400 V':'Monophasé 230 V'} · ${R.cs.length} circuits<br>${esc(profTag())}</p></div>
     <a class="btnlink sm" href="#projet">Paramètres</a></div></div>
   <div class="kpis">
     ${kpi('Puissance installée',fr(R.Pinst/1000,1),'kW',`ku et ks non appliqués`)}
@@ -654,6 +701,9 @@ function vProjet(){
     <div class="fgrid">${licensed()?`<label class="f full">Raison sociale (titulaire de la licence, non modifiable)<input id="i_name_ro" type="text" value="${esc(LIC.name)}" disabled></label>`:fld('i_name','Raison sociale',I.name,'text','full')}${fld('i_adr','Adresse',I.adr,'text','full')}${fld('i_tel','Téléphone',I.tel)}${fld('i_rccm','RCCM ou Id. nat.',I.rccm)}</div></div>
   <div class="card"><h2>Projet</h2><p class="sub" style="margin-bottom:12px">Ces informations figurent sur le rapport et le devis.</p>
     <div class="fgrid">${fld('p_name','Client / ouvrage',S.name,'text','full')}${fld('p_lieu','Localisation',S.lieu,'text','full')}${fld('p_auteur','Réalisé par',S.auteur,'text','full')}</div></div>
+  <div class="card"><h2>Référentiel</h2><p class="sub" style="margin-bottom:12px">Un seul référentiel par projet : ses règles ne sont jamais mélangées à celles d'un autre.</p>
+    <div class="fgrid">${sel('p_ref','Référentiel appliqué',S.ref,refOpts(),'full')}${sel('p_usage','Type de bâtiment',S.usage,Object.entries(USAGE),'full')}${sel('p_pos','Alimentation depuis',S.pos,[['public','Réseau public basse tension'],['prive','Poste de transformation privé']],'full')}</div>
+    <p class="note" style="margin-top:10px">Détail, comparaison et profils personnalisés : Calculs › Référentiel.</p></div>
   <div class="card"><h2>Hypothèses de calcul</h2><p class="sub" style="margin-bottom:12px">Valeurs courantes pour un bâtiment raccordé au réseau SNEL.</p>
     <div class="fgrid">
       ${sel('p_alim','Alimentation',S.alim,[['mono','Monophasé 230 V'],['tri','Triphasé 400 V']],'full')}
@@ -665,6 +715,54 @@ function vProjet(){
     </div></div>
   <div class="card"><h3>Effet immédiat</h3><dl class="dl" id="pLive"></dl></div>
   <a class="btnlink primary" href="#accueil" style="width:100%">Terminé</a>`;
+}
+function refOpts(){
+  const o=Object.entries(PROFILS).map(([k,f])=>[k,`${f.type==='National'?'National':f.type} · ${f.nom}`]);
+  Object.entries(DB.profils).forEach(([k,f])=>o.push([k,esc(`${f.type} · ${f.nom} (rév. ${f.rev})`)]));
+  if(S.refc&&!DB.profils[S.ref])o.push([S.ref,esc(`${S.refc.type} · ${S.refc.nom} (joint au projet)`)]);
+  return o;
+}
+function setRef(k){
+  if(PROFILS[k]){S.ref=k;S.refc=null}else if(DB.profils[k]){S.ref=k;S.refc=clone(DB.profils[k])}else return;
+  S.refx=0;
+}
+/* Comparaison : l'étude est recalculée séparément sous chaque profil, sans modifier le projet */
+function compareRefs(){
+  const o=S,ids=[...Object.keys(PROFILS),...Object.keys(DB.profils)],out=[];
+  try{ids.forEach(k=>{S=Object.assign(clone(o),PROFILS[k]?{ref:k,refc:null}:{ref:k,refc:clone(DB.profils[k])},{refx:0});const r=compute(),f=prof();
+    out.push({k,nom:f.nom,In:r.feed.In,sec:r.feed.sec,id:r.diffs.length,bad:r.alerts.filter(a=>a[0]==='bad').length,warn:r.alerts.filter(a=>a[0]==='warn').length,ttc:totals(buildBom(r)).ttc})})}finally{S=o}
+  return out;
+}
+const ruleVal=(f,k)=>{const v=f.p[k];return typeof v==='string'?'Type '+v:v>0?fr(v,Number.isInteger(v)?0:1):'Pas de règle'};
+function vRef(){
+  const f=prof(),own=!PROFILS[S.ref],lib=own&&DB.profils[S.ref],kv=[['Organisme',f.org],['Référence',f.ref],['Édition',f.ed],["Date d'effet",f.effet],['Domaine',f.dom],['Sources',f.src]];if(own)kv.push(['Validé par',f.valide],['Révision',String(f.rev)],['Copié de',f.base]);
+  return `<div class="card"><div class="row"><h2>${esc(f.nom)}</h2><span class="pill ${own&&!f.valide?'warn':'ok'}">${esc(f.type)}</span></div>
+    ${kv.map(r=>`<p style="margin:8px 0 0"><span class="sub" style="display:block;margin:0">${r[0]}</span>${esc(r[1])||'<b>À renseigner</b>'}</p>`).join('')}
+    ${lib&&lib.rev>f.rev?`<p class="note" style="margin-top:10px">Ce profil a changé depuis (révision ${lib.rev}). Le projet garde la révision ${f.rev} tant que vous ne l'actualisez pas.</p><div class="btns grow"><button type="button" data-act="refmaj">Appliquer la révision ${lib.rev}</button></div>`:''}
+    <div class="btns grow" style="margin-top:12px">${lib?'<button type="button" class="primary" data-act="refedit">Modifier ce profil</button>':''}<button type="button" data-act="refcopy">Créer un profil à partir de celui-ci</button>${lib?'<button type="button" class="danger" data-act="refdel">Supprimer le profil</button>':''}</div></div>
+  <div class="card"><h3>Règles appliquées</h3><dl class="dl">${Object.keys(RULES).map(k=>`<dt>${RULES[k][0]}${own?'':f.choix.includes(k)&&f.p[k]!==0?' <span class="sub" style="display:inline">· choix du logiciel</span>':''}</dt><dd>${ruleVal(f,k)}</dd>`).join('')}</dl>
+    <p class="note" style="margin-top:8px">« Choix du logiciel » : valeur d'usage, qui n'est pas présentée comme une règle du référentiel.${f.log?' Les nombres de points et d\'appareils par circuit ne valent que pour l\'habitation.':''}</p></div>
+  <div class="card"><h3>Ce projet sous chaque référentiel</h3>${compareRefs().map(c=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row"><b>${esc(c.nom)}</b>${c.k===S.ref?'<span class="pill ok">Appliqué</span>':''}</div><p class="note" style="margin:2px 0 0">AGCP ${c.In} A · arrivée ${fsec(c.sec)} mm² · ${c.id} différentiels · ${c.bad} bloquant${c.bad>1?'s':''}, ${c.warn} à revoir · ${fr(c.ttc)} ${esc(S.devis.dev)}</p></div>`).join('')}
+    <p class="note" style="margin-top:8px">Chaque ligne est un calcul complet et séparé. Pour changer de référentiel, passez par les paramètres du projet.</p></div>
+  ${own&&f.hist.length?`<div class="card"><h3>Historique du profil</h3>${f.hist.map(h=>`<p class="note" style="margin:0 0 6px">${esc(h)}</p>`).join('')}</div>`:''}`;
+}
+function editProf(k){
+  const f=DB.profils[k];if(!f)return;
+  openSheet('Profil de référentiel',`<div class="fgrid">${fld('q_nom','Nom du profil',f.nom,'text','full')}${sel('q_type','Nature',f.type,[['National','National'],['Personnalisé','Personnalisé']],'full')}
+    ${fld('q_org','Organisme',f.org,'text','full')}${fld('q_ref','Référence du texte',f.ref,'text','full')}${fld('q_ed','Édition',f.ed)}${fld('q_effet',"Date d'effet",f.effet)}${fld('q_dom','Domaine',f.dom,'text','full')}${fld('q_src','Sources',f.src,'text','full')}${fld('q_valide','Validé par (nom, fonction)',f.valide,'text','full')}
+    ${Object.keys(RULES).map(r=>typeof RULES[r][1]==='string'?sel('q_p_'+r,RULES[r][0],f.p[r],RULES[r][1].split(',').map(v=>[v,'Type '+v])):fld('q_p_'+r,RULES[r][0],f.p[r],'number')).join('')}</div>
+    <p class="note" style="margin-top:10px">0 : pas de règle. Chaque changement est daté et crée une nouvelle révision. La validation est à redonner quand une règle change.</p>`,ACT_EDIT(false),{kind:'p',i:k});
+}
+function saveProf(k){
+  const f=DB.profils[k];if(!f)return;const g=id=>$('q_'+id).value,ch=[],n=clone(f),day=new Date().toLocaleDateString('fr-FR');
+  ['nom','type','org','ref','ed','effet','dom','src','valide'].forEach(a=>{n[a]=g(a)});for(const r in RULES)n.p[r]=g('p_'+r);
+  const c=cleanProf(n);let regle=false;
+  for(const r in RULES)if(c.p[r]!==f.p[r]){regle=true;ch.push(`${RULES[r][0]} : ${ruleVal(f,r)} → ${ruleVal(c,r)}`)}
+  [['nom','nom'],['type','nature'],['org','organisme'],['ref','référence'],['ed','édition'],['effet',"date d'effet"],['dom','domaine'],['src','sources'],['valide','validation']].forEach(a=>{if(c[a[0]]!==f[a[0]])ch.push(`${a[1]} : ${c[a[0]]||'effacé'}`)});
+  if(!ch.length)return toast('Aucun changement');
+  if(regle&&f.valide&&c.valide===f.valide){c.valide='';ch.push('validation à redonner')}
+  c.rev=f.rev+1;c.hist=[...ch.map(x=>`Rév. ${c.rev} · ${day} · ${x}`),...f.hist].slice(0,60).map(h=>str(h,400));DB.profils[k]=c;
+  if(S.ref===k)S.refc=clone(c);toast(`Profil enregistré, révision ${c.rev}`);
 }
 function liveProjet(){
   const el=$('pLive');if(!el)return;R=compute();
@@ -692,7 +790,7 @@ function vPieces(){
 }
 function segBar(name,cur,items){return `<div class="seg" role="group">${items.map(([k,l])=>`<button type="button" data-seg="${name}:${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`}
 function vCalculs(){
-  const segs=[['circuits','Circuits'],['phases','Phases'],['branchement','Branchement'],['cc','Court-circuit'],['sel','Sélectivité'],['mot','Moteurs'],['tableau','Tableau'],['terre','Terre']];
+  const segs=[['circuits','Circuits'],['phases','Phases'],['branchement','Branchement'],['cc','Court-circuit'],['sel','Sélectivité'],['mot','Moteurs'],['tableau','Tableau'],['terre','Terre'],['ref','Référentiel']];
   let body='';
   if(calcSeg==='circuits'){
     body=R.cs.length?`<div class="res">${R.cs.map(x=>`<div class="rc"><div class="hd"><span class="num">${pad2(x.i+1)}</span><b>${esc(x.c.name)}</b><span class="ph ${x.phase}">${x.phase==='T'?'Tri':x.phase}</span><span class="pill ${x.status}">${x.status==='ok'?'Contrôles OK':x.status==='warn'?'À revoir':'Non conforme'}</span></div>
@@ -709,6 +807,8 @@ function vCalculs(){
     body=`<div class="card"><h3>Bilan de puissance</h3><dl class="dl">${[['Puissance installée',fr(R.Pinst)+' W'],['Appareils spécialisés (après ku)',fr(R.Pspe)+' W'],['Éclairage et prises (après ku)',fr(R.Pgen)+' W'],[`ks sur ${R.nGen} circuits généraux`,fr(R.ks,2)],['Réserve',fr(R.res*100)+' %'],['Puissance de pointe',fr(R.Pd)+' W'],['cos φ moyen',fr(R.cosm,2)],['Puissance apparente',fr(R.Skva,1)+' kVA'],['Ancienne méthode (ks global)',fr(R.PdOld)+' W']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
     <div class="card"><h3>Liaison compteur → tableau</h3><dl class="dl">${[['Alimentation',R.triSupply?'Triphasé 400 V + N':'Monophasé 230 V'],['Courant d\'emploi',fr(f.Ib,1)+' A'],['AGCP',`${R.triSupply?'4P':'2P'} ${f.In} A · ${idnL()}`],['Plus gros disjoncteur aval',f.maxDown+' A'],['Câble',`U1000 R2V ${R.triSupply?'5G':'3G'}${fsec(f.sec)} mm²`],['Iz corrigé',fr(f.iz,1)+' A'],['Longueur',fr(+S.lbr||0)+' m'],['Chute de tension',fr(f.du,2)+' %']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>
     <p class="note" style="margin-top:8px">L'AGCP n'est jamais plus petit que le plus gros disjoncteur aval. Un différentiel de tête de type S (retardé) reste sélectif avec les 30 mA. Chute de tension de l'arrivée limitée à 1 %.</p></div>`;
+  }else if(calcSeg==='ref'){
+    body=vRef();
   }else if(calcSeg==='cc'){
     const q=S.src,v=x=>x||'';
     body=`<div class="card"><h3>Réseau en amont du compteur</h3><div class="fgrid">
@@ -735,7 +835,7 @@ function vCalculs(){
     body=`<div class="res">${R.diffs.map(d=>`<div class="rc"><div class="hd"><span class="num">${d.id}</span><b>${d.poles} ${d.cal} A 30 mA type ${d.type}</b><span class="ph ${d.phase}">${d.phase==='T'?'Tri':d.phase}</span></div>
       <p class="note" style="color:var(--ink)">${d.circ.map(x=>`${pad2(x.i+1)} ${esc(short(x.c.name,30))} <span class="sub" style="display:inline">(${x.curve}${x.In})</span>`).join('<br>')}</p></div>`).join('')||'<div class="empty">Aucun circuit.</div>'}</div>
       <div class="card"><h3>Encombrement du coffret</h3><dl class="dl">${[['Disjoncteurs divisionnaires',m.modDisj+' modules'],['Interrupteurs différentiels',m.modDiff+' modules'],['AGCP + parafoudre',m.modGen*2+' modules'],['Total avec 20 % de réserve',Math.ceil(m.modTot*1.2)+' modules'],['Coffret conseillé',`${m.rows} rangée${m.rows>1?'s':''} de 13`]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>
-      <p class="note" style="margin-top:8px">8 circuits au plus par différentiel. Type F pour les appareils à variateur (climatiseurs), type A pour la cuisson, le lave-linge et les circuits triphasés (NF C 15-100, édition 2024). Parafoudre type 2 à moins de 10 m du tableau. Protection contre les défauts d'arc (DPDA) recommandée pour les prises des chambres.</p></div>`;
+      <p class="note" style="margin-top:8px">${prof().p.nD} circuits au plus par différentiel. Types appliqués : ${prof().p.tV} pour les climatiseurs et variateurs, ${prof().p.tC} pour la cuisson, le lave-linge et les circuits triphasés, ${prof().p.tG} pour les autres (${esc(prof().nom)}). Parafoudre type 2 à moins de 10 m du tableau. Protection contre les défauts d'arc (DPDA) conseillée pour les prises des chambres.</p></div>`;
   }else{
     const T=S.terre,t=R.terre,om=v=>isFinite(v)?fr(v,1)+' Ω':'—';
     body=`<div class="card"><h3>Données du terrain</h3><div class="fgrid">
@@ -925,10 +1025,10 @@ function editCircuit(i){
      <div id="e_mot" style="margin-top:12px"><h3>Plaque du moteur</h3><div class="fgrid">${sel('e_dem','Démarrage',c.dem||'direct',Object.entries(DEM).map(([k,d])=>[k,d[0]]),'full')}
      ${fld('e_cos','cos φ',c.cos||'','number')}${fld('e_eta','Rendement (0 à 1)',c.eta||'','number')}${fld('e_kd','Id/In au démarrage',c.kd||'','number')}</div></div>
      <p class="note" id="e_hint" style="margin-top:10px"></p>`,ACT_EDIT(!isNew),{kind:'c',i,focus:isNew});
-  const hint=()=>{const t=TYPES[$('e_type').value];$('e_mot').hidden=!t.motor;$('e_cos').placeholder=fsec(t.cos);$('e_eta').placeholder=fsec(t.eff||'');$('e_kd').placeholder=fsec(DEM[$('e_dem').value][1]);$('e_dem').querySelector('[value=yd]').disabled=!t.tri;$('e_ph').disabled=!tri||!!t.tri;
-    $('e_hint').textContent=`Règle : ${t.maxPts<99?t.maxPts+' point'+(t.maxPts>1?'s':'')+' maxi, ':''}${t.minSec} mm² mini, chute de tension ${t.du} % maxi${t.fixIn?', protection '+t.fixIn+' A':''}.${!tri?' Alimentation monophasée : phase L1.':''}`};
+  const hint=()=>{const t=ruleOf($('e_type').value);$('e_mot').hidden=!t.motor;$('e_cos').placeholder=fsec(t.cos);$('e_eta').placeholder=fsec(t.eff||'');$('e_kd').placeholder=fsec(DEM[$('e_dem').value][1]);$('e_dem').querySelector('[value=yd]').disabled=!t.tri;$('e_ph').disabled=!tri||!!t.tri;
+    $('e_hint').textContent=`${prof().nom} : ${t.maxPts<99?t.maxPts+' point'+(t.maxPts>1?'s':'')+' maxi, ':''}${fsec(t.minSec)} mm² mini, ${t.du<100?`chute de tension ${fsec(t.du)} % maxi`:'chute de tension sans limite'}${t.fixIn?', protection '+t.fixIn+' A':''}.${!tri?' Alimentation monophasée : phase L1.':''}`};
   $('e_dem').addEventListener('change',()=>hint());
-  $('e_type').addEventListener('change',()=>{const t=TYPES[$('e_type').value];$('e_pu').value=t.pu;if(t.maxPts===1)$('e_n').value=1;if(!$('e_name').value.trim())$('e_name').placeholder=t.label;hint()});
+  $('e_type').addEventListener('change',()=>{const t=ruleOf($('e_type').value);$('e_pu').value=t.pu;if(!['ecl','pc','autre'].includes($('e_type').value))$('e_n').value=1;if(!$('e_name').value.trim())$('e_name').placeholder=t.label;hint()});
   hint();
 }
 function editRoom(i){
@@ -948,6 +1048,7 @@ function saveSheet(){
     if(c.i==null)S.circuits.push(o);else S.circuits[c.i]=o;toast(c.i==null?'Circuit ajouté':'Circuit enregistré')}
   else if(c.kind==='r'){const o={name:$('r_name').value.trim()||'Pièce',L:num('r_L'),W:num('r_W'),lum:Math.round(num('r_lum')),int:Math.round(num('r_int')),pc:Math.round(num('r_pc')),spe:$('r_spe').value};
     if(c.i==null)S.rooms.push(o);else S.rooms[c.i]=o;toast(c.i==null?'Pièce ajoutée':'Pièce enregistrée')}
+  else if(c.kind==='p')saveProf(c.i);
   closeSheet();render();
 }
 function delSheet(btn){
@@ -974,6 +1075,8 @@ function disarm(){if(!armed)return;clearTimeout(armed.t);if(armed.btn.isConnecte
 $('fab').addEventListener('click',()=>{if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');route==='circuits'?editCircuit(null):editRoom(null)});
 $('view').addEventListener('click',e=>{
   let b;
+  if((b=e.target.closest('[data-lrq]'))){LRQ.t=b.dataset.lrq;licReqSync();render();return}
+  if(e.target.closest('#licWa')){if(!LRQ.n.trim()){e.preventDefault();toast("Indiquez d'abord le nom du titulaire de la licence");$('lr_n').focus()}return}
   if((b=e.target.closest('[data-edit-c],[data-edit-r]'))&&locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');
   if((b=e.target.closest('[data-edit-c]')))return editCircuit(+b.dataset.editC);
   if((b=e.target.closest('[data-edit-r]')))return editRoom(+b.dataset.editR);
@@ -991,20 +1094,30 @@ $('view').addEventListener('click',e=>{
     else if(a==='copycode')copy(fmtCode(DEVICE),'Code de l\'appareil copié');
     else if(a==='activate')activate();
     else if(a==='csv')copy(devisCsv(),'Devis copié au format CSV');
+    else if(a==='refcopy'){if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');if(Object.keys(DB.profils).length>=30)return toast('30 profils au plus');
+      const f=prof(),id='u'+Date.now().toString(36),day=new Date().toLocaleDateString('fr-FR');
+      DB.profils[id]=cleanProf(Object.assign(clone(f),{type:f.type==='National'?'National':'Personnalisé',nom:short('Copie de '+f.nom,60),org:'',ref:'',ed:'',effet:'',src:'',valide:'',base:f.nom,rev:1,hist:[`Rév. 1 · ${day} · créé par copie de ${f.nom}`]}));
+      setRef(id);render();editProf(id)}
+    else if(a==='refedit'){if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');editProf(S.ref)}
+    else if(a==='refmaj'){if(locked())return;setRef(S.ref);render();toast('Révision appliquée au projet')}
+    else if(a==='refdel'){if(locked())return;arm(b,'Confirmer la suppression',()=>{delete DB.profils[S.ref];render();toast('Profil supprimé. Les projets qui l\'utilisent en gardent une copie.')})}
     else if(a==='note')printDoc('note');
     else if(a==='devispdf')printDoc('devis');
     else if(a==='share')shareReport();
     else if(a==='export')download(`MupELEC-${slug(S.name)}.json`,JSON.stringify({app:'mupglobal-elec',type:'projet',ver:1,date:new Date().toISOString(),project:S},null,1));
-    else if(a==='backup')download(`MupELEC-sauvegarde-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'mupglobal-elec',type:'sauvegarde',ver:1,date:new Date().toISOString(),list:DB.list,prices:PR},null,1));
+    else if(a==='backup')download(`MupELEC-sauvegarde-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'mupglobal-elec',type:'sauvegarde',ver:1,date:new Date().toISOString(),list:DB.list,prices:PR,profils:DB.profils},null,1));
     else if(a==='import')$('fileIn').click();
     else if(a==='install')doInstall();
     else if(a==='prixreset')arm(b,'Confirmer : effacer mes prix',()=>{PR={};render();toast('Prix indicatifs rétablis')});
   }
 });
 $('view').addEventListener('input',e=>{
-  const t=e.target,id=t.id;if(!id||(locked()&&id!=='licKey'))return;
+  const t=e.target,id=t.id;
+  if(id==='lr_n'||id==='lr_w'){if(id==='lr_n')LRQ.n=str(t.value,40);else LRQ.w=t.value.replace(/[^0-9+ ]/g,'').slice(0,20);licReqSync();return}
+  if(!id||(locked()&&id!=='licKey'))return;
   const nv=()=>t.type==='number'?(parseFloat(String(t.value).replace(',','.'))||0):t.value;
   if(id.startsWith('i_')){DB.issuer[id.slice(2)]=str(t.value,120);save()}
+  else if(id==='p_ref'){setRef(t.value);liveProjet();save()}
   else if(id.startsWith('p_')&&id!=='p_tab'){const k=id.slice(2);S[k]=nv();$('hdTitle').textContent=S.name||'Projet sans nom';liveProjet();save()}
   else if(id.startsWith('t_')){S.terre[id.slice(2)]=nv();R=compute();$('terreRes').innerHTML=terreRes();save()}
   else if(id.startsWith('s_')){S.src[id.slice(2)]=nv();R=compute();if($('ccRes')&&id!=='s_mode')$('ccRes').innerHTML=ccRes();save()}
@@ -1045,7 +1158,7 @@ function reportText(){
   L.push(`Matériel ${fr(T.mat,2)} · Main-d'œuvre ${fr(T.mo,2)} · Transport ${fr(T.frs,2)} · HT ${fr(T.ht,2)} · TVA ${fr(T.tva,2)}`);L.push(`TOTAL TTC : ${fr(T.ttc,2)} ${dv}`);
   if(R.alerts.length){L.push('');L.push('POINTS DE CONTRÔLE');R.alerts.forEach(a=>L.push('- '+a[1]))}
   L.push('');L.push(`ÉTAT DE L'ÉTUDE : ${R.etat[1]}${R.missing.length?' ('+R.missing.join(' ; ')+')':''}`);
-  L.push('');L.push('Aide au dimensionnement selon la NF C 15-100, à valider par l\'électricien responsable.');
+  L.push('');L.push('Aide au dimensionnement selon le référentiel '+profTag()+', à valider par l\'électricien responsable.');
   return L.join('\n');
 }
 function devisCsv(){
@@ -1057,7 +1170,7 @@ function devisCsv(){
 }
 
 /* ================= Version, fichiers, partage ================= */
-const APPV='V2.0';
+const APPV='V2.1';
 const issuerName=()=>licensed()?LIC.name:DB.issuer.name;
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').slice(0,40)||'projet';
 function download(name,text,type='application/json'){
@@ -1076,7 +1189,7 @@ function download(name,text,type='application/json'){
         const arr=o&&o.type==='sauvegarde'&&o.list&&typeof o.list==='object'?Object.values(o.list):o&&o.project?[o.project]:o&&Array.isArray(o.circuits)?[o]:[];
         if(!arr.length)throw new Error('vide');
         if(!canCreate(arr.length)){fi.value='';return}
-        arr.forEach(addP);if(o.type==='sauvegarde'&&o.prices)Object.assign(PR,cleanPR(o.prices));
+        arr.forEach(addP);if(o.type==='sauvegarde'&&o.prices)Object.assign(PR,cleanPR(o.prices));if(o.type==='sauvegarde'&&o.profils){const q=cleanProfs(o.profils);for(const k in q)if(!DB.profils[k]||DB.profils[k].rev<q[k].rev)DB.profils[k]=q[k]}
         if(!last)throw new Error('vide');
         DB.cur=last;S=DB.list[last];render();toast(n>1?`${n} projets importés`:'Projet importé');
       }catch(e){toast('Fichier non reconnu : choisissez un fichier exporté par MupELEC™')}
@@ -1109,7 +1222,7 @@ function noteHTML(){
   const c=R.cc,q=S.src,ka=i=>fr(i/1000,2)+' kA',ms=R.cs.filter(x=>x.m);
   return docHead('Note de calcul électrique','NC')+`
   <p><b>État de l'étude : ${R.etat[1]}.</b>${R.missing.length?` À renseigner : ${esc(R.missing.join(' ; '))}.`:''}</p>
-  <h2>1. Hypothèses</h2>${prDl([['Alimentation',R.triSupply?'Triphasé 400 V + N, 50 Hz':'Monophasé 230 V, 50 Hz'],['Schéma des liaisons à la terre','TT'],['Mode de pose',S.pose==='B'?'Encastré sous conduit (méthode B)':'Apparent ou chemin de câbles (méthode C)'],['Température ambiante',esc(S.temp)+' °C'],['Groupement',S.grp==='1'?'Circuits séparés':`${esc(S.grp)} circuits par conduit, facteur ${fr(kg(),2)}`],['Réseau en amont',q.mode==='icc'&&c.ok?`Icc ${fr(+q.ik,2)} kA au compteur`:q.mode==='transfo'&&c.ok?`Transformateur ${fr(+q.sn)} kVA, Ucc ${fr(+q.ucc,1)} %, ligne ${fr(+q.lt)} m${+q.lt>0?` en ${fr(+q.st)} mm² ${q.mat==='al'?'aluminium':'cuivre'}`:''}`:'Donnée manquante'],['Conducteurs','Cuivre, isolant PVC'],['Réserve d\'extension',fr(R.res*100)+' %'],['Liaison compteur → tableau',fr(+S.lbr||0)+' m']])}
+  <h2>1. Référentiel et hypothèses</h2>${prDl([['Référentiel appliqué',esc(profTag())],['Organisme',esc(prof().org)||'À renseigner'],['Référence et édition',esc([prof().ref,prof().ed].filter(Boolean).join(' · '))||'À renseigner'],...(S.refc&&!PROFILS[S.ref]?[['Profil copié de',esc(prof().base)],['Profil validé par',esc(prof().valide)||'Non validé']]:[]),['Type de bâtiment',USAGE[S.usage]],['Origine de l\'alimentation',S.pos==='prive'?'Poste de transformation privé':'Réseau public basse tension'],['Alimentation',R.triSupply?'Triphasé 400 V + N, 50 Hz':'Monophasé 230 V, 50 Hz'],['Schéma des liaisons à la terre','TT'],['Mode de pose',S.pose==='B'?'Encastré sous conduit (méthode B)':'Apparent ou chemin de câbles (méthode C)'],['Température ambiante',esc(S.temp)+' °C'],['Groupement',S.grp==='1'?'Circuits séparés':`${esc(S.grp)} circuits par conduit, facteur ${fr(kg(),2)}`],['Réseau en amont',q.mode==='icc'&&c.ok?`Icc ${fr(+q.ik,2)} kA au compteur`:q.mode==='transfo'&&c.ok?`Transformateur ${fr(+q.sn)} kVA, Ucc ${fr(+q.ucc,1)} %, ligne ${fr(+q.lt)} m${+q.lt>0?` en ${fr(+q.st)} mm² ${q.mat==='al'?'aluminium':'cuivre'}`:''}`:'Donnée manquante'],['Conducteurs','Cuivre, isolant PVC'],['Réserve d\'extension',fr(R.res*100)+' %'],['Liaison compteur → tableau',fr(+S.lbr||0)+' m']])}
   <h2>2. Bilan de puissance et branchement</h2>${prDl([['Puissance installée',fr(R.Pinst)+' W'],['Appareils spécialisés (après ku)',fr(R.Pspe)+' W'],['Éclairage et prises (après ku)',fr(R.Pgen)+' W, ks '+fr(R.ks,2)],['Puissance de pointe',fr(R.Pd)+' W, soit '+fr(R.Skva,1)+' kVA (cos φ '+fr(R.cosm,2)+')'],['Courant d\'emploi de l\'arrivée',fr(f.Ib,1)+' A'+(R.triSupply?' (phase la plus chargée)':'')],['Appareil général (AGCP)',`${R.triSupply?'4P':'2P'} ${f.In} A courbe ${S.agc}, différentiel ${idnL()}`],['Plus gros disjoncteur aval',f.maxDown+' A'],['Câble d\'arrivée',`U1000 R2V ${R.triSupply?'5G':'3G'}${fsec(f.sec)} mm², Iz ${fr(f.iz,1)} A, ΔU ${fr(f.du,2)} %`]])}
   ${R.triSupply?`<p>Charges par phase (après ku) : L1 ${fr(R.load.L1)} W · L2 ${fr(R.load.L2)} W · L3 ${fr(R.load.L3)} W · déséquilibre ${fr(R.imbal,1)} %.</p>`:''}
   <h2>3. Circuits</h2>
@@ -1130,7 +1243,7 @@ function noteHTML(){
   ${ms.length?`<table class="pr-t"><thead><tr><th>N°</th><th>Désignation</th><th>Démarrage</th><th class="r">In (A)</th><th class="r">Id (A)</th><th class="r">Relais therm.</th><th class="r">Contacteur AC-3</th><th class="r">ΔU dém.</th><th>Valeurs non relevées</th></tr></thead><tbody>${ms.map(x=>`<tr><td>${pad2(x.i+1)}</td><td>${esc(x.c.name)}</td><td>${DEM[x.dem][0]}</td><td class="r">${fr(x.m.Im,1)}</td><td class="r">${fr(x.m.Id)}</td><td class="r">${fr(x.m.Im,1)} A</td><td class="r">${x.m.cont?'≥ '+x.m.cont+' A':'étude'}</td><td class="r">${fr(x.duStart,1)} %</td><td>${x.m.def.join(', ')||'aucune'}</td></tr>`).join('')}</tbody></table>`:'<p>Aucun moteur dans ce projet.</p>'}
   <h2>8. Points de contrôle</h2><ul>${al.map(a=>`<li>${a[0]==='bad'?'<b>Bloquant :</b> ':a[0]==='warn'?'<b>À revoir :</b> ':''}${esc(a[1])}</li>`).join('')}</ul>
   <h2>9. Méthode et limites</h2>
-  <p>Courant d'emploi Ib = P / (U·cos φ·η). Protection : Ib ≤ In ≤ Iz·kθ, courants admissibles selon la CEI 60364-5-52 (méthodes B et C, PVC). Chute de tension : ΔU = b·ρ·L·Ib·cos φ / S, limites cumulées depuis le compteur de 3 % pour l'éclairage et 5 % pour les autres usages. Puissance de pointe : appareils spécialisés à 100 % après ku, éclairage et prises affectés du coefficient ks.</p>
+  <p>Courant d'emploi Ib = P / (U·cos φ·η). Protection : Ib ≤ In ≤ Iz·kθ, courants admissibles selon la CEI 60364-5-52 (méthodes B et C, PVC). Chute de tension : ΔU = b·ρ·L·Ib·cos φ / S, limites cumulées depuis l'origine de l'installation : ${(d=>d(ruleOf('ecl').du)+' pour l\'éclairage et '+d(ruleOf('pc').du))(v=>v<100?fr(v,Number.isInteger(v)?0:1)+' %':'sans limite')} pour les autres usages (${esc(prof().nom)}). Puissance de pointe : appareils spécialisés à 100 % après ku, éclairage et prises affectés du coefficient ks.</p>
   <p>Courts-circuits : méthode des impédances. Icc maxi avec cmax = 1,10 et résistivité à 20 °C (cuivre 0,018, aluminium 0,029 Ω·mm²/m) ; Icc mini en bout de ligne, phase-neutre, avec c = 0,90 et résistivité à chaud (0,023 et 0,036) ; réactance 0,08 mΩ/m ; transformateur R = 0,31 Z et X = 0,95 Z ; réseau haute tension supposé infini. Seuils magnétiques EN 60898 : courbe C de 5 à 10 In, courbe D de 10 à 20 In. Tenue thermique k = 115 (cuivre, PVC). Sélectivité ampèremétrique : rapport des calibres ≥ 1,6 et limite au seuil magnétique bas de l'AGCP.</p>
   <p><b>À vérifier par l'ingénieur :</b> énergie I²t des disjoncteurs et tableaux de coordination du fabricant, contribution des moteurs et d'un groupe électrogène au court-circuit, harmoniques, câbles multiconducteurs sous conduit (courants admissibles plus faibles que ceux des conducteurs isolés retenus en méthode B). Les mesures sur site (terre, isolement, continuité, différentiels) restent obligatoires avant la mise en service.</p>
   <p class="pr-mut">${respMention()}</p>
@@ -1255,16 +1368,30 @@ setTimeout(rbCheck,2500);
 
 /* Interface */
 const licLabel=()=>licensed()?`Licence n° ${String(LIC.serial).padStart(4,"0")} · ${LIC.name}`:RBLOCK?"Licence suspendue":trialEnded()?"Essai gratuit terminé":`Essai gratuit · ${trialUsed()}/${TRIAL_MAX} projets · ${trialDaysLeft()} j`;
+/* Demande de licence : mêmes informations que MupSOLAR (titulaire, type, WhatsApp, code de l'appareil) */
+const LRQK="mupglobal_elec_licreq";
+let LRQ={t:"ent",n:"",w:""};
+try{const o=JSON.parse(localStorage.getItem(LRQK)||"{}")||{};LRQ={t:o.t==="ind"?"ind":"ent",n:str(o.n,40),w:String(o.w||"").replace(/[^0-9+ ]/g,"").slice(0,20)}}catch(e){}
+const licReqMsg=()=>`Bonjour MUPGLOBAL SARL, je souhaite une licence de l'application MupELEC.\nTitulaire de la licence : ${LRQ.n.trim()} (${LRQ.t==="ind"?"installateur indépendant":"entreprise"})${LRQ.w.trim()?"\nWhatsApp : "+LRQ.w.trim():""}\nCode de mon appareil : ${fmtCode(DEVICE)}`;
+const licReqUrl=()=>`https://wa.me/${WA_NUM}?text=${encodeURIComponent(licReqMsg())}`;
+function licReqSync(){try{localStorage.setItem(LRQK,JSON.stringify(LRQ))}catch(e){}const a=$("licWa");if(a)a.href=licReqUrl()}
+function licReqForm(){const ent=LRQ.t!=="ind";
+  return `<h3 style="margin-top:14px">Pour qui est la licence ?</h3>
+    <div class="seg" role="group" style="margin-bottom:10px"><button type="button" data-lrq="ent" aria-pressed="${ent}">Entreprise</button><button type="button" data-lrq="ind" aria-pressed="${!ent}">Installateur indépendant</button></div>
+    <label class="f">${ent?"Nom de l'entreprise":"Votre nom complet"}<input id="lr_n" type="text" maxlength="40" autocomplete="organization" value="${esc(LRQ.n)}" placeholder="${ent?"ex. Ets Kalala Électricité":"ex. Jean Kalala"}"></label>
+    <p class="note" style="margin:6px 0 10px">Ce nom figurera sur vos devis et notes de calcul : il est inscrit dans la clé et ne pourra plus être modifié. Vérifiez l'orthographe.</p>
+    <label class="f">Votre numéro WhatsApp<input id="lr_w" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" value="${esc(LRQ.w)}" placeholder="ex. +243 81 234 5678"></label>
+    <div class="btns grow" style="margin:10px 0 16px"><a class="btnlink primary" id="licWa" href="${licReqUrl()}" target="_blank" rel="noopener">Demander ma clé par WhatsApp</a></div>`}
 function licCard(){
   if(licensed())return `<div class="card"><div class="row"><div style="min-width:0"><h2>Licence active</h2><p class="sub">N° ${String(LIC.serial).padStart(4,"0")} · ${esc(LIC.name)} · ${LIC.exp?"jusqu'au "+LIC.exp.toLocaleDateString("fr-FR"):"permanente"}</p></div><span class="pill ok">Activée</span></div>
     <p class="note" style="margin-top:8px">Code de cet appareil : <b style="font-family:var(--f-mono)">${fmtCode(DEVICE)}</b></p></div>`;
   const msg=RBLOCK?"Cette licence a été suspendue à distance par MUPGLOBAL SARL. Contactez-nous pour la réactiver.":LIC.expired?LIC.why:trialEnded()?`Essai gratuit terminé : vos projets d'essai restent consultables, mais ne sont plus modifiables. Activez votre licence pour continuer.`:`Essai gratuit : toutes les fonctions pendant ${TRIAL_DAYS} jours, pour ${TRIAL_MAX} projets au plus (${trialUsed()} utilisé${trialUsed()>1?"s":""}, ${trialDaysLeft()} jour${trialDaysLeft()>1?"s":""} restant${trialDaysLeft()>1?"s":""}). Les documents portent la mention « version d'essai ».`;
-  const wa=`https://wa.me/${WA_NUM}?text=${encodeURIComponent("Bonjour MUPGLOBAL SARL, je souhaite une licence MupELEC (électricité de bâtiment). Code de mon appareil : "+fmtCode(DEVICE))}`;
   return `<div class="card" id="licCard"><div class="row" style="margin-bottom:6px"><h2>Licence</h2><span class="pill ${trialEnded()||RBLOCK||LIC.expired?"bad":"warn"}">${RBLOCK?"Suspendue":LIC.expired?"Expirée":trialEnded()?"Essai terminé":"Essai gratuit"}</span></div>
     <p class="sub">${esc(msg)}</p>
     <div class="row" style="margin:12px 0;padding:10px 12px;background:var(--bg);border-radius:10px"><span class="sub" style="margin:0">Code de cet appareil</span><b style="font-family:var(--f-mono);font-size:18px;letter-spacing:.06em">${fmtCode(DEVICE)}</b><button type="button" class="sm" data-act="copycode">Copier</button></div>
+    ${licReqForm()}
     <label class="f">Clé de licence reçue<textarea id="licKey" rows="3" style="font:13px var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;width:100%" placeholder="MUP-…"></textarea></label>
-    <div class="btns grow" style="margin-top:10px"><button type="button" class="primary" data-act="activate">Activer la licence</button><a class="btnlink" href="${wa}" target="_blank" rel="noopener">Demander ma clé par WhatsApp</a></div>
+    <div class="btns grow" style="margin-top:10px"><button type="button" class="primary" data-act="activate">Activer la licence</button></div>
     <p class="note" style="margin-top:8px">Une licence par appareil. MUPGLOBAL SARL · ${PHONE}</p></div>`;
 }
 function openLic(m){if(m)toast(m);if(route!=="accueil")location.hash="#accueil";setTimeout(()=>{const c=$("licCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},120)}
