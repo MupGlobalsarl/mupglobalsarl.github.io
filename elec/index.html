@@ -294,7 +294,7 @@ const PROFILS={
 };
 const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
 const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
-const BUILD='202612252000';
+const BUILD='202612252100';
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -699,6 +699,98 @@ function pvHTML(){
   <p>Ce procès-verbal enregistre les mesures déclarées par le technicien. Le logiciel ne remplace ni la validation d'un ingénieur, ni le contrôle du distributeur ou d'un organisme agréé.</p><p class="pr-mut">${respMention()}</p>
   <section class="pr-sign"><div>Technicien${C.tech?' : '+esc(C.tech):''}<br><br>Date et signature</div><div>Validation technique${C.val?' : '+esc(C.val):''}<br><br>Date et signature</div><div>Client${C.cli?' : '+esc(C.cli):''}<br><br>Date et signature</div></section>`;
 }
+/* ================= Chantier et maintenance (lot 07) =================
+   Une seule description par liste : elle sert au formulaire, au contrôle des données importées et à l'enregistrement. */
+const FORMS={
+  task:['ch','tasks','Tâche',[['n','Tâche','t',120,1],['q','Responsable','t',60],['h','Heures prévues','n',10000],['a','Début','d'],['b','Fin prévue','d'],['p','Avancement (%)','n',100]]],
+  jour:['ch','jour','Journée de travail',[['d','Date','d'],['e','Personnes présentes','n',500],['h','Heures totales travaillées','n',10000],['s','Travaux réalisés','t',400,1],['o','Difficultés ou besoins','t',300]]],
+  ano:['ch','ano','Anomalie',[['s','Anomalie constatée','t',240,1],['g','Gravité','s',{1:'Bloquante',2:'Importante',3:'Mineure'}],['q','Responsable','t',60],['e','À corriger avant le','d'],['l','État','s',{0:'Ouverte',1:'Corrigée'}]]],
+  sup:['ch','sup','Travail supplémentaire',[['s','Travail demandé','t',240,1],['d','Date de la demande','d'],['m','Montant hors taxes','n',1e8],['l','Accord du client','s',{0:'En attente',1:'Accepté',2:'Refusé'}]]],
+  vis:['mt','vis','Visite d\'entretien',[['s','Objet de la visite','t',160,1],['d','Prochaine date','d'],['p','Répéter tous les (mois, 0 = une fois)','n',120],['f','Dernière visite faite le','d'],['q','Technicien','t',60]]],
+  pan:['mt','pan','Panne ou intervention',[['s','Panne signalée','t',240,1],['d','Date','d'],['l','État','s',{0:'À traiter',1:'Résolue'}],['c','Cause trouvée','t',240,1],['a','Intervention réalisée','t',300,1],['r','Pièces remplacées','t',240,1],['q','Technicien','t',60],['m','Coût','n',1e8]]]
+};
+const isoOk=v=>/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)?v:'';
+const today=()=>new Date().toLocaleDateString('sv-SE');
+/* Ajout de mois : le 31 janvier + 1 mois donne le dernier jour de février */
+function addM(iso,m){if(!isoOk(iso))return '';const [y,k,d]=iso.split('-').map(Number),t=y*12+k-1+Math.round(m),Y=Math.floor(t/12),M=t%12,D=Math.min(d,new Date(Date.UTC(Y,M+1,0)).getUTCDate());return `${String(Y).padStart(4,'0')}-${pad2(M+1)}-${pad2(D)}`}
+const dayD=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+function cleanRow(k,x){x=x&&typeof x==='object'?x:{};const o={};FORMS[k][3].forEach(([f,,t,m])=>{o[f]=t==='t'?str(x[f],m):t==='d'?isoOk(String(x[f]||'')):t==='n'?clampN(x[f],0,m,0):+oneOf(x[f],Object.keys(m),Object.keys(m)[k==='ano'&&f==='g'?1:0])});return o}
+const mainF={task:'n',jour:'s',ano:'s',sup:'s',vis:'s',pan:'s'};
+function cleanWork(o,g){const q=o&&typeof o==='object'?o:{},z={};Object.keys(FORMS).filter(k=>FORMS[k][0]===g).forEach(k=>{const l=FORMS[k][1];z[l]=(Array.isArray(q[l])?q[l]:[]).slice(0,300).map(x=>cleanRow(k,x)).filter(x=>x[mainF[k]].trim())});
+  if(g==='ch'){z.chef=str(q.chef,60);z.deb=isoOk(String(q.deb||''));z.fin=isoOk(String(q.fin||''));z.f={};if(q.f&&typeof q.f==='object')Object.keys(q.f).slice(0,200).forEach(k=>{const v=q.f[k];if(k==='__proto__'||k.length>120||!v||typeof v!=='object')return;const r=clampN(v.r,0,1e6,0),u=clampN(v.u,0,1e6,0);if(r||u)z.f[str(k,120)]={r,u}})}
+  else{z.ms=isoOk(String(q.ms||''));z.gar=clampN(q.gar,0,600,0);z.ct=str(q.ct,80);z.tel=String(q.tel||'').replace(/[^0-9+ ]/g,'').slice(0,20)}return z}
+const WORK0=g=>cleanWork({},g);
+/* ---- calculs ---- */
+function chSum(c){const T=c.tasks,w=T.length&&T.every(t=>t.h>0),tot=T.reduce((a,t)=>a+(w?t.h:1),0),d=today();return {pct:tot?T.reduce((a,t)=>a+t.p*(w?t.h:1),0)/tot:0,w,late:T.filter(t=>t.p<100&&t.b&&t.b<d),done:T.filter(t=>t.p>=100).length,hp:T.reduce((a,t)=>a+t.h,0),hr:c.jour.reduce((a,j)=>a+j.h,0),ano:c.ano.filter(a=>!a.l),sup:c.sup.filter(s=>s.l===1).reduce((a,s)=>a+s.m,0),wait:c.sup.filter(s=>s.l===0).length}}
+function mtSum(m){const d=today(),g=m.ms&&m.gar?addM(m.ms,m.gar):'';return {g,st:!g?['warn','Garantie non renseignée']:m.ms>d?['warn','Garantie à venir']:g>=d?['ok','Sous garantie']:['warn','Garantie terminée'],late:m.vis.filter(v=>v.d&&v.d<d),open:m.pan.filter(p=>!p.l),cost:m.pan.reduce((a,p)=>a+p.m,0)}}
+function supply(){const seen=new Set(),L=buildBom(R).map(b=>{seen.add(b[0]);const f=S.ch.f[b[0]]||{r:0,u:0};return {n:b[0],q:b[1],un:b[2],r:f.r,u:f.u,rest:Math.max(0,r3(b[1]-f.r))}});Object.keys(S.ch.f).filter(k=>!seen.has(k)).forEach(k=>{const f=S.ch.f[k];L.push({n:k,q:0,un:'',r:f.r,u:f.u,rest:0,old:1})});return L}
+/* Échéances de tous les projets : retards et 30 prochains jours */
+function dues(){const d=today(),lim=addM(d,1),o=[];Object.entries(DB.list).forEach(([id,p])=>{const a=(t,k,x,r)=>{if(k&&k<=lim)o.push({id,p:p.name,t,d:k,x,late:k<d,r})};
+  p.ch.tasks.forEach(t=>{if(t.p<100)a('Tâche',t.b,t.n,'chantier')});p.ch.ano.forEach(t=>{if(!t.l)a('Anomalie',t.e,t.s,'chantier')});p.mt.vis.forEach(t=>a('Visite',t.d,t.s,'maint'));if(p.mt.ms&&p.mt.gar){const g=addM(p.mt.ms,p.mt.gar);if(g>=d)a('Fin de garantie',g,'','maint')}});return o.sort((a,b)=>a.d<b.d?-1:1)}
+/* ---- écrans ---- */
+const rowB=(k,i,t,s,p)=>`<button class="item" type="button" data-x="${k}:${i}"><span class="num">${pad2(i+1)}</span><span style="min-width:0"><b>${esc(t)}</b><small>${esc(s)}</small></span><span class="side">${p||''}</span></button>`;
+const secX=(k,h,l,e)=>`<div class="row" style="margin-top:4px"><h2>${h}</h2><button type="button" class="sm" data-x="${k}:-1">Ajouter</button></div>${l.length?`<div class="list">${l.join('')}</div>`:`<p class="note">${e}</p>`}`;
+const pl=(c,t)=>`<span class="pill ${c}">${t}</span>`;
+function vChantier(){
+  const c=S.ch,s=chSum(c),d=today(),F=supply(),dv=' '+esc(S.devis.dev);
+  return `<div class="card"><div class="row"><h2>Avancement</h2><b style="font:800 24px var(--f-display);color:var(--accent)">${fr(s.pct)} %</b></div><div class="bar" style="margin:10px 0"><div style="width:${s.pct}%;background:var(--ok)"></div></div>
+    <p class="sub">${s.done} tâche${s.done>1?'s':''} terminée${s.done>1?'s':''} sur ${c.tasks.length}${s.late.length?` · <b style="color:var(--bad)">${s.late.length} en retard</b>`:''}${s.hp?` · ${fr(s.hr)} h travaillées pour ${fr(s.hp)} h prévues`:s.hr?` · ${fr(s.hr)} h travaillées`:''}</p>
+    ${c.tasks.length?`<p class="note" style="margin-top:6px">${s.w?'Moyenne pondérée par les heures prévues.':'Moyenne simple des tâches. Indiquez les heures prévues de chaque tâche pour une moyenne pondérée.'}</p>`:''}
+    <div class="fgrid" style="margin-top:12px">${fld('h_chef','Chef de chantier',c.chef,'text','full')}${fld('h_deb','Début',c.deb,'date')}${fld('h_fin','Fin prévue',c.fin,'date')}</div></div>
+  ${secX('task','Tâches',c.tasks.map((t,i)=>rowB('task',i,t.n,[t.q,t.b?'fin '+dFr(t.b):'',t.h?fr(t.h)+' h':''].filter(Boolean).join(' · ')||'À compléter',t.p>=100?pl('ok','Terminée'):t.b&&t.b<d?pl('bad',fr(t.p)+' % · retard'):pl('warn',fr(t.p)+' %'))),'Aucune tâche.')}
+  ${c.tasks.length?'':'<button type="button" data-act="chstd" style="width:100%">Proposer les étapes d\'un chantier électrique</button>'}
+  ${secX('jour','Journal de chantier',c.jour.map((j,i)=>[j,i]).sort((a,b)=>a[0].d<b[0].d?1:-1).slice(0,60).map(([j,i])=>rowB('jour',i,dFr(j.d),j.s,j.h?pl('ok',fr(j.h)+' h'):'')),'Aucune journée enregistrée.')}
+  <div class="card"><h2>Fournitures</h2><p class="sub">Quantités prévues au devis, reçues et utilisées. Touchez une ligne pour la mettre à jour.</p>
+    ${F.map((f,i)=>`<button type="button" data-fo="${i}" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 0;background:transparent;font-weight:400"><b style="font-weight:600">${esc(f.n)}</b><br><span class="sub" style="margin:0;display:inline">${f.old?'Absent du devis actuel · ':`Prévu ${fr(f.q)} ${f.un} · `}reçu ${fr(f.r)} · utilisé ${fr(f.u)}</span>${f.u>f.r?' '+pl('bad','Utilisé > reçu'):!f.old&&f.u>f.q?' '+pl('warn','Dépassement'):''}</button>`).join('')}
+    <button type="button" data-act="chdem" style="width:100%;margin-top:10px">Copier la demande de fournitures (reste à recevoir)</button></div>
+  ${secX('ano','Anomalies',c.ano.map((a,i)=>rowB('ano',i,a.s,[FORMS.ano[3][1][3][a.g],a.q,a.e?'avant le '+dFr(a.e):''].filter(Boolean).join(' · '),a.l?pl('ok','Corrigée'):pl(a.g===1?'bad':'warn','Ouverte'))),'Aucune anomalie.')}
+  ${secX('sup','Travaux supplémentaires',c.sup.map((a,i)=>rowB('sup',i,a.s,[a.d?dFr(a.d):'',fr(a.m,2)+' '+S.devis.dev].filter(Boolean).join(' · '),pl(['warn','ok','bad'][a.l],['En attente','Accepté','Refusé'][a.l]))),'Aucun travail supplémentaire.')}
+  ${s.sup?`<p class="note">Travaux acceptés : <b>${fr(s.sup,2)}${dv}</b> hors taxes. Ils ne sont pas ajoutés au devis : facturez-les à part.</p>`:''}
+  <button type="button" class="primary" data-act="chpdf" style="width:100%">Rapport de chantier (PDF)</button><a class="btnlink" href="#accueil" style="width:100%">Retour à l'accueil</a>`;
+}
+function vMaint(){
+  const m=S.mt,s=mtSum(m),d=today();
+  return `<div class="card"><div class="row"><h2>Garantie</h2>${pl(...s.st)}</div><div class="fgrid" style="margin-top:12px">${fld('m_ms','Mise en service',m.ms,'date')}${fld('m_gar','Garantie (mois)',m.gar||'','number')}${fld('m_ct','Contact du client',m.ct)}${fld('m_tel','Téléphone',m.tel,'tel')}</div>
+    <p class="note" id="mtG" style="margin-top:8px">${s.g?`Fin de garantie : <b>${dFr(s.g)}</b>.`:'Indiquez la date et la durée prévues à votre contrat.'}</p></div>
+  ${secX('vis','Visites d\'entretien',m.vis.map((v,i)=>rowB('vis',i,v.s,[v.d?'prévue le '+dFr(v.d):'terminée',v.p?`tous les ${fr(v.p)} mois`:'',v.f?'dernière '+dFr(v.f):''].filter(Boolean).join(' · '),!v.d?pl('ok','Faite'):v.d<d?pl('bad','En retard'):pl('warn',dayD(d,v.d)?`Dans ${dayD(d,v.d)} j`:'Aujourd\'hui'))+(v.d?`<button type="button" class="sm" data-vdone="${i}" style="justify-self:end">Visite faite aujourd'hui</button>`:'')),'Aucune visite programmée.')}
+  ${secX('pan','Pannes et interventions',m.pan.map((p,i)=>[p,i]).sort((a,b)=>a[0].d<b[0].d?1:-1).map(([p,i])=>rowB('pan',i,p.s,[p.d?dFr(p.d):'',p.q,p.m?fr(p.m,2)+' '+S.devis.dev:''].filter(Boolean).join(' · ')||'À compléter',p.l?pl('ok','Résolue'):pl('bad','À traiter'))),'Aucune panne enregistrée.')}
+  ${s.cost?`<p class="note">Coût total des interventions : <b>${fr(s.cost,2)} ${esc(S.devis.dev)}</b>.</p>`:''}
+  <button type="button" class="primary" data-act="mtpdf" style="width:100%">Carnet de maintenance (PDF)</button><a class="btnlink" href="#accueil" style="width:100%">Retour à l'accueil</a>`;
+}
+function workCard(){const s=chSum(S.ch),m=mtSum(S.mt),D=dues();
+  return `<div class="card"><h2>Chantier et maintenance</h2><p class="sub" style="margin-bottom:12px">${S.ch.tasks.length?`Avancement ${fr(s.pct)} %${s.late.length?`, ${s.late.length} tâche${s.late.length>1?'s':''} en retard`:''}`:'Chantier non planifié'} · ${m.st[1].toLowerCase()}${m.open.length?` · ${m.open.length} panne${m.open.length>1?'s':''} à traiter`:''}</p><div class="btns grow"><a class="btnlink" href="#chantier" style="flex:1">Chantier</a><a class="btnlink" href="#maint" style="flex:1">Maintenance</a></div>
+    ${D.length?`<h3 style="margin-top:16px">Échéances, tous projets</h3>${D.slice(0,12).map(x=>`<button type="button" data-due="${x.id}:${x.r}" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:8px 0;font-weight:400"><b style="font-weight:600;color:${x.late?'var(--bad)':'inherit'}">${dFr(x.d)}${x.late?' · en retard':''}</b> ${x.t}${x.x?' : '+esc(short(x.x,50)):''}<br><span class="sub" style="margin:0">${esc(x.p)}</span></button>`).join('')}${D.length>12?`<p class="note">Et ${D.length-12} autres.</p>`:''}`:''}</div>`}
+/* ---- saisie ---- */
+function xEdit(k,i){
+  if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');
+  if(k==='fo'){const f=supply()[i];if(!f)return;return openSheet('Fourniture',`<p style="margin:0 0 10px"><b>${esc(f.n)}</b><br>Prévu au devis : ${fr(f.q)} ${f.un}</p><div class="fgrid">${fld('w_r','Quantité reçue',f.r||'','number')}${fld('w_u','Quantité utilisée',f.u||'','number')}</div>`,ACT_EDIT(false),{kind:'x',k,i,n:f.n})}
+  const [g,l,t,F]=FORMS[k],o=S[g][l][i]||{d:k==='vis'?'':today(),l:0,g:2};
+  openSheet(t,`<div class="fgrid">${F.map(([f,n,y,m,full])=>y==='s'?sel('w_'+f,n,o[f],Object.entries(m)):fld('w_'+f,n,y==='n'?(o[f]||(f==='p'&&k==='task'?0:'')):o[f]||'',y==='d'?'date':y==='n'?'number':'text',full?'full':'')).join('')}</div>`,ACT_EDIT(!!S[g][l][i]),{kind:'x',k,i});
+}
+function xSave(c){const g=f=>$('w_'+f)?$('w_'+f).value:'';
+  if(c.k==='fo'){const r=clampN(g('r'),0,1e6,0),u=clampN(g('u'),0,1e6,0);if(r||u)S.ch.f[c.n]={r,u};else delete S.ch.f[c.n];return toast('Quantités enregistrées')}
+  const [a,l,,F]=FORMS[c.k],o={};F.forEach(([f])=>o[f]=g(f));const x=cleanRow(c.k,o);if(!x[mainF[c.k]].trim())return toast('Rien enregistré : le premier champ est vide');
+  if(c.i>=0)S[a][l][c.i]=x;else if(S[a][l].length>=300)return toast('300 lignes au plus');else S[a][l].push(x);toast('Enregistré')}
+function visDone(i){const v=S.mt.vis[i];if(!v)return;v.f=today();v.d=v.p?addM(v.d&&v.d>=v.f?v.d:v.f,v.p):'';save();render();toast(v.d?'Visite faite. Prochaine : '+dFr(v.d):'Visite faite')}
+const STD=['Implantation et traçage','Saignées, conduits et boîtes','Prise de terre et liaisons équipotentielles','Tirage des câbles','Pose et câblage du tableau','Pose des prises, interrupteurs et luminaires','Essais et mesures','Repérage, schéma et remise au client'];
+function demande(){const L=supply().filter(f=>f.rest>0);return L.length?`Demande de fournitures — ${S.name}\nLieu : ${S.lieu}\nDate : ${new Date().toLocaleDateString('fr-FR')}\n\n${L.map(f=>`- ${f.n} : ${fr(f.rest)} ${f.un}`).join('\n')}\n\n${issuerName()||''}`:''}
+/* ---- documents ---- */
+const tb=(h,r,e)=>r.length?`<table class="pr-t"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(l=>`<tr>${l.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<p>${e}</p>`;
+function chHTML(){const c=S.ch,s=chSum(c),d=today(),F=supply().filter(f=>f.r||f.u||f.q);
+  return docHead('Rapport de chantier','RC')+`<p><b>Avancement : ${fr(s.pct)} %</b> (${s.w?'pondéré par les heures prévues':'moyenne simple des tâches'}) · ${s.done} tâche${s.done>1?'s':''} terminée${s.done>1?'s':''} sur ${c.tasks.length}${s.late.length?` · <b>${s.late.length} en retard</b>`:''}.</p>
+  ${prDl([['Chef de chantier',esc(c.chef)||'—'],['Début / fin prévue',`${dFr(c.deb)} / ${dFr(c.fin)}`],['Heures travaillées / prévues',`${fr(s.hr)} h / ${s.hp?fr(s.hp)+' h':'non renseigné'}`],['Essais',ctlSum().etat[1]]])}
+  <h2>1. Tâches</h2>${tb(['Tâche','Responsable','Début','Fin prévue','Heures','Avancement'],c.tasks.map(t=>[esc(t.n),esc(t.q)||'—',dFr(t.a),dFr(t.b),t.h?fr(t.h):'—',fr(t.p)+' %'+(t.p<100&&t.b&&t.b<d?' <b>en retard</b>':'')]),'Aucune tâche planifiée.')}
+  <h2>2. Journal</h2>${tb(['Date','Personnes','Heures','Travaux réalisés','Difficultés ou besoins'],[...c.jour].sort((a,b)=>a.d<b.d?-1:1).map(j=>[dFr(j.d),j.e?fr(j.e):'—',j.h?fr(j.h):'—',esc(j.s),esc(j.o)||'—']),'Aucune journée enregistrée.')}
+  <h2>3. Anomalies</h2>${tb(['Anomalie','Gravité','Responsable','Délai','État'],c.ano.map(a=>[esc(a.s),FORMS.ano[3][1][3][a.g],esc(a.q)||'—',dFr(a.e),a.l?'Corrigée':'<b>Ouverte</b>']),'Aucune anomalie enregistrée.')}
+  <h2>4. Travaux supplémentaires</h2>${tb(['Travail','Date','Montant HT','Accord du client'],c.sup.map(a=>[esc(a.s),dFr(a.d),fr(a.m,2)+' '+esc(S.devis.dev),['En attente','Accepté','Refusé'][a.l]]),'Aucun travail supplémentaire.')}
+  <h2>5. Fournitures</h2>${tb(['Désignation','Prévu','Reçu','Utilisé','Reste à recevoir'],F.map(f=>[esc(f.n)+(f.old?' <small>(absent du devis actuel)</small>':''),f.old?'—':`${fr(f.q)} ${f.un}`,fr(f.r),fr(f.u)+(f.u>f.r?' <b>(supérieur au reçu)</b>':''),fr(f.rest)]),'Aucune fourniture.')}
+  <p class="pr-mut">${respMention()}</p><section class="pr-sign"><div>Chef de chantier${c.chef?' : '+esc(c.chef):''}<br><br>Date et signature</div><div>Pour ${esc(issuerName())}<br><br>Date et signature</div></section>`}
+function mtHTML(){const m=S.mt,s=mtSum(m),d=today();
+  return docHead('Carnet de maintenance','CM')+`${prDl([['Mise en service',dFr(m.ms)],['Garantie',m.gar?`${fr(m.gar)} mois, jusqu'au ${dFr(s.g)} (${s.st[1].toLowerCase()})`:'Non renseignée'],['Contact du client',esc([m.ct,m.tel].filter(Boolean).join(' · '))||'—'],['Réception',esc(ctlDec(ctlSum()).txt)]])}
+  <h2>1. Visites d'entretien</h2>${tb(['Objet','Prochaine date','Périodicité','Dernière visite','Technicien'],m.vis.map(v=>[esc(v.s),v.d?dFr(v.d)+(v.d<d?' <b>en retard</b>':''):'Faite',v.p?`${fr(v.p)} mois`:'Une fois',dFr(v.f),esc(v.q)||'—']),'Aucune visite programmée.')}
+  <h2>2. Pannes et interventions</h2>${tb(['Date','Panne','Cause','Intervention','Pièces','Technicien','Coût','État'],[...m.pan].sort((a,b)=>a.d<b.d?-1:1).map(p=>[dFr(p.d),esc(p.s),esc(p.c)||'—',esc(p.a)||'—',esc(p.r)||'—',esc(p.q)||'—',p.m?`${fr(p.m,2)} ${esc(S.devis.dev)}`:'—',p.l?'Résolue':'<b>À traiter</b>']),'Aucune intervention enregistrée.')}
+  <h2>3. Tableau électrique</h2>${tb(['Différentiel','Circuits'],R.diffs.map(x=>[`${x.id} · ${x.poles} ${x.cal} A type ${x.type}`,x.circ.map(y=>`${pad2(y.i+1)} ${esc(y.c.name)} (${y.curve}${y.In})`).join(' · ')]),'Aucun circuit.')}
+  <p>Après toute modification de l'installation, refaites les mesures concernées avant la remise en service.</p><p class="pr-mut">${respMention()}</p>`}
 /* Profil créé par l'utilisateur : mêmes contrôles stricts que les projets */
 function cleanProf(o){
   if(!o||typeof o!=='object')return null;const q=o.p&&typeof o.p==='object'?o.p:{},p={};
@@ -720,6 +812,7 @@ function fix(p){
       dem:oneOf(c.dem,Object.keys(DEM),'direct'),kd:z(c.kd,1,12),cos:z(c.cos,0.3,1),eta:z(c.eta,0.3,1)}}),
     rooms:(Array.isArray(p.rooms)?p.rooms:[]).slice(0,60).map(r=>{r=r&&typeof r==='object'?r:{};return {name:str(r.name,60)||'Pièce',L:clampN(r.L,0,100,3),W:clampN(r.W,0,100,3),
       lum:clampI(r.lum,0,99,0),int:clampI(r.int,0,99,0),pc:clampI(r.pc,0,99,0),spe:str(r.spe,120),E:z(r.E,1,5000),F:z(r.F,10,200000),cu:z(r.cu,0.05,1.5),fm:z(r.fm,0.1,1),...(r.px!=null&&isFinite(r.px)&&isFinite(r.py)?{px:r3(clampN(r.px,-2000,2000,0)),py:r3(clampN(r.py,-2000,2000,0))}:{})}}),
+    ch:cleanWork(p.ch,'ch'),mt:cleanWork(p.mt,'mt'),
     ctl:cleanCtl(p.ctl,Array.isArray(p.circuits)?Math.min(60,p.circuits.length):0),
     cad:cleanCad(p.cad,Array.isArray(p.circuits)?Math.min(60,p.circuits.length):0),
     grp:oneOf(p.grp,Object.keys(KG),'1'),agc:oneOf(p.agc,['B','C','D'],'C'),
@@ -994,13 +1087,13 @@ const ICON={
   devis:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>'
 };
 const TABS=[['accueil','Accueil'],['circuits','Circuits'],['pieces','Pièces'],['calculs','Calculs'],['schemas','Schémas'],['devis','Devis']];
-const ROUTES=['accueil','projet','circuits','pieces','calculs','schemas','devis','essais'];
+const ROUTES=['accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint'];
 $('tabs').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</a>`).join('');
 let route='accueil',calcSeg='circuits',schSeg='unif',cxSel=0;
 const zoom={unif:1,plan:1,cx:1};
 function go(){
   const h=(location.hash||'').slice(1);route=ROUTES.includes(h)?h:'accueil';
-  const tab=route==='projet'||route==='essais'?'accueil':route;
+  const tab=['projet','essais','chantier','maint'].includes(route)?'accueil':route;
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   render();window.scrollTo(0,0);
 }
@@ -1012,10 +1105,10 @@ function render(){
   R=compute();
   const v=$('view');
   $('hdTitle').textContent=S.name||'Projet sans nom';
-  $('hdEb').textContent={accueil:'Tableau de bord',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception'}[route]+' · '+licLabel();
+  $('hdEb').textContent={accueil:'Tableau de bord',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception',chantier:'Chantier',maint:'Maintenance'}[route]+' · '+licLabel();
   const fab=$('fab');fab.hidden=!(route==='circuits'||route==='pieces');
   $('fabTxt').textContent=route==='circuits'?'Circuit':'Pièce';
-  v.innerHTML=({accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais}[route])();
+  v.innerHTML=({accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
   if(route==='schemas'){if(schSeg==='cad')cadPaint();else drawSchema()}
   const sg=v.querySelector('.seg [aria-pressed="true"]');if(sg){const p=sg.parentElement;p.scrollLeft=sg.offsetLeft-p.offsetLeft-(p.clientWidth-sg.offsetWidth)/2}
   trialTrack();
@@ -1046,6 +1139,7 @@ function vAccueil(){
     <span>${nb?`<span class="pill bad">${nb} bloquant${nb>1?'s':''}</span> `:''}${nw?`<span class="pill warn">${nw} à revoir</span>`:''}${!nb&&!nw?'<span class="pill ok">Contrôles OK</span>':''}</span></div>
     <ul class="alerts">${al.map(a=>`<li class="${a[0]}">${esc(a[1])}</li>`).join('')}</ul></div>
   ${(q=>`<div class="card"><div class="row"><h2>Essais et réception</h2><span class="pill ${q.etat[0]}">${q.etat[1]}</span></div><p class="sub" style="margin-bottom:12px">${q.ok} contrôle${q.ok>1?'s':''} conforme${q.ok>1?'s':''} sur ${q.n}. Mesures sur site, réserves et procès-verbal.</p><a class="btnlink" href="#essais" style="width:100%">Ouvrir les essais</a></div>`)(ctlSum())}
+  ${workCard()}
   <div class="card"><h2>Documents</h2><p class="sub" style="margin-bottom:12px">Note de calcul et devis datés, à enregistrer en PDF ou à imprimer.</p>
     <div class="btns grow"><button type="button" class="primary" data-act="note">Note de calcul (PDF)</button><button type="button" data-act="devispdf">Devis (PDF)</button><button type="button" data-act="share">Partager le rapport</button></div></div>
   <div class="card"><div class="row" style="margin-bottom:10px"><h2>Mes projets</h2><span class="sub">${ids.length} projet${ids.length>1?'s':''} sur cet appareil</span></div>
@@ -1429,11 +1523,13 @@ function saveSheet(){
     if(c.i==null)S.rooms.push(o);else S.rooms[c.i]=Object.assign({},S.rooms[c.i],o);toast(c.i==null?'Pièce ajoutée':'Pièce enregistrée')}
   else if(c.kind==='p')saveProf(c.i);
   else if(c.kind==='m')ctlSave(c.k,c.i);
+  else if(c.kind==='x')xSave(c);
   closeSheet();render();
 }
 function delSheet(btn){
   const c=sheetCtx;if(!c||c.i==null||c.kind==='p')return;
   arm(btn,'Confirmer la suppression',()=>{
+    if(c.kind==='x'){if(c.k!=='fo')S[FORMS[c.k][0]][FORMS[c.k][1]].splice(c.i,1);closeSheet();render();toast('Supprimé');return}
     if(c.kind==='m'){ctlDel(c.k,c.i);closeSheet();render();toast('Supprimé');return}
     cad.undo=[];cad.redo=[];if(c.kind==='c'){S.circuits.splice(c.i,1);const z={};Object.keys(S.ctl.c).forEach(k=>{k=+k;if(k<c.i)z[k]=S.ctl.c[k];else if(k>c.i)z[k-1]=S.ctl.c[k]});S.ctl.c=z;S.cad.e.forEach(e=>{if(e.c===c.i)e.c=-1;else if(e.c>c.i)e.c--})}
     else{S.rooms.splice(c.i,1);if(+S.tabRoom>=S.rooms.length)S.tabRoom=Math.max(0,S.rooms.length-1)}
@@ -1463,6 +1559,10 @@ $('view').addEventListener('click',e=>{
   if((b=e.target.closest('[data-edit-r]')))return editRoom(+b.dataset.editR);
   if((b=e.target.closest('[data-proj]'))){if(b.dataset.proj!==DB.cur){DB.cur=b.dataset.proj;S=DB.list[DB.cur];render();toast('Projet ouvert')}return}
   if((b=e.target.closest('[data-tool]'))){if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');cad.tool=b.dataset.tool;cad.pts=[];cad.sel=cad.room=-1;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cadPaint();return}
+  if((b=e.target.closest('[data-vdone]'))){if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');const i=+b.dataset.vdone;arm(b,'Confirmer : visite faite',()=>visDone(i));return}
+  if((b=e.target.closest('[data-fo]')))return xEdit('fo',+b.dataset.fo);
+  if((b=e.target.closest('[data-x]'))){const [k,i]=b.dataset.x.split(':');return xEdit(k,+i)}
+  if((b=e.target.closest('[data-due]'))){const [id,r]=b.dataset.due.split(':');if(DB.list[id]){DB.cur=id;S=DB.list[id];location.hash='#'+r}return}
   if((b=e.target.closest('[data-ctl]'))){const [k,i]=b.dataset.ctl.split(':');return ctlEdit(k,i)}
   if((b=e.target.closest('[data-cad]')))return cadAct(b.dataset.cad,b);
   if((b=e.target.closest('[data-seg]'))){const [g,k]=b.dataset.seg.split(':');if(g==='calc')calcSeg=k;else schSeg=k;render();return}
@@ -1471,7 +1571,7 @@ $('view').addEventListener('click',e=>{
     else zoom[schSeg]=Math.max(0.2,Math.min(3,zoom[schSeg]*(d>0?1.25:0.8)));drawSchema();return}
   if((b=e.target.closest('[data-act]'))){const a=b.dataset.act;
     if(a==='new'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(BLANK());DB.cur=id;S=DB.list[id];location.hash='#projet';if(route==='projet')render();toast('Projet créé')}
-    else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';c.ctl=CTL0();DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
+    else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';c.ctl=CTL0();c.ch=WORK0('ch');c.mt=WORK0('mt');DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
     else if(a==='ex'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(clone(EXAMPLE));DB.cur=id;S=DB.list[id];render();toast('Exemple ajouté')}
     else if(a==='del'){if(Object.keys(DB.list).length<2){toast('Gardez au moins un projet : créez-en un autre avant de supprimer celui-ci');return}
       arm(b,'Confirmer : supprimer « '+short(S.name,18)+' »',()=>{delete DB.list[DB.cur];DB.cur=Object.keys(DB.list)[0];S=DB.list[DB.cur];render();toast('Projet supprimé')})}
@@ -1487,6 +1587,10 @@ $('view').addEventListener('click',e=>{
     else if(a==='refdel'){if(locked())return;arm(b,'Confirmer la suppression',()=>{delete DB.profils[S.ref];render();toast('Profil supprimé. Les projets qui l\'utilisent en gardent une copie.')})}
     else if(a==='upd')updCheck(true);
     else if(a==='pv')printDoc('pv');
+    else if(a==='chpdf')printDoc('ch');
+    else if(a==='mtpdf')printDoc('mt');
+    else if(a==='chdem'){const q=demande();if(q)copy(q,'Demande copiée : collez-la dans WhatsApp');else toast('Tout le matériel prévu est reçu')}
+    else if(a==='chstd'){if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');S.ch.tasks=STD.map(n=>cleanRow('task',{n}));render();toast('Étapes ajoutées : adaptez-les à votre chantier')}
     else if(a==='note')printDoc('note');
     else if(a==='devispdf')printDoc('devis');
     else if(a==='share')shareReport();
@@ -1507,6 +1611,8 @@ $('view').addEventListener('input',e=>{
   else if(id.startsWith('p_')&&id!=='p_tab'){const k=id.slice(2);S[k]=nv();$('hdTitle').textContent=S.name||'Projet sans nom';liveProjet();save()}
   else if(id.startsWith('t_')){S.terre[id.slice(2)]=nv();R=compute();$('terreRes').innerHTML=terreRes();save()}
   else if(id.startsWith('s_')){S.src[id.slice(2)]=nv();R=compute();if($('ccRes')&&id!=='s_mode')$('ccRes').innerHTML=ccRes();save()}
+  else if(id.startsWith('h_')&&route==='chantier'){const k=id.slice(2);S.ch[k]=k==='chef'?str(t.value,60):isoOk(t.value);save()}
+  else if(id.startsWith('m_')&&route==='maint'){const k=id.slice(2);S.mt[k]=k==='ms'?isoOk(t.value):k==='gar'?clampN(t.value,0,600,0):k==='tel'?t.value.replace(/[^0-9+ ]/g,'').slice(0,20):str(t.value,80);const q=mtSum(S.mt);$('mtG').innerHTML=q.g?`Fin de garantie : <b>${dFr(q.g)}</b>. ${q.st[1]}.`:'Indiquez la date et la durée prévues à votre contrat.';save()}
   else if(id.startsWith('c_')&&route==='essais'){S.ctl[id.slice(2)]=t.value;const d=ctlDec(ctlSum());$('ctlDec').innerHTML=`<b>${esc(d.txt)}.</b>${d.why.length?` Pour une réception sans réserve : ${esc(d.why.join(', '))}.`:''}`;save()}
   else if(id.startsWith('d_')){S.devis[id.slice(2)]=nv();$('devTot').innerHTML=devTot(buildBom(R));save()}
   else if(id.startsWith('pr')){const d=t.dataset.d;if(t.value==='')delete PR[d];else PR[d]=nv();const bom=buildBom(R),j=+id.slice(2);$('dt'+j).textContent=fr(bom[j][1]*priceOf(bom[j][0]),2);$('devTot').innerHTML=devTot(bom);save()}
@@ -1672,8 +1778,8 @@ function printDoc(kind){
   if(!String(issuerName()||'').trim()){toast('Renseignez d\'abord l\'entreprise émettrice des documents');location.hash='#projet';return}
   if(kind==='note'&&R.horsDomaine.length){toast('Étude hors du domaine du logiciel : la note de calcul n\'est pas imprimée');return}
   let el=$('print');if(!el){el=document.createElement('div');el.id='print';document.body.appendChild(el)}
-  el.innerHTML=kind==='devis'?devisHTML():kind==='plan'?planHTML():kind==='pv'?pvHTML():noteHTML();
-  const old=document.title;document.title=(kind==='devis'?'Devis ':kind==='plan'?'Plan électrique ':kind==='pv'?'PV de réception ':'Note de calcul ')+S.name;
+  el.innerHTML=kind==='devis'?devisHTML():kind==='plan'?planHTML():kind==='pv'?pvHTML():kind==='ch'?chHTML():kind==='mt'?mtHTML():noteHTML();
+  const old=document.title;document.title=(kind==='devis'?'Devis ':kind==='plan'?'Plan électrique ':kind==='pv'?'PV de réception ':kind==='ch'?'Rapport de chantier ':kind==='mt'?'Carnet de maintenance ':'Note de calcul ')+S.name;
   setTimeout(()=>{try{window.print()}catch(e){toast('Impression indisponible sur cet appareil')}document.title=old},80);
 }
 
@@ -1783,7 +1889,7 @@ async function updCheck(manual){
 }
 let UPD=null;
 function updBar(){let b=$('updBar');if(!UPD){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='updBar';b.className='card';b.setAttribute('role','status');b.style.cssText='margin:12px 16px 0;border-color:var(--ok)';$('view').before(b)}
-  b.innerHTML=`<div class="row"><div style="min-width:0"><b>Nouvelle version ${esc(UPD.ver)} disponible</b><p class="note" style="margin:2px 0 0">Vos projets et votre licence sont conservés.</p></div><button type="button" class="primary sm" id="updGo">Mettre à jour</button></div>`;$('updGo').onclick=updGo}
+  b.innerHTML=`<div class="row"><div style="min-width:0"><b>Mise à jour disponible${'V'+UPD.ver===APPV?'':' : version '+esc(UPD.ver)}</b><p class="note" style="margin:2px 0 0">Vos projets et votre licence sont conservés.</p></div><button type="button" class="primary sm" id="updGo">Mettre à jour</button></div>`;$('updGo').onclick=updGo}
 async function updGo(){save();try{const g=await navigator.serviceWorker.getRegistration();if(g)await Promise.race([g.update(),new Promise(r=>setTimeout(r,4000))])}catch(e){}location.reload()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(updCheck.t||0)>18e5)updCheck()});
 setTimeout(updCheck,3000);
