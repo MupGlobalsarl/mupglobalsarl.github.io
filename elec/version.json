@@ -1,7 +1,8 @@
 {
- "build": "202612252330",
+ "build": "202612252345",
  "ver": "2.3",
  "notes": [
+  "Icône de l'écran d'accueil : la nouvelle icône est maintenant proposée aux téléphones qui gardaient l'ancienne",
   "Nouvelle icône MupELEC ; nom court « M.E » sous l'icône de l'écran d'accueil",
   "Essais et réception : contrôle visuel, terre, isolement, continuité, polarité, différentiels, ordre des phases",
   "Réserves, décision et procès-verbal en PDF",
