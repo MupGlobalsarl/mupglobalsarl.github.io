@@ -1,7 +1,8 @@
 {
- "build": "202612252300",
+ "build": "202612252330",
  "ver": "2.3",
  "notes": [
+  "Nouvelle icône MupELEC ; nom court « M.E » sous l'icône de l'écran d'accueil",
   "Essais et réception : contrôle visuel, terre, isolement, continuité, polarité, différentiels, ordre des phases",
   "Réserves, décision et procès-verbal en PDF",
   "Une mesure est « à refaire » si le circuit change",
