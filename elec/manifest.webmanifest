@@ -1,8 +1,8 @@
 {
  "id": "./",
- "name": "MupGlobal SARL – Électricité de bâtiment",
- "short_name": "MG Électricité",
- "description": "Dimensionnement électrique de bâtiment, schémas, réseau de terre et devis – MUPGLOBAL SARL, Lubumbashi",
+ "name": "MupELEC™ – Électricité de bâtiment",
+ "short_name": "MupELEC",
+ "description": "Dimensionnement électrique de bâtiment, courts-circuits, moteurs, schémas et devis – MUPGLOBAL SARL, Lubumbashi",
  "lang": "fr",
  "start_url": "./index.html",
  "scope": "./",

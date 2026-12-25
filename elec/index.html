@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MupGlobal SARL – Électricité de bâtiment</title>
+<title>MupELEC™ – Électricité de bâtiment</title>
 <meta name="description" content="Dimensionnement des installations électriques de bâtiment, schémas, réseau de terre et devis — MUPGLOBAL SARL, Lubumbashi">
 <meta name="theme-color" content="#1B2833">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MG Électricité">
+<meta name="apple-mobile-web-app-title" content="MupELEC™">
 <script src="nacl-fast.min.js"></script>
 <style>
 :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -81,7 +81,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.item:focus-visibl
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted);min-width:0}
 input,select{font:16px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 11px;width:100%;min-width:0;min-height:44px}
 input[type=number]{font-family:var(--f-mono);font-size:15px}
-.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.fgrid select,.fgrid input{min-width:0;max-width:100%}
 .fgrid .full{grid-column:1/-1}
 /* KPI */
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -115,7 +115,7 @@ input[type=number]{font-family:var(--f-mono);font-size:15px}
 .seg button{flex:1 0 auto;min-height:38px;padding:6px 12px;border:0;background:transparent;color:var(--muted);font-size:13.5px;border-radius:9px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 /* Résultats */
-.res{display:grid;gap:8px}
+.res{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}#ccRes{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 .rc{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--surface)}
 .rc .hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .rc .hd b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -214,7 +214,7 @@ textarea#fb{width:100%;height:200px;font:12px var(--f-mono);background:var(--bg)
   <div class="in">
     <div class="brand">
       <div class="eb" id="hdEb">MupGlobal SARL · Électricité bâtiment</div>
-      <h1 id="hdTitle">MupGlobal Électricité</h1>
+      <h1 id="hdTitle">MupELEC™</h1>
       <div class="wires" aria-hidden="true"><i style="background:#9A5E36"></i><i style="background:#555"></i><i style="background:#8A949C"></i><i style="background:#3B7BC8"></i><i style="background:linear-gradient(90deg,#3E8E3E 50%,#E2C33B 50%)"></i></div>
     </div>
     <button class="iconbtn" id="btnReport" type="button" aria-label="Partager le rapport complet" title="Partager le rapport">
@@ -248,6 +248,17 @@ const IZ={B:{2:[17.5,24,32,41,57,76,101,125,151,192,232,269],3:[15.5,21,28,36,50
           C:{2:[19.5,27,36,46,63,85,112,138,168,213,258,299],3:[17.5,24,32,41,57,76,96,119,144,184,223,259]}};
 const KT={25:1.03,30:1,35:0.94,40:0.87,45:0.79};
 const RHO=0.023;
+/* Groupement de circuits dans un même conduit ou une même goulotte (CEI 60364-5-52, tableau B.52.17, ligne 1) */
+const KG={1:1,2:0.8,3:0.7,4:0.65,5:0.6,6:0.57,7:0.54,8:0.52,9:0.5};
+/* Courts-circuits : méthode des impédances (CEI 60909-0, UTE C 15-105). cmax pour le pouvoir de coupure, cmin prudent pour le bout de ligne.
+   rc : résistivité à 20 °C (Icc maxi), rh : à chaud (Icc mini), x : réactance linéique, k : conducteur cuivre isolé PVC */
+const CC={cmax:1.1,cmin:0.9,rc:{cu:0.018,al:0.029},rh:{cu:0.023,al:0.036},x:0.08e-3,k:115};
+const PDC=[4.5,6,10,15,20,25,36,50];
+/* Seuils magnétiques des disjoncteurs modulaires (EN 60898) : [non-déclenchement, déclenchement certain] en multiples de In */
+const MAG={B:[3,5],C:[5,10],D:[10,20]};
+const AC3=[9,12,18,25,32,40,50,65,80,95,115,150,185,225,265];
+const DEM={direct:['Direct',6],yd:['Étoile-triangle',2],prog:['Démarreur progressif',3],var:['Variateur de vitesse',1.5]};
+const SRC0=()=>({mode:'inconnu',ik:0,sn:0,ucc:0,lt:0,st:0,mat:'al'});
 const TYPES={
   ecl:{label:'Éclairage',gen:true,pu:25,cos:0.95,ku:1,minSec:1.5,fixIn:16,maxPts:8,du:3},
   pc:{label:'Prises de courant 16 A',gen:true,pu:250,cos:0.9,ku:0.3,minSec:2.5,fixIn:20,maxPts:12,du:5},
@@ -274,7 +285,8 @@ const EXAMPLE={
     ['Couloir',7,1.5,2,2,0,''],['Chambre 1 (parentale)',4,4.5,2,2,4,'Clim'],['Salle de bains',3,2.5,2,1,0,'Chauffe-eau'],
     ['WC',3,2,1,1,0,''],['Chambre 2',3.5,4.5,1,1,4,''],['Chambre 3',3.5,4.5,1,1,3,''],['Extérieur / clôture',8,2,6,1,0,'Pompe forage']
   ].map(a=>({name:a[0],L:a[1],W:a[2],lum:a[3],int:a[4],pc:a[5],spe:a[6]})),
-  terre:{rho:300,idn:0.5,ul:50,perim:47,npiq:2,lpiq:2},
+  terre:{rho:300,idn:0.5,ul:50,perim:47,npiq:2,lpiq:2},grp:'1',agc:'C',
+  src:{mode:'transfo',ik:0,sn:250,ucc:4,lt:150,st:70,mat:'al'},
   devis:{dev:'USD',mo:35,fr:5,tva:16}
 };
 const BLANK=()=>({name:'Nouveau projet',lieu:'Lubumbashi',auteur:'MupGlobal SARL',alim:'mono',pose:'B',temp:'30',ks:'auto',res:20,lbr:15,tabRoom:0,
@@ -294,14 +306,17 @@ const clampI=(v,a,b,d)=>Math.round(clampN(v,a,b,d));
 const str=(v,n)=>String(v==null?'':v).replace(/[<>"`]/g,'').slice(0,n);
 const oneOf=(v,list,d)=>list.map(String).includes(String(v))?(typeof d==='number'?+v:String(v)):d;
 function fix(p){
-  p=p&&typeof p==='object'?p:{};const b=BLANK(),t=p.terre||{},dv=p.devis||{};
+  p=p&&typeof p==='object'?p:{};const b=BLANK(),t=p.terre||{},dv=p.devis||{},sr=p.src&&typeof p.src==='object'?p.src:{},z=(v,a,m)=>{const q=clampN(v,0,m,0);return q>0?Math.max(a,q):0};
   return {name:str(p.name??b.name,120)||'Projet',lieu:str(p.lieu??b.lieu,120),auteur:str(p.auteur??b.auteur,120),
     alim:oneOf(p.alim,['mono','tri'],'mono'),pose:oneOf(p.pose,['B','C'],'B'),temp:oneOf(p.temp,['25','30','35','40','45'],'30'),
     ks:(p.ks==null||p.ks==='auto')?'auto':String(clampN(p.ks,0.3,1,0.8)),res:clampN(p.res,0,100,20),lbr:clampN(p.lbr,1,1000,15),tabRoom:clampI(p.tabRoom,0,59,0),
     circuits:(Array.isArray(p.circuits)?p.circuits:[]).slice(0,60).map(c=>{c=c&&typeof c==='object'?c:{};return {name:str(c.name,80)||'Circuit',
-      type:Object.prototype.hasOwnProperty.call(TYPES,c.type)?c.type:'autre',n:clampI(c.n,0,99,1),pu:clampN(c.pu,0,100000,0),L:clampN(c.L,0,1000,0),ph:oneOf(c.ph,['auto','L1','L2','L3'],'auto')}}),
+      type:Object.prototype.hasOwnProperty.call(TYPES,c.type)?c.type:'autre',n:clampI(c.n,0,99,1),pu:clampN(c.pu,0,100000,0),L:clampN(c.L,0,1000,0),ph:oneOf(c.ph,['auto','L1','L2','L3'],'auto'),
+      dem:oneOf(c.dem,Object.keys(DEM),'direct'),kd:z(c.kd,1,12),cos:z(c.cos,0.3,1),eta:z(c.eta,0.3,1)}}),
     rooms:(Array.isArray(p.rooms)?p.rooms:[]).slice(0,60).map(r=>{r=r&&typeof r==='object'?r:{};return {name:str(r.name,60)||'Pièce',L:clampN(r.L,0,100,3),W:clampN(r.W,0,100,3),
       lum:clampI(r.lum,0,99,0),int:clampI(r.int,0,99,0),pc:clampI(r.pc,0,99,0),spe:str(r.spe,120)}}),
+    grp:oneOf(p.grp,Object.keys(KG),'1'),agc:oneOf(p.agc,['B','C','D'],'C'),
+    src:{mode:oneOf(sr.mode,['inconnu','icc','transfo'],'inconnu'),ik:z(sr.ik,0.05,100),sn:z(sr.sn,5,2500),ucc:z(sr.ucc,1,12),lt:clampN(sr.lt,0,3000,0),st:z(sr.st,1.5,400),mat:oneOf(sr.mat,['cu','al'],'al')},
     terre:{rho:clampN(t.rho,1,10000,300),idn:oneOf(t.idn,['0.5','0.3','0.03'],0.5),ul:oneOf(t.ul,['50','25'],50),perim:clampN(t.perim,0,2000,0),npiq:clampI(t.npiq,0,20,1),lpiq:clampN(t.lpiq,0,20,2)},
     devis:{dev:String(dv.dev||'USD').replace(/[^A-Za-z$€]/g,'').slice(0,6)||'USD',mo:clampN(dv.mo,0,300,35),fr:clampN(dv.fr,0,100,5),tva:oneOf(dv.tva,['16','0'],16)}};
 }
@@ -323,16 +338,76 @@ const pad2=n=>String(n).padStart(2,'0');
 const short=(t,n)=>{t=String(t);return t.length>n?t.slice(0,n-1)+'…':t};
 const speList=r=>String(r.spe||'').split(/[,;]/).map(v=>v.trim()).filter(Boolean);
 const kt=()=>KT[S.temp]||1;
-const izOf=(i,n)=>IZ[S.pose][n][i]*kt();
-function pickSec(In,n,minSec){for(let i=0;i<SECS.length;i++){if(SECS[i]>=minSec&&izOf(i,n)>=In)return i}return -1}
+const kg=()=>KG[S.grp]||1;
+const izOf=(i,n,g=1)=>IZ[S.pose][n][i]*kt()*g;
+const idnL=()=>({'0.5':'500 mA type S','0.3':'300 mA type S','0.03':'30 mA'}[String(S.terre.idn)]||'500 mA type S');
+function pickSec(In,n,minSec,g=1){for(let i=0;i<SECS.length;i++){if(SECS[i]>=minSec&&izOf(i,n,g)>=In-1e-9)return i}return -1}
 const duPct=(tri,L,Ib,cos,s)=>(tri?Math.sqrt(3):2)*RHO*L*Ib*cos/s/(tri?400:230)*100;
 const ksAuto=n=>n<=1?1:n<=3?0.9:n<=5?0.8:n<=9?0.7:0.6;
+
+/* ================= Courts-circuits, sélectivité, moteurs ================= */
+const zAdd=(...a)=>a.reduce((t,z)=>({R:t.R+z.R,X:t.X+z.X}),{R:0,X:0}),zMod=z=>Math.hypot(z.R,z.X);
+const zCab=(rho,L,sec,k=1)=>({R:k*rho*L/sec,X:k*CC.x*L});
+/* cos φ de court-circuit selon le niveau de courant (CEI 60947-2, tableau 11) */
+const cosCc=ka=>ka<=1.5?0.95:ka<=3?0.9:ka<=4.5?0.8:ka<=6?0.7:ka<=10?0.5:ka<=20?0.3:ka<=50?0.25:0.2;
+/* Impédances en amont du compteur : ph = une phase (Icc tri maxi), lc = boucle phase-neutre à froid, lh = boucle phase-neutre à chaud */
+function srcZ(){
+  const q=S.src||SRC0(),tri=S.alim==='tri';
+  if(q.mode==='icc'){
+    if(!(+q.ik>0))return {miss:'Icc présumé au compteur'};
+    const Z=CC.cmax*230/(q.ik*1000),c=cosCc(+q.ik),z={R:Z*c,X:Z*Math.sqrt(1-c*c)};
+    // Triphasé : seul Icc3 est connu. Boucle phase-neutre prise égale à une phase (maxi) puis à deux (mini) : prudent dans les deux sens
+    return {ph:z,lc:z,lh:tri?zAdd(z,z):z};
+  }
+  if(q.mode==='transfo'){
+    const m=[];if(!(+q.sn>0))m.push('puissance du transformateur');if(!(+q.ucc>0))m.push('Ucc du transformateur');
+    if(+q.lt>0&&!(+q.st>0))m.push('section de la ligne transformateur → compteur');
+    if(m.length)return {miss:m.join(', ')};
+    const Z=q.ucc/100*400*400/(q.sn*1000),zt={R:0.31*Z,X:0.95*Z},l=(rho,k)=>+q.lt>0?zCab(rho,+q.lt,+q.st,k):{R:0,X:0};
+    return {ph:zAdd(zt,l(CC.rc[q.mat],1)),lc:zAdd(zt,l(CC.rc[q.mat],2)),lh:zAdd(zt,l(CC.rh[q.mat],2))};
+  }
+  return {miss:'Icc au compteur ou caractéristiques du transformateur SNEL'};
+}
+/* Longueur maximale pour que Icc mini atteigne le courant voulu : |amont + 2L(r+jx)| = c·U0/I */
+function lMaxCc(up,sec,I){
+  const Z=CC.cmin*230/I,r=2*CC.rh.cu/sec,x=2*CC.x,a=r*r+x*x,b=2*(up.R*r+up.X*x),c=up.R*up.R+up.X*up.X-Z*Z;
+  return c>=0?0:(-b+Math.sqrt(b*b-4*a*c))/(2*a);
+}
+function calcCc(cs,feed,tri,alerts){
+  const z=srcZ(),Lb=Math.max(1,+S.lbr||1);
+  // Sélectivité ampèremétrique AGCP / disjoncteurs : surcharge (rapport ≥ 1,6) puis limite = seuil magnétique bas de l'AGCP
+  const lim=MAG[S.agc||'C'][0]*feed.In;
+  cs.forEach(x=>{x.k2s2=CC.k*CC.k*x.sec*x.sec;x.im=MAG[x.curve][1]*x.In;x.sel={ratio:feed.In/x.In,lim,etat:feed.In/x.In<1.6-1e-9?'non':'inconnue'}});
+  const non=cs.filter(x=>x.sel.etat==='non');
+  if(non.length)alerts.push(['warn',`Sélectivité non assurée entre l'AGCP ${feed.In} A et ${non.length>1?'les circuits':'le circuit'} ${non.map(x=>x.i+1).join(', ')} (rapport des calibres inférieur à 1,6) : une surcharge peut couper toute l'installation.`]);
+  if(+S.terre.idn<=0.03)alerts.push(['warn','Différentiel de tête de 30 mA : aucune sélectivité avec les différentiels 30 mA du tableau. Prévoyez 300 ou 500 mA de type S si la prise de terre le permet.']);
+  if(z.miss){alerts.push(['warn',`Courts-circuits non vérifiés, donnée manquante : ${z.miss}. Saisissez-la dans Calculs › Court-circuit.`]);return {ok:false,miss:z.miss,lim}}
+  const fc=k=>zCab(CC.rc.cu,Lb,feed.sec,k),upT=zAdd(z.lh,zCab(CC.rh.cu,Lb,feed.sec,2)),I=zz=>CC.cmax*230/zMod(zz);
+  const o1=I(z.lc),o3=tri?I(z.ph):null,t1=I(zAdd(z.lc,fc(2))),t3=tri?I(zAdd(z.ph,fc(1))):null;
+  const pdc=i=>PDC.find(p=>p*1000>=i-1e-6)||null,oMax=Math.max(o1,o3||0),tMax=Math.max(t1,t3||0);
+  const r={ok:true,o1,o3,t1,t3,oMax,tMax,pdcG:pdc(oMax),lim,upT,feedMin:CC.cmin*230/zMod(upT),feedK:CC.k*CC.k*feed.sec*feed.sec,feedIm:MAG[S.agc||'C'][1]*feed.In};
+  if(!r.pdcG)alerts.push(['bad',`Court-circuit de ${fr(oMax/1000,1)} kA au compteur : au-delà des pouvoirs de coupure prévus (50 kA). Étude spécifique nécessaire.`]);
+  if(r.feedMin<r.feedIm)alerts.push(['warn',`Arrivée : court-circuit mini au tableau ${fr(r.feedMin)} A, sous le seuil magnétique de l'AGCP (${fr(r.feedIm)} A). Coupure à confirmer en moins de ${fr(Math.min(5,r.feedK/r.feedMin**2),2)} s sur la courbe du fabricant.`]);
+  cs.forEach(x=>{
+    x.ikMax=x.tri?tMax:t1;x.pdc=pdc(x.ikMax);
+    x.ikMin=CC.cmin*230/zMod(zAdd(upT,zCab(CC.rh.cu,x.L,x.sec,2)));x.lMax=lMaxCc(upT,x.sec,x.im);
+    x.tAdm=Math.min(5,x.k2s2/(x.ikMin*x.ikMin));x.magOk=x.ikMin>=x.im;
+    if(x.sel.etat!=='non')x.sel.etat=x.ikMax<=lim?'totale':'partielle';
+    if(!x.pdc){x.err=true;x.status='bad'}
+    if(!x.magOk){if(x.status==='ok')x.status='warn';
+      alerts.push(['warn',`Circuit ${x.i+1} « ${x.c.name} » : court-circuit en bout de ligne ${fr(x.ikMin)} A, sous le seuil magnétique ${fr(x.im)} A (${x.curve}${x.In}). Coupure instantanée non garantie : longueur protégée ${fr(Math.floor(x.lMax))} m en ${fsec(x.sec)} mm². Augmentez la section, ou faites confirmer une coupure en moins de ${fr(x.tAdm,2)} s.`])}
+  });
+  if(tMax>6000)alerts.push(['warn',`Court-circuit de ${fr(tMax/1000,1)} kA au tableau : les disjoncteurs de plus de 6 kA sont signalés dans le devis, leur prix est à confirmer.`]);
+  return r;
+}
 
 /* ================= Calcul ================= */
 function compute(){
   const triSupply=S.alim==='tri',alerts=[];
   const cs=S.circuits.map((c,i)=>{const t=TYPES[c.type]||TYPES.autre;const n=Math.max(0,+c.n||0),pu=Math.max(0,+c.pu||0),L=Math.max(0,+c.L||0);const P=n*pu;
-    return {i,c,t,n,pu,L,P,Pu:P*t.ku,tri:!!t.tri,gen:!!t.gen}});
+    // Moteurs : la puissance saisie est la puissance utile (plaque) ; le bilan retient la puissance absorbée P/η
+    const cos=t.motor&&+c.cos>0?+c.cos:t.cos,eff=t.motor?(+c.eta>0?+c.eta:t.eff||1):1,dem=t.motor?(c.dem==='yd'&&!t.tri?'direct':c.dem||'direct'):null;
+    return {i,c,t,n,pu,L,P,cos,eff,dem,Pu:P*t.ku/eff,tri:!!t.tri,gen:!!t.gen}});
   // Répartition des phases : charges générales (éclairage, prises) et appareils spécialisés suivis séparément
   const load={L1:0,L2:0,L3:0},lg={L1:0,L2:0,L3:0},ls={L1:0,L2:0,L3:0};
   const add=(p,x,f)=>{load[p]+=x.Pu*f;(x.gen?lg:ls)[p]+=x.Pu*f};
@@ -343,7 +418,7 @@ function compute(){
   });
   if(triSupply)cs.filter(x=>!x.tri&&!x.phase).sort((a,b)=>b.Pu-a.Pu).forEach(x=>{const p=['L1','L2','L3'].reduce((a,b)=>load[a]<=load[b]?a:b);x.phase=p;add(p,x,1)});
   // Bilan de puissance de pointe (correctif audit T2) : ks ne s'applique qu'à l'éclairage et aux prises
-  const Pinst=cs.reduce((a,x)=>a+x.P,0),Pku=cs.reduce((a,x)=>a+x.Pu,0),Q=cs.reduce((a,x)=>a+x.Pu/x.t.cos,0);
+  const Pinst=cs.reduce((a,x)=>a+x.P,0),Pku=cs.reduce((a,x)=>a+x.Pu,0),Q=cs.reduce((a,x)=>a+x.Pu/x.cos,0);
   const cosm=Q>0?Pku/Q:0.9,nGen=cs.filter(x=>x.gen).length,ks=S.ks==='auto'?ksAuto(nGen):+S.ks,res=Math.max(0,+S.res||0)/100;
   const Pgen=cs.filter(x=>x.gen).reduce((a,x)=>a+x.Pu,0),Pspe=Pku-Pgen;
   const Pd=(Pspe+Pgen*ks)*(1+res),Skva=Pd/cosm/1000,PdOld=Pku*ksAuto(cs.length)*(1+res);
@@ -351,12 +426,12 @@ function compute(){
   const Ibf=triSupply?Math.max(phD('L1'),phD('L2'),phD('L3'))/(230*cosm):Pd/(230*cosm);
   // Courants d'emploi et protections des circuits
   cs.forEach(x=>{
-    const t=x.t,eff=t.eff||1;
+    const t=x.t,eff=x.eff;
     if(x.tri&&!triSupply)alerts.push(['bad',`Circuit ${x.i+1} « ${x.c.name} » : moteur triphasé sur une alimentation monophasée.`]);
-    x.eff=eff;x.Ib=x.tri?x.P/(Math.sqrt(3)*400*t.cos*eff):x.P/(230*t.cos*eff);
+    x.Ib=x.tri?x.P/(Math.sqrt(3)*400*x.cos*eff):x.P/(230*x.cos*eff);
     let In=nextRating(x.Ib);
     if(t.fixIn){if(In<=t.fixIn)In=t.fixIn;else alerts.push(['warn',`Circuit ${x.i+1} « ${x.c.name} » : ${fr(x.P)} W dépasse le calibre usuel ${t.fixIn} A, protection portée à ${In} A.`])}
-    x.In=In;x.curve=t.motor?'D':'C';x.ncond=x.tri?5:3;
+    x.In=In;x.curve=t.motor&&x.dem!=='var'?'D':'C';x.ncond=x.tri?5:3;
   });
   // Appareil général (correctif audit T1) : jamais plus petit que le plus gros disjoncteur aval
   const maxDown=cs.reduce((a,x)=>Math.max(a,x.In),0),In0=nextRating(Ibf),Inf=Math.max(In0,maxDown?nextRating(maxDown):0);
@@ -377,30 +452,38 @@ function compute(){
   // Sections et chutes de tension
   cs.forEach(x=>{
     const t=x.t,nc=x.tri?3:2;
-    let si=pickSec(x.In,nc,t.minSec);
+    let si=pickSec(x.In,nc,t.minSec,kg());
     if(si<0){si=SECS.length-1;x.err=true;alerts.push(['bad',`Circuit ${x.i+1} « ${x.c.name} » : courant hors des sections prévues.`])}
-    const lim=t.du-feed.du,d=s=>duPct(x.tri,x.L,x.Ib,t.cos,s),si0=si;
+    const lim=t.du-feed.du,d=s=>duPct(x.tri,x.L,x.Ib,x.cos,s),si0=si;
     while(d(SECS[si])>lim&&si<SECS.length-1)si++;
-    x.upsized=si>si0;x.sec=SECS[si];x.iz=izOf(si,nc);x.du=d(x.sec);x.duTot=x.du+feed.du;x.lim=t.du;
-    if(t.motor){x.duStart=duPct(x.tri,x.L,x.Ib*6,0.35,x.sec)+feed.du;
+    x.upsized=si>si0;x.sec=SECS[si];x.iz=izOf(si,nc,kg());x.du=d(x.sec);x.duTot=x.du+feed.du;x.lim=t.du;
+    if(t.motor){
+      const kd=+x.c.kd>0?+x.c.kd:DEM[x.dem][1],Im=x.n>0?x.Ib/x.n:0,Id=kd*x.Ib,cs0=x.dem==='var'?x.cos:0.35,sn0=Math.sqrt(1-cs0*cs0);
+      // Chute au démarrage : circuit et liaison compteur-tableau, avec réactance
+      const dz=(L,s,b,V)=>b*(RHO*L/s*cs0+CC.x*L*sn0)*Id/V*100;
+      x.duStart=dz(x.L,x.sec,x.tri?Math.sqrt(3):2,x.tri?400:230)+dz(Lbr,feed.sec,x.tri?Math.sqrt(3):2,x.tri?400:230)+feed.du;
+      x.m={kd,Im,Id,cont:AC3.find(a=>a>=Im)||null,def:[+x.c.cos>0?'':'cos φ',+x.c.eta>0?'':'rendement',+x.c.kd>0?'':'Id/In'].filter(Boolean)};
+      if(Id>MAG[x.curve][0]*x.In)alerts.push(['warn',`Circuit ${x.i+1} « ${x.c.name} » : courant de démarrage ${fr(Id)} A au-dessus du seuil bas du disjoncteur ${x.curve}${x.In} (${fr(MAG[x.curve][0]*x.In)} A). Déclenchement possible au démarrage.`]);
       if(x.duStart>10)alerts.push(['warn',`Circuit ${x.i+1} « ${x.c.name} » : chute de tension au démarrage ${fr(x.duStart,1)} % (plus de 10 %). Prévoyez un démarreur progressif ou une section plus forte.`])}
     x.status=x.duTot>t.du+1e-9||x.err?'bad':(x.n>t.maxPts?'warn':'ok');
     if(x.n>t.maxPts)alerts.push(['warn',`Circuit ${x.i+1} « ${x.c.name} » : ${x.n} points pour ${t.maxPts} maximum. Divisez-le en deux circuits.`]);
     if(x.upsized)alerts.push(['warn',`Circuit ${x.i+1} « ${x.c.name} » : section portée à ${fsec(x.sec)} mm² à cause de la longueur (${fr(x.L)} m).`]);
     if(x.duTot>t.du+1e-9)alerts.push(['bad',`Circuit ${x.i+1} « ${x.c.name} » : chute de tension ${fr(x.duTot,2)} % au-delà de ${t.du} %.`]);
   });
+  const cc=calcCc(cs,feed,triSupply,alerts);
   let imbal=0;
   if(triSupply){const v=[load.L1,load.L2,load.L3],mx=Math.max(...v),mn=Math.min(...v);imbal=mx>0?(mx-mn)/mx*100:0;
     if(imbal>25)alerts.push(['warn',`Déséquilibre entre phases de ${fr(imbal)} %. Changez la phase de certains circuits pour descendre sous 25 %.`])}
   // Différentiels 30 mA (correctif audit T7) : type F pour les appareils à variateur, type A pour cuisson, lave-linge et triphasé
-  const dtype=t=>t.typeF?'F':t.typeA?'A':'AC',groups={};
-  cs.filter(x=>!x.tri).forEach(x=>{const k=dtype(x.t)+'|'+x.phase;(groups[k]=groups[k]||[]).push(x)});
+  const dtype=x=>x.dem==='var'||x.t.typeF?'F':x.t.typeA?'A':'AC',groups={};
+  cs.filter(x=>!x.tri).forEach(x=>{const k=dtype(x)+'|'+x.phase;(groups[k]=groups[k]||[]).push(x)});
   const diffs=[];
   Object.keys(groups).sort().forEach(k=>{const [ty,ph]=k.split('|'),arr=groups[k];
     for(let j=0;j<arr.length;j+=8){const g=arr.slice(j,j+8),I=g.reduce((a,x)=>a+x.Ib*x.t.ku,0);
       diffs.push({type:ty,phase:ph,poles:'2P',cal:I>25||g.some(x=>x.c.type==='cuis')?63:40,circ:g})}});
-  cs.filter(x=>x.tri).forEach(x=>diffs.push({type:'A',phase:'T',poles:'4P',cal:Math.max(40,nextRating(x.In)),circ:[x]}));
+  cs.filter(x=>x.tri).forEach(x=>diffs.push({type:x.dem==='var'?'B':'A',phase:'T',poles:'4P',cal:Math.max(40,nextRating(x.In)),circ:[x]}));
   diffs.forEach((d,j)=>{d.id='ID'+(j+1);d.circ.forEach(x=>x.id=d.id)});
+  if(diffs.some(d=>d.type==='B'))alerts.push(['warn','Moteur triphasé sur variateur : différentiel 30 mA type B prévu. Son prix n\'a pas de valeur indicative : saisissez-le dans le devis.']);
   const modDisj=cs.reduce((a,x)=>a+(x.tri?4:1),0),modDiff=diffs.reduce((a,d)=>a+(d.poles==='4P'?4:2),0),modGen=triSupply?4:2;
   const modTot=modDisj+modDiff+modGen*2,rows=Math.max(1,Math.ceil(modTot*1.2/13));
   if(!cs.length)alerts.push(['warn','Aucun circuit saisi. Ajoutez vos circuits dans l\'onglet Circuits.']);
@@ -420,7 +503,11 @@ function compute(){
   const terre={Rmax,Rvis,Rb,Rp1,Rp,np,Rt,ok:Rt<=Rvis,pe,ct:Math.max(16,pe),lep:Math.min(25,Math.max(6,pe/2)),
     need:isFinite(Rp1)?Math.max(1,Math.ceil(Rp1*1.2/Rvis)):0};
   if(!terre.ok)alerts.push(['bad',`Prise de terre : ${isFinite(Rt)?fr(Rt,1)+' Ω':'non définie'} pour ${fr(Rvis)} Ω maximum. Ajoutez des piquets ou une boucle à fond de fouille.`]);
-  return {cs,Pinst,Pku,Pgen,Pspe,Pd,PdOld,ks,nGen,res,cosm,Skva,feed,load,imbal,diffs,mod:{modDisj,modDiff,modGen,modTot,rows},alerts,triSupply,terre,horsDomaine};
+  // État de l'étude : une donnée manquante empêche toute conclusion favorable
+  const missing=[];if(!cc.ok)missing.push(cc.miss);
+  cs.filter(x=>x.m&&x.m.def.length).forEach(x=>missing.push(`plaque du moteur, circuit ${x.i+1} (${x.m.def.join(', ')})`));
+  const etat=!cs.length?['warn','Non calculée']:alerts.some(a=>a[0]==='bad')?['bad','Non conforme']:missing.length?['warn','Données manquantes']:alerts.length?['warn','À vérifier par un ingénieur']:['ok','Conforme selon les vérifications réalisées'];
+  return {cc,missing,etat,cs,Pinst,Pku,Pgen,Pspe,Pd,PdOld,ks,nGen,res,cosm,Skva,feed,load,imbal,diffs,mod:{modDisj,modDiff,modGen,modTot,rows},alerts,triSupply,terre,horsDomaine};
 }
 
 /* ================= Nomenclature et devis ================= */
@@ -430,11 +517,11 @@ function buildBom(R){
   Object.keys(cab).sort((a,b)=>a[0]-b[0]||parseFloat(a.slice(2).replace(',','.'))-parseFloat(b.slice(2).replace(',','.'))).forEach(k=>out.push([`Câble ${k} mm²`,Math.ceil(cab[k]/5)*5,'m']));
   const lc=Math.ceil(R.cs.reduce((a,x)=>a+x.L,0)*1.1/5)*5;if(lc)out.push(['Conduit ICTA Ø 20 mm',lc,'m']);
   const f=R.feed;out.push([`Câble U1000 R2V ${R.triSupply?'5G':'3G'}${fsec(f.sec)} mm² (arrivée)`,Math.ceil((+S.lbr||0)*1.1/5)*5,'m']);
-  const br={};R.cs.forEach(x=>{const k=`Disjoncteur ${x.tri?'4P':'1P+N'} ${x.In} A courbe ${x.curve}`;br[k]=(br[k]||0)+1});
+  const br={};R.cs.forEach(x=>{const k=`Disjoncteur ${x.tri?'4P':'1P+N'} ${x.In} A courbe ${x.curve}${x.pdc>6?`, PdC ≥ ${fsec(x.pdc)} kA`:''}`;br[k]=(br[k]||0)+1});
   Object.keys(br).forEach(k=>out.push([k,br[k],'pce']));
   const dd={};R.diffs.forEach(d=>{const k=`Interrupteur différentiel ${d.poles} ${d.cal} A 30 mA type ${d.type}`;dd[k]=(dd[k]||0)+1});
   Object.keys(dd).forEach(k=>out.push([k,dd[k],'pce']));
-  out.push([`AGCP ${R.triSupply?'4P':'2P'} ${f.In} A 500 mA type S`,1,'pce']);
+  out.push([`AGCP ${R.triSupply?'4P':'2P'} ${f.In} A ${idnL()}${R.cc.pdcG>6?`, PdC ≥ ${fsec(R.cc.pdcG)} kA`:''}`,1,'pce']);
   out.push([`Parafoudre ${R.triSupply?'4P':'2P'} type 2`,1,'pce']);
   out.push([`Coffret ${R.mod.rows} × 13 modules avec peignes`,1,'pce']);
   const pts=t=>R.cs.filter(x=>x.c.type===t).reduce((a,x)=>a+x.n,0);
@@ -510,6 +597,7 @@ function render(){
   $('fabTxt').textContent=route==='circuits'?'Circuit':'Pièce';
   v.innerHTML=({accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis}[route])();
   if(route==='schemas')drawSchema();
+  const sg=v.querySelector('.seg [aria-pressed="true"]');if(sg){const p=sg.parentElement;p.scrollLeft=sg.offsetLeft-p.offsetLeft-(p.clientWidth-sg.offsetWidth)/2}
   trialTrack();
   if(locked()){fab.hidden=true;v.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.closest('#licCard'))el.disabled=true})}
   save();
@@ -518,7 +606,7 @@ function kpi(k,v,u,n,hl){return `<div class="kpi${hl?' hl':''}"><div class="k">$
 function vAccueil(){
   const f=R.feed,t=totals(buildBom(R));
   const nb=R.alerts.filter(a=>a[0]==='bad').length,nw=R.alerts.filter(a=>a[0]==='warn').length;
-  const al=R.alerts.length?R.alerts:[['ok','Aucune alerte sur les contrôles du logiciel. Les courts-circuits et la sélectivité ne sont pas encore vérifiés.']];
+  const al=R.alerts.length?R.alerts:[['ok','Aucune alerte sur les contrôles réalisés par le logiciel.']];
   const ids=Object.keys(DB.list);
   return `${installCard()}${licensed()?'':licCard()}
   <div class="card"><div class="row"><div style="min-width:0"><h2>${esc(S.name)}</h2><p class="sub">${esc(S.lieu)} · ${S.alim==='tri'?'Triphasé 400 V':'Monophasé 230 V'} · ${R.cs.length} circuits</p></div>
@@ -527,10 +615,13 @@ function vAccueil(){
     ${kpi('Puissance installée',fr(R.Pinst/1000,1),'kW',`ku et ks non appliqués`)}
     ${kpi('Puissance de pointe',fr(R.Pd/1000,1),'kW',`ks ${fr(R.ks,2)} sur éclairage et prises`,1)}
     ${kpi('Abonnement',fr(Math.ceil(R.Skva)),'kVA',`cos φ ${fr(R.cosm,2)}`)}
-    ${kpi('AGCP',f.In,'A',`${R.triSupply?'4P':'2P'} · 500 mA type S`)}
+    ${kpi('AGCP',f.In,'A',`${R.triSupply?'4P':'2P'} · ${idnL()}`)}
     ${kpi('Câble arrivée',(R.triSupply?'5G':'3G')+fsec(f.sec),'mm²',`ΔU ${fr(f.du,2)} %`)}
     ${kpi('Devis TTC',fr(t.ttc),esc(S.devis.dev),`dont matériel ${fr(t.mat)}`)}
   </div>
+  <div class="card"><div class="row"><h2>État de l'étude</h2><span class="pill ${R.etat[0]}">${R.etat[1]}</span></div>
+    ${R.missing.length?`<p class="note" style="margin-top:8px">À renseigner : ${esc(R.missing.join(' ; '))}.</p>`:''}
+    <p class="note" style="margin-top:8px">Une étude n'est validée qu'après contrôle par un ingénieur et mesures sur site.</p></div>
   <div class="card"><div class="row" style="margin-bottom:10px"><h2>Points de contrôle</h2>
     <span>${nb?`<span class="pill bad">${nb} bloquant${nb>1?'s':''}</span> `:''}${nw?`<span class="pill warn">${nw} à revoir</span>`:''}${!nb&&!nw?'<span class="pill ok">Contrôles OK</span>':''}</span></div>
     <ul class="alerts">${al.map(a=>`<li class="${a[0]}">${esc(a[1])}</li>`).join('')}</ul></div>
@@ -553,7 +644,7 @@ function vAccueil(){
     </div>
     <p class="note" style="margin-top:10px">Les projets restent sur ce téléphone. Faites régulièrement une « Sauvegarde complète » et gardez le fichier dans Google Drive ou WhatsApp : il permet de tout retrouver sur un autre appareil avec « Importer un fichier ».</p></div>
   ${licensed()?licCard():''}
-  <p class="note" style="text-align:center">MG Électricité ${APPV} · édité par MUPGLOBAL SARL, Lubumbashi</p>`;
+  <p class="note" style="text-align:center">MupELEC™ ${APPV} · édité par MUPGLOBAL SARL, Lubumbashi</p>`;
 }
 function fld(id,label,val,type='text',extra=''){return `<label class="f${extra.includes('full')?' full':''}">${label}<input id="${id}" type="${type}" value="${esc(val)}" ${type==='number'?'inputmode="decimal" step="any"':''}></label>`}
 function sel(id,label,val,opts,cls=''){return `<label class="f ${cls}">${label}<select id="${id}">${opts.map(o=>`<option value="${o[0]}"${String(val)===String(o[0])?' selected':''}>${o[1]}</option>`).join('')}</select></label>`}
@@ -569,6 +660,7 @@ function vProjet(){
       ${sel('p_pose','Mode de pose',S.pose,[['B','Encastré sous conduit (B)'],['C','Apparent / chemin de câbles (C)']],'full')}
       ${sel('p_temp','Température',S.temp,[[25,'25 °C'],[30,'30 °C'],[35,'35 °C'],[40,'40 °C'],[45,'45 °C']])}
       ${sel('p_ks','ks éclairage et prises',S.ks,[['auto','Automatique'],[1,'1'],[0.9,'0,9'],[0.8,'0,8'],[0.7,'0,7'],[0.6,'0,6'],[0.5,'0,5']])}
+      ${sel('p_grp','Circuits groupés par conduit',S.grp,Object.keys(KG).map(k=>[k,k==='1'?'1 (séparés)':`${k} (× ${fr(KG[k],2)})`]))}${sel('p_agc','Courbe de l\'AGCP',S.agc,[['B','B'],['C','C'],['D','D']])}
       ${fld('p_res','Réserve (%)',S.res,'number')}${fld('p_lbr','Compteur → tableau (m)',S.lbr,'number')}
     </div></div>
   <div class="card"><h3>Effet immédiat</h3><dl class="dl" id="pLive"></dl></div>
@@ -600,7 +692,7 @@ function vPieces(){
 }
 function segBar(name,cur,items){return `<div class="seg" role="group">${items.map(([k,l])=>`<button type="button" data-seg="${name}:${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`}
 function vCalculs(){
-  const segs=[['circuits','Circuits'],['phases','Phases'],['branchement','Branchement'],['tableau','Tableau'],['terre','Terre']];
+  const segs=[['circuits','Circuits'],['phases','Phases'],['branchement','Branchement'],['cc','Court-circuit'],['sel','Sélectivité'],['mot','Moteurs'],['tableau','Tableau'],['terre','Terre']];
   let body='';
   if(calcSeg==='circuits'){
     body=R.cs.length?`<div class="res">${R.cs.map(x=>`<div class="rc"><div class="hd"><span class="num">${pad2(x.i+1)}</span><b>${esc(x.c.name)}</b><span class="ph ${x.phase}">${x.phase==='T'?'Tri':x.phase}</span><span class="pill ${x.status}">${x.status==='ok'?'Contrôles OK':x.status==='warn'?'À revoir':'Non conforme'}</span></div>
@@ -615,8 +707,29 @@ function vCalculs(){
   }else if(calcSeg==='branchement'){
     const f=R.feed;
     body=`<div class="card"><h3>Bilan de puissance</h3><dl class="dl">${[['Puissance installée',fr(R.Pinst)+' W'],['Appareils spécialisés (après ku)',fr(R.Pspe)+' W'],['Éclairage et prises (après ku)',fr(R.Pgen)+' W'],[`ks sur ${R.nGen} circuits généraux`,fr(R.ks,2)],['Réserve',fr(R.res*100)+' %'],['Puissance de pointe',fr(R.Pd)+' W'],['cos φ moyen',fr(R.cosm,2)],['Puissance apparente',fr(R.Skva,1)+' kVA'],['Ancienne méthode (ks global)',fr(R.PdOld)+' W']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
-    <div class="card"><h3>Liaison compteur → tableau</h3><dl class="dl">${[['Alimentation',R.triSupply?'Triphasé 400 V + N':'Monophasé 230 V'],['Courant d\'emploi',fr(f.Ib,1)+' A'],['AGCP',`${R.triSupply?'4P':'2P'} ${f.In} A · 500 mA type S`],['Plus gros disjoncteur aval',f.maxDown+' A'],['Câble',`U1000 R2V ${R.triSupply?'5G':'3G'}${fsec(f.sec)} mm²`],['Iz corrigé',fr(f.iz,1)+' A'],['Longueur',fr(+S.lbr||0)+' m'],['Chute de tension',fr(f.du,2)+' %']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>
-    <p class="note" style="margin-top:8px">L'AGCP n'est jamais plus petit que le plus gros disjoncteur aval. Il est différentiel 500 mA de type S (retardé), pour rester sélectif avec les 30 mA. Chute de tension de l'arrivée limitée à 1 %.</p></div>`;
+    <div class="card"><h3>Liaison compteur → tableau</h3><dl class="dl">${[['Alimentation',R.triSupply?'Triphasé 400 V + N':'Monophasé 230 V'],['Courant d\'emploi',fr(f.Ib,1)+' A'],['AGCP',`${R.triSupply?'4P':'2P'} ${f.In} A · ${idnL()}`],['Plus gros disjoncteur aval',f.maxDown+' A'],['Câble',`U1000 R2V ${R.triSupply?'5G':'3G'}${fsec(f.sec)} mm²`],['Iz corrigé',fr(f.iz,1)+' A'],['Longueur',fr(+S.lbr||0)+' m'],['Chute de tension',fr(f.du,2)+' %']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>
+    <p class="note" style="margin-top:8px">L'AGCP n'est jamais plus petit que le plus gros disjoncteur aval. Un différentiel de tête de type S (retardé) reste sélectif avec les 30 mA. Chute de tension de l'arrivée limitée à 1 %.</p></div>`;
+  }else if(calcSeg==='cc'){
+    const q=S.src,v=x=>x||'';
+    body=`<div class="card"><h3>Réseau en amont du compteur</h3><div class="fgrid">
+      ${sel('s_mode','Donnée connue',q.mode,[['inconnu','Aucune pour l\'instant'],['icc','Icc au compteur (mesuré ou donné par la SNEL)'],['transfo','Transformateur et ligne SNEL']],'full')}
+      ${q.mode==='icc'?fld('s_ik',R.triSupply?'Icc triphasé (kA)':'Icc phase-neutre (kA)',v(q.ik),'number','full'):''}
+      ${q.mode==='transfo'?fld('s_sn','Transformateur (kVA)',v(q.sn),'number')+fld('s_ucc','Ucc (%)',v(q.ucc),'number')+fld('s_lt','Ligne jusqu\'au compteur (m)',v(q.lt),'number')+fld('s_st','Section ligne (mm²)',v(q.st),'number')+sel('s_mat','Conducteur de la ligne',q.mat,[['al','Aluminium'],['cu','Cuivre']],'full'):''}
+    </div><p class="note" style="margin-top:10px">Relevez la puissance et l'Ucc sur la plaque du transformateur, ou demandez-les à la SNEL. Le logiciel n'invente pas ces valeurs.</p></div>
+    <div id="ccRes">${ccRes()}</div>`;
+  }else if(calcSeg==='sel'){
+    const L={totale:['ok','Totale'],partielle:['warn','Partielle'],non:['bad','Non assurée'],inconnue:['warn','Icc manquant']};
+    body=`<div class="card"><h3>Appareil général → circuits</h3><dl class="dl">${[['AGCP',`${R.feed.In} A courbe ${S.agc}`],['Limite de sélectivité',fr(R.cc.lim)+' A'],['Différentiels',+S.terre.idn>0.03?'sélectifs (type S / 30 mA)':'non sélectifs']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>
+      <p class="note" style="margin-top:8px">Surcharge : calibre amont ≥ 1,6 × calibre aval. Court-circuit : seul le disjoncteur du circuit coupe tant que le courant reste sous la limite. Une sélectivité partielle peut être améliorée : consultez les tableaux de coordination du fabricant.</p></div>
+      <div class="res">${R.cs.map(x=>`<div class="rc"><div class="hd"><span class="num">${pad2(x.i+1)}</span><b>${esc(x.c.name)}</b><span class="pill ${L[x.sel.etat][0]}">${L[x.sel.etat][1]}</span></div>
+      <p class="note">${x.curve}${x.In} · rapport ${fr(x.sel.ratio,2)}${x.ikMax?` · Icc maxi ${fr(x.ikMax)} A`:''}</p></div>`).join('')||'<div class="empty">Aucun circuit.</div>'}</div>`;
+  }else if(calcSeg==='mot'){
+    const ms=R.cs.filter(x=>x.m);
+    body=ms.length?`<div class="res">${ms.map(x=>`<div class="rc"><div class="hd"><span class="num">${pad2(x.i+1)}</span><b>${esc(x.c.name)}</b><span class="pill ${x.duStart>10?'warn':'ok'}">ΔU dém. ${fr(x.duStart,1)} %</span></div>
+      <div class="vals"><div><span>In</span><strong>${fr(x.m.Im,1)} A</strong></div><div><span>Id</span><strong>${fr(x.m.Id)} A</strong></div><div><span>Relais</span><strong>${fr(x.m.Im,1)} A</strong></div><div><span>AC-3</span><strong>${x.m.cont?'≥ '+x.m.cont+' A':'étude'}</strong></div></div>
+      <p class="note" style="margin-top:6px">${DEM[x.dem][0]} · Id/In ${fr(x.m.kd,1)} · cos φ ${fr(x.cos,2)} · rendement ${fr(x.eff,2)} · ${x.curve}${x.In} · ${x.ncond}G${fsec(x.sec)}</p>
+      ${x.m.def.length?`<p class="note">Valeurs usuelles à remplacer par la plaque : ${x.m.def.join(', ')}. Ouvrez le circuit pour les saisir.</p>`:''}</div>`).join('')}</div>
+      <p class="note">Le relais thermique se règle au courant nominal de la plaque. Contacteur et relais ne sont pas compris dans le devis.</p>`:`<div class="empty">Aucun moteur.<br>Ajoutez un circuit « Pompe / moteur mono » ou « Moteur triphasé ».</div>`;
   }else if(calcSeg==='tableau'){
     const m=R.mod;
     body=`<div class="res">${R.diffs.map(d=>`<div class="rc"><div class="hd"><span class="num">${d.id}</span><b>${d.poles} ${d.cal} A 30 mA type ${d.type}</b><span class="ph ${d.phase}">${d.phase==='T'?'Tri':d.phase}</span></div>
@@ -634,9 +747,18 @@ function vCalculs(){
   }
   return segBar('calc',calcSeg,segs)+body;
 }
+function ccRes(){
+  const c=R.cc,ka=i=>fr(i/1000,2)+' kA';
+  if(!c.ok)return `<div class="card"><div class="row"><h2>Résultats</h2><span class="pill warn">Données manquantes</span></div><p class="note" style="margin-top:8px">À renseigner : ${esc(c.miss)}. Tant que cette donnée manque, le pouvoir de coupure des disjoncteurs n'est pas vérifié.</p></div>`;
+  return `<div class="card"><h3>Courants de court-circuit maxi</h3><dl class="dl">${[...(R.triSupply?[['Au compteur, triphasé',ka(c.o3)]]:[]),['Au compteur, phase-neutre',ka(c.o1)],...(R.triSupply?[['Au tableau, triphasé',ka(c.t3)]]:[]),['Au tableau, phase-neutre',ka(c.t1)],['Pouvoir de coupure de l\'AGCP',c.pdcG?'≥ '+fsec(c.pdcG)+' kA':'hors domaine']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
+  <div class="res">${R.cs.map(x=>`<div class="rc"><div class="hd"><span class="num">${pad2(x.i+1)}</span><b>${esc(x.c.name)}</b><span class="pill ${!x.pdc?'bad':x.magOk?'ok':'warn'}">${!x.pdc?'Non conforme':x.magOk?'Contrôles OK':'À vérifier'}</span></div>
+    <div class="vals"><div><span>PdC</span><strong>${x.pdc?'≥'+fsec(x.pdc)+' kA':'—'}</strong></div><div><span>Icc mini</span><strong>${fr(x.ikMin)} A</strong></div><div><span>Seuil</span><strong>${fr(x.im)} A</strong></div><div><span>L maxi</span><strong>${fr(Math.floor(x.lMax))} m</strong></div></div>
+    <p class="note" style="margin-top:6px">${x.curve}${x.In} · ${x.ncond}G${fsec(x.sec)} · ${fr(x.L)} m · énergie admissible du câble k²S² = ${fr(x.k2s2)} A²s</p></div>`).join('')}</div>
+  <p class="note">PdC : pouvoir de coupure minimal du disjoncteur. L maxi : longueur jusqu'à laquelle un court-circuit déclenche à coup sûr le magnétique. Vérifiez au catalogue que l'énergie I²t laissée passer par le disjoncteur reste sous k²S².</p>`;
+}
 function terreRes(){
   const t=R.terre,om=v=>isFinite(v)?fr(v,1)+' Ω':'—';
-  return `<div class="row" style="margin-bottom:10px"><h2>Prise de terre</h2><span class="pill ${t.ok?'ok':'bad'}">${t.ok?'Conforme':'Insuffisante'}</span></div>
+  return `<div class="row" style="margin-bottom:10px"><h2>Prise de terre</h2><span class="pill ${t.ok?'ok':'bad'}">${t.ok?'Suffisante (calcul)':'Insuffisante'}</span></div>
     <dl class="dl">${[['Résistance maxi UL / IΔn',om(t.Rmax)],['Résistance visée',om(t.Rvis)],['Boucle à fond de fouille 2ρ/L',om(t.Rb)],['Un piquet ρ/L',om(t.Rp1)],[`${t.np} piquet${t.np>1?'s':''} (groupement)`,om(t.Rp)]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
     <dt class="big">Résistance obtenue</dt><dd class="big">${om(t.Rt)}</dd></dl>
     <h3 style="margin-top:16px">Conducteurs de protection (cuivre)</h3>
@@ -676,9 +798,9 @@ function svgUnif(){
   o+=`<text x="${xs+16}" y="22" font-weight="700">Réseau SNEL</text><text class="m" x="${xs+16}" y="36">${tri?'3 × 230/400 V + N':'230 V'} · 50 Hz</text>`;
   o+=`<line class="ln" x1="${xs}" y1="14" x2="${xs}" y2="56"/><rect class="box" x="${xs-20}" y="56" width="40" height="30"/><text x="${xs}" y="75" text-anchor="middle" class="mono">kWh</text><text class="m" x="${xs+28}" y="75">Compteur</text>`;
   o+=`<line class="ln" x1="${xs}" y1="86" x2="${xs}" y2="104"/>`+brk(xs,104)+`<line class="ln" x1="${xs}" y1="134" x2="${xs}" y2="146"/>`+tore(xs,150)+`<line class="ln" x1="${xs}" y1="154" x2="${xs}" y2="${busY}"/>`;
-  o+=`<text x="${xs+20}" y="120" font-weight="700">AGCP ${tri?'4P':'2P'} ${f.In} A</text><text class="m" x="${xs+20}" y="134">différentiel 500 mA type S</text>`;
+  o+=`<text x="${xs+20}" y="120" font-weight="700">AGCP ${tri?'4P':'2P'} ${f.In} A</text><text class="m" x="${xs+20}" y="134">différentiel ${idnL()}</text>`;
   o+=slashes(xs,190,tri?5:3)+`<text x="${xs+14}" y="196" class="mono">U1000 R2V ${tri?'5G':'3G'}${fsec(f.sec)}</text><text class="m" x="${xs+14}" y="210">${fr(+S.lbr||0)} m · ΔU ${fr(f.du,2)} %</text>`;
-  o+=`<line x1="${xs}" y1="${busY}" x2="${Math.max(x-GG,140)}" y2="${busY}" stroke="var(--ink)" stroke-width="4"/><text class="m" x="${xs+4}" y="${busY-8}">Jeu de barres</text>`;
+  o+=`<line x1="${xs}" y1="${busY}" x2="${Math.max(x-GG,140)}" y2="${busY}" stroke="var(--ink)" stroke-width="4"/><text class="m" x="${xs+4}" y="${busY-8}">Jeu de barres${R.cc.ok?` · Icc maxi ${fr(R.cc.tMax/1000,1)} kA`:''}</text>`;
   const xp=120;o+=`<line class="ln" x1="${xp}" y1="${busY}" x2="${xp}" y2="${idY+4}"/><rect class="box" x="${xp-9}" y="${idY+4}" width="18" height="30"/><path class="ln" d="M${xp} ${idY+8}v16m-4 -5l4 6 4-6"/>`+earth(xp,idY+34)+`<text x="${xp-14}" y="${idY+76}" font-size="10">Parafoudre</text><text class="m" x="${xp-14}" y="${idY+88}" font-size="10">type 2</text>`;
   R.diffs.forEach(g=>{const gx=(g.x0+g.x1)/2;
     o+=`<line class="ln" x1="${gx}" y1="${busY}" x2="${gx}" y2="${idY}"/>`+brk(gx,idY,false)+`<line class="ln" x1="${gx}" y1="${idY+30}" x2="${gx}" y2="${idY+38}"/>`+tore(gx,idY+42)+`<line class="ln" x1="${gx}" y1="${idY+46}" x2="${gx}" y2="${sbY}"/>`;
@@ -800,9 +922,12 @@ function editCircuit(i){
      ${fld('e_n','Nombre de points',c.n,'number')}${fld('e_pu','Puissance unitaire (W)',c.pu,'number')}
      ${fld('e_L','Longueur (m)',c.L,'number')}
      ${sel('e_ph','Phase',c.ph||'auto',[['auto','Automatique'],['L1','L1'],['L2','L2'],['L3','L3']])}</div>
+     <div id="e_mot" style="margin-top:12px"><h3>Plaque du moteur</h3><div class="fgrid">${sel('e_dem','Démarrage',c.dem||'direct',Object.entries(DEM).map(([k,d])=>[k,d[0]]),'full')}
+     ${fld('e_cos','cos φ',c.cos||'','number')}${fld('e_eta','Rendement (0 à 1)',c.eta||'','number')}${fld('e_kd','Id/In au démarrage',c.kd||'','number')}</div></div>
      <p class="note" id="e_hint" style="margin-top:10px"></p>`,ACT_EDIT(!isNew),{kind:'c',i,focus:isNew});
-  const hint=()=>{const t=TYPES[$('e_type').value];$('e_ph').disabled=!tri||!!t.tri;
+  const hint=()=>{const t=TYPES[$('e_type').value];$('e_mot').hidden=!t.motor;$('e_cos').placeholder=fsec(t.cos);$('e_eta').placeholder=fsec(t.eff||'');$('e_kd').placeholder=fsec(DEM[$('e_dem').value][1]);$('e_dem').querySelector('[value=yd]').disabled=!t.tri;$('e_ph').disabled=!tri||!!t.tri;
     $('e_hint').textContent=`Règle : ${t.maxPts<99?t.maxPts+' point'+(t.maxPts>1?'s':'')+' maxi, ':''}${t.minSec} mm² mini, chute de tension ${t.du} % maxi${t.fixIn?', protection '+t.fixIn+' A':''}.${!tri?' Alimentation monophasée : phase L1.':''}`};
+  $('e_dem').addEventListener('change',()=>hint());
   $('e_type').addEventListener('change',()=>{const t=TYPES[$('e_type').value];$('e_pu').value=t.pu;if(t.maxPts===1)$('e_n').value=1;if(!$('e_name').value.trim())$('e_name').placeholder=t.label;hint()});
   hint();
 }
@@ -819,6 +944,7 @@ function saveSheet(){
   const c=sheetCtx;if(!c)return;const num=id=>Math.max(0,parseFloat(String($(id).value).replace(',','.'))||0);
   if(c.kind==='c'){const t=$('e_type').value;
     const o={name:$('e_name').value.trim()||TYPES[t].label,type:t,n:Math.round(num('e_n')),pu:num('e_pu'),L:num('e_L'),ph:$('e_ph').disabled?'auto':$('e_ph').value};
+    if(TYPES[t].motor){let eta=num('e_eta');if(eta>1)eta/=100;Object.assign(o,{dem:$('e_dem').value==='yd'&&!TYPES[t].tri?'direct':$('e_dem').value,cos:num('e_cos')?Math.min(1,Math.max(0.3,num('e_cos'))):0,eta:eta?Math.min(1,Math.max(0.3,eta)):0,kd:num('e_kd')?Math.min(12,Math.max(1,num('e_kd'))):0})}
     if(c.i==null)S.circuits.push(o);else S.circuits[c.i]=o;toast(c.i==null?'Circuit ajouté':'Circuit enregistré')}
   else if(c.kind==='r'){const o={name:$('r_name').value.trim()||'Pièce',L:num('r_L'),W:num('r_W'),lum:Math.round(num('r_lum')),int:Math.round(num('r_int')),pc:Math.round(num('r_pc')),spe:$('r_spe').value};
     if(c.i==null)S.rooms.push(o);else S.rooms[c.i]=o;toast(c.i==null?'Pièce ajoutée':'Pièce enregistrée')}
@@ -857,9 +983,9 @@ $('view').addEventListener('click',e=>{
     if(d===0)zoom[schSeg]=Math.max(0.2,Math.min(2,(box.clientWidth-4)/(+box.dataset.w||1)));
     else zoom[schSeg]=Math.max(0.2,Math.min(3,zoom[schSeg]*(d>0?1.25:0.8)));drawSchema();return}
   if((b=e.target.closest('[data-act]'))){const a=b.dataset.act;
-    if(a==='new'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=BLANK();DB.cur=id;S=DB.list[id];location.hash='#projet';if(route==='projet')render();toast('Projet créé')}
+    if(a==='new'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(BLANK());DB.cur=id;S=DB.list[id];location.hash='#projet';if(route==='projet')render();toast('Projet créé')}
     else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
-    else if(a==='ex'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=clone(EXAMPLE);DB.cur=id;S=DB.list[id];render();toast('Exemple ajouté')}
+    else if(a==='ex'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(clone(EXAMPLE));DB.cur=id;S=DB.list[id];render();toast('Exemple ajouté')}
     else if(a==='del'){if(Object.keys(DB.list).length<2){toast('Gardez au moins un projet : créez-en un autre avant de supprimer celui-ci');return}
       arm(b,'Confirmer : supprimer « '+short(S.name,18)+' »',()=>{delete DB.list[DB.cur];DB.cur=Object.keys(DB.list)[0];S=DB.list[DB.cur];render();toast('Projet supprimé')})}
     else if(a==='copycode')copy(fmtCode(DEVICE),'Code de l\'appareil copié');
@@ -868,8 +994,8 @@ $('view').addEventListener('click',e=>{
     else if(a==='note')printDoc('note');
     else if(a==='devispdf')printDoc('devis');
     else if(a==='share')shareReport();
-    else if(a==='export')download(`MupGlobal-Elec-${slug(S.name)}.json`,JSON.stringify({app:'mupglobal-elec',type:'projet',ver:1,date:new Date().toISOString(),project:S},null,1));
-    else if(a==='backup')download(`MupGlobal-Elec-sauvegarde-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'mupglobal-elec',type:'sauvegarde',ver:1,date:new Date().toISOString(),list:DB.list,prices:PR},null,1));
+    else if(a==='export')download(`MupELEC-${slug(S.name)}.json`,JSON.stringify({app:'mupglobal-elec',type:'projet',ver:1,date:new Date().toISOString(),project:S},null,1));
+    else if(a==='backup')download(`MupELEC-sauvegarde-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'mupglobal-elec',type:'sauvegarde',ver:1,date:new Date().toISOString(),list:DB.list,prices:PR},null,1));
     else if(a==='import')$('fileIn').click();
     else if(a==='install')doInstall();
     else if(a==='prixreset')arm(b,'Confirmer : effacer mes prix',()=>{PR={};render();toast('Prix indicatifs rétablis')});
@@ -881,6 +1007,7 @@ $('view').addEventListener('input',e=>{
   if(id.startsWith('i_')){DB.issuer[id.slice(2)]=str(t.value,120);save()}
   else if(id.startsWith('p_')&&id!=='p_tab'){const k=id.slice(2);S[k]=nv();$('hdTitle').textContent=S.name||'Projet sans nom';liveProjet();save()}
   else if(id.startsWith('t_')){S.terre[id.slice(2)]=nv();R=compute();$('terreRes').innerHTML=terreRes();save()}
+  else if(id.startsWith('s_')){S.src[id.slice(2)]=nv();R=compute();if($('ccRes')&&id!=='s_mode')$('ccRes').innerHTML=ccRes();save()}
   else if(id.startsWith('d_')){S.devis[id.slice(2)]=nv();$('devTot').innerHTML=devTot(buildBom(R));save()}
   else if(id.startsWith('pr')){const d=t.dataset.d;if(t.value==='')delete PR[d];else PR[d]=nv();const bom=buildBom(R),j=+id.slice(2);$('dt'+j).textContent=fr(bom[j][1]*priceOf(bom[j][0]),2);$('devTot').innerHTML=devTot(bom);save()}
 });
@@ -888,7 +1015,7 @@ $('view').addEventListener('change',e=>{
   const t=e.target,id=t.id;if(!id)return;
   if(id==='p_tab'){S.tabRoom=+t.value;render()}
   else if(id==='cx_sel'){cxSel=+t.value;drawSchema()}
-  else if(t.tagName==='SELECT'&&(id.startsWith('t_')||id.startsWith('d_'))){if(id==='d_dev')return;render()}
+  else if(t.tagName==='SELECT'&&(id.startsWith('t_')||id.startsWith('d_')||id.startsWith('s_'))){if(id==='d_dev')return;render()}
   else if(t.tagName==='SELECT'&&id.startsWith('p_'))liveProjet();
 });
 $('btnReport').addEventListener('click',shareReport);
@@ -902,18 +1029,22 @@ function copy(text,msg){
 }
 function reportText(){
   R=compute();const f=R.feed,t=R.terre,bom=buildBom(R),T=totals(bom),dv=S.devis.dev,L=[];
-  L.push(`${issuerName()||'Entreprise non renseignée'} — Étude électrique bâtiment (logiciel MG Électricité ${APPV}${licensed()?', licence n° '+String(LIC.serial).padStart(4,'0'):', VERSION D\'ESSAI – sans valeur contractuelle'})`);L.push(`Ouvrage : ${S.name}`);L.push(`Lieu : ${S.lieu}`);L.push(`Réalisé par : ${S.auteur}`);L.push(`Date : ${new Date().toLocaleDateString('fr-FR')}`);L.push('');
+  L.push(`${issuerName()||'Entreprise non renseignée'} — Étude électrique bâtiment (logiciel MupELEC™ ${APPV}${licensed()?', licence n° '+String(LIC.serial).padStart(4,'0'):', VERSION D\'ESSAI – sans valeur contractuelle'})`);L.push(`Ouvrage : ${S.name}`);L.push(`Lieu : ${S.lieu}`);L.push(`Réalisé par : ${S.auteur}`);L.push(`Date : ${new Date().toLocaleDateString('fr-FR')}`);L.push('');
   L.push('BILAN DE PUISSANCE');L.push(`Installée : ${fr(R.Pinst)} W · Pointe : ${fr(R.Pd)} W (${fr(R.Skva,1)} kVA) · ks ${fr(R.ks,2)} sur éclairage et prises · réserve ${fr(R.res*100)} %`);
   if(R.triSupply)L.push(`Phases : L1 ${fr(R.load.L1)} W · L2 ${fr(R.load.L2)} W · L3 ${fr(R.load.L3)} W · déséquilibre ${fr(R.imbal,1)} %`);
-  L.push(`Branchement : ${R.triSupply?'triphasé 400 V':'monophasé 230 V'} · AGCP ${R.triSupply?'4P':'2P'} ${f.In} A 500 mA type S · U1000 R2V ${R.triSupply?'5G':'3G'}${fsec(f.sec)} mm² · ΔU ${fr(f.du,2)} %`);L.push('');
+  L.push(`Branchement : ${R.triSupply?'triphasé 400 V':'monophasé 230 V'} · AGCP ${R.triSupply?'4P':'2P'} ${f.In} A ${idnL()} · U1000 R2V ${R.triSupply?'5G':'3G'}${fsec(f.sec)} mm² · ΔU ${fr(f.du,2)} %`);L.push('');
   L.push('CIRCUITS');R.cs.forEach(x=>L.push(`${pad2(x.i+1)}. ${x.c.name} — ${x.phase==='T'?'Tri':x.phase} — ${fr(x.P)} W — ${x.curve}${x.In} — ${x.ncond}G${fsec(x.sec)} — ${fr(x.L)} m — ΔU ${fr(x.duTot,2)} % — ${x.id}`));L.push('');
   L.push('DIFFÉRENTIELS');R.diffs.forEach(d=>L.push(`${d.id} ${d.poles} ${d.cal} A 30 mA type ${d.type} : circuits ${d.circ.map(x=>x.i+1).join(', ')}`));
   L.push(`Coffret : ${R.mod.rows} rangée(s) de 13 modules`);L.push('');
-  L.push('RÉSEAU DE TERRE');L.push(`ρ ${fr(+S.terre.rho)} Ω·m · résistance obtenue ${isFinite(t.Rt)?fr(t.Rt,1)+' Ω':'—'} pour ${fr(t.Rvis)} Ω maxi → ${t.ok?'conforme':'insuffisante'}`);
+  L.push('COURTS-CIRCUITS ET SÉLECTIVITÉ');
+  if(R.cc.ok){L.push(`Icc maxi : ${fr(R.cc.oMax/1000,2)} kA au compteur, ${fr(R.cc.tMax/1000,2)} kA au tableau · PdC AGCP ≥ ${R.cc.pdcG?fsec(R.cc.pdcG):'—'} kA`);R.cs.forEach(x=>L.push(`${pad2(x.i+1)}. PdC ≥ ${x.pdc?fsec(x.pdc):'—'} kA — Icc mini ${fr(x.ikMin)} A pour un seuil de ${fr(x.im)} A — sélectivité ${x.sel.etat==='non'?'non assurée':x.sel.etat}`))}
+  else L.push(`Non vérifiés, donnée manquante : ${R.cc.miss}`);
+  L.push('');L.push('RÉSEAU DE TERRE');L.push(`ρ ${fr(+S.terre.rho)} Ω·m · résistance obtenue ${isFinite(t.Rt)?fr(t.Rt,1)+' Ω':'—'} pour ${fr(t.Rvis)} Ω maxi → ${t.ok?'suffisante par le calcul, à mesurer':'insuffisante'}`);
   L.push(`PE ${fsec(t.pe)} mm² · conducteur de terre ${t.ct} mm² · LEP ${t.lep} mm²`);L.push('');
   L.push('DEVIS ESTIMATIF');bom.forEach(b=>L.push(`- ${b[0]} : ${fr(b[1])} ${b[2]} × ${fr(priceOf(b[0]),2)} = ${fr(b[1]*priceOf(b[0]),2)} ${dv}`));
   L.push(`Matériel ${fr(T.mat,2)} · Main-d'œuvre ${fr(T.mo,2)} · Transport ${fr(T.frs,2)} · HT ${fr(T.ht,2)} · TVA ${fr(T.tva,2)}`);L.push(`TOTAL TTC : ${fr(T.ttc,2)} ${dv}`);
   if(R.alerts.length){L.push('');L.push('POINTS DE CONTRÔLE');R.alerts.forEach(a=>L.push('- '+a[1]))}
+  L.push('');L.push(`ÉTAT DE L'ÉTUDE : ${R.etat[1]}${R.missing.length?' ('+R.missing.join(' ; ')+')':''}`);
   L.push('');L.push('Aide au dimensionnement selon la NF C 15-100, à valider par l\'électricien responsable.');
   return L.join('\n');
 }
@@ -926,7 +1057,7 @@ function devisCsv(){
 }
 
 /* ================= Version, fichiers, partage ================= */
-const APPV='V1.3';
+const APPV='V2.0';
 const issuerName=()=>licensed()?LIC.name:DB.issuer.name;
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').slice(0,40)||'projet';
 function download(name,text,type='application/json'){
@@ -948,7 +1079,7 @@ function download(name,text,type='application/json'){
         arr.forEach(addP);if(o.type==='sauvegarde'&&o.prices)Object.assign(PR,cleanPR(o.prices));
         if(!last)throw new Error('vide');
         DB.cur=last;S=DB.list[last];render();toast(n>1?`${n} projets importés`:'Projet importé');
-      }catch(e){toast('Fichier non reconnu : choisissez un fichier exporté par MupGlobal Électricité')}
+      }catch(e){toast('Fichier non reconnu : choisissez un fichier exporté par MupELEC™')}
       fi.value='';
     };
     rd.readAsText(f);
@@ -966,18 +1097,20 @@ function docHead(title,code){
   const I=DB.issuer;
   return `<header class="pr-head"><div><div class="pr-co">${esc(issuerName())}</div><div class="pr-mut">${esc([I.adr,I.tel,I.rccm?'RCCM / Id. nat. '+I.rccm:''].filter(Boolean).join(' · '))}</div></div>
     <div class="pr-right"><div class="pr-title">${title}</div><div class="pr-mut">N° ${no} · ${d.toLocaleDateString('fr-FR')}</div></div></header>
-    ${licensed()?'':`<div class="pr-trial">VERSION D'ESSAI GRATUIT du logiciel MG Électricité – document sans valeur contractuelle</div><div class="pr-wm">VERSION D'ESSAI</div>`}
+    ${licensed()?'':`<div class="pr-trial">VERSION D'ESSAI GRATUIT du logiciel MupELEC™ – document sans valeur contractuelle</div><div class="pr-wm">VERSION D'ESSAI</div>`}
     <table class="pr-kv"><tr><th>Ouvrage</th><td>${esc(S.name)}</td><th>Lieu</th><td>${esc(S.lieu)}</td></tr>
-    <tr><th>Établi par</th><td>${esc(S.auteur)}</td><th>Logiciel</th><td>MupGlobal Électricité ${APPV}</td></tr></table>`;
+    <tr><th>Établi par</th><td>${esc(S.auteur)}</td><th>Logiciel</th><td>MupELEC™ ${APPV}</td></tr></table>`;
 }
-function respMention(){const n=esc(issuerName());const lic=licensed()?`, titulaire de la licence n° ${String(LIC.serial).padStart(4,'0')}`:'';if(!licensed())return `VERSION D'ESSAI GRATUIT du logiciel MG Électricité : document sans valeur contractuelle, établi par ${n}.`;return /mupglobal/i.test(issuerName())?`Document établi par ${n} avec le logiciel MG Électricité ${APPV}.`:`Document établi sous la seule responsabilité de ${n}${lic}. MUPGLOBAL SARL, éditeur du logiciel MG Électricité, n'est pas partie à ce document.`}
+function respMention(){const n=esc(issuerName());const lic=licensed()?`, titulaire de la licence n° ${String(LIC.serial).padStart(4,'0')}`:'';if(!licensed())return `VERSION D'ESSAI GRATUIT du logiciel MupELEC™ : document sans valeur contractuelle, établi par ${n}.`;return /mupglobal/i.test(issuerName())?`Document établi par ${n} avec le logiciel MupELEC™ ${APPV}.`:`Document établi sous la seule responsabilité de ${n}${lic}. MUPGLOBAL SARL, éditeur du logiciel MupELEC™, n'est pas partie à ce document.`}
 const prDl=rows=>`<table class="pr-t pr-dl">${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`;
 function noteHTML(){
   const f=R.feed,t=R.terre,om=v=>isFinite(v)?fr(v,1)+' Ω':'—',u=svgUnif();
   const al=R.alerts.length?R.alerts:[['ok','Aucune alerte sur les contrôles réalisés par le logiciel.']];
+  const c=R.cc,q=S.src,ka=i=>fr(i/1000,2)+' kA',ms=R.cs.filter(x=>x.m);
   return docHead('Note de calcul électrique','NC')+`
-  <h2>1. Hypothèses</h2>${prDl([['Alimentation',R.triSupply?'Triphasé 400 V + N, 50 Hz':'Monophasé 230 V, 50 Hz'],['Schéma des liaisons à la terre','TT'],['Mode de pose',S.pose==='B'?'Encastré sous conduit (méthode B)':'Apparent ou chemin de câbles (méthode C)'],['Température ambiante',esc(S.temp)+' °C'],['Conducteurs','Cuivre, isolant PVC'],['Réserve d\'extension',fr(R.res*100)+' %'],['Liaison compteur → tableau',fr(+S.lbr||0)+' m']])}
-  <h2>2. Bilan de puissance et branchement</h2>${prDl([['Puissance installée',fr(R.Pinst)+' W'],['Appareils spécialisés (après ku)',fr(R.Pspe)+' W'],['Éclairage et prises (après ku)',fr(R.Pgen)+' W, ks '+fr(R.ks,2)],['Puissance de pointe',fr(R.Pd)+' W, soit '+fr(R.Skva,1)+' kVA (cos φ '+fr(R.cosm,2)+')'],['Courant d\'emploi de l\'arrivée',fr(f.Ib,1)+' A'+(R.triSupply?' (phase la plus chargée)':'')],['Appareil général (AGCP)',`${R.triSupply?'4P':'2P'} ${f.In} A, différentiel 500 mA type S`],['Plus gros disjoncteur aval',f.maxDown+' A'],['Câble d\'arrivée',`U1000 R2V ${R.triSupply?'5G':'3G'}${fsec(f.sec)} mm², Iz ${fr(f.iz,1)} A, ΔU ${fr(f.du,2)} %`]])}
+  <p><b>État de l'étude : ${R.etat[1]}.</b>${R.missing.length?` À renseigner : ${esc(R.missing.join(' ; '))}.`:''}</p>
+  <h2>1. Hypothèses</h2>${prDl([['Alimentation',R.triSupply?'Triphasé 400 V + N, 50 Hz':'Monophasé 230 V, 50 Hz'],['Schéma des liaisons à la terre','TT'],['Mode de pose',S.pose==='B'?'Encastré sous conduit (méthode B)':'Apparent ou chemin de câbles (méthode C)'],['Température ambiante',esc(S.temp)+' °C'],['Groupement',S.grp==='1'?'Circuits séparés':`${esc(S.grp)} circuits par conduit, facteur ${fr(kg(),2)}`],['Réseau en amont',q.mode==='icc'&&c.ok?`Icc ${fr(+q.ik,2)} kA au compteur`:q.mode==='transfo'&&c.ok?`Transformateur ${fr(+q.sn)} kVA, Ucc ${fr(+q.ucc,1)} %, ligne ${fr(+q.lt)} m${+q.lt>0?` en ${fr(+q.st)} mm² ${q.mat==='al'?'aluminium':'cuivre'}`:''}`:'Donnée manquante'],['Conducteurs','Cuivre, isolant PVC'],['Réserve d\'extension',fr(R.res*100)+' %'],['Liaison compteur → tableau',fr(+S.lbr||0)+' m']])}
+  <h2>2. Bilan de puissance et branchement</h2>${prDl([['Puissance installée',fr(R.Pinst)+' W'],['Appareils spécialisés (après ku)',fr(R.Pspe)+' W'],['Éclairage et prises (après ku)',fr(R.Pgen)+' W, ks '+fr(R.ks,2)],['Puissance de pointe',fr(R.Pd)+' W, soit '+fr(R.Skva,1)+' kVA (cos φ '+fr(R.cosm,2)+')'],['Courant d\'emploi de l\'arrivée',fr(f.Ib,1)+' A'+(R.triSupply?' (phase la plus chargée)':'')],['Appareil général (AGCP)',`${R.triSupply?'4P':'2P'} ${f.In} A courbe ${S.agc}, différentiel ${idnL()}`],['Plus gros disjoncteur aval',f.maxDown+' A'],['Câble d\'arrivée',`U1000 R2V ${R.triSupply?'5G':'3G'}${fsec(f.sec)} mm², Iz ${fr(f.iz,1)} A, ΔU ${fr(f.du,2)} %`]])}
   ${R.triSupply?`<p>Charges par phase (après ku) : L1 ${fr(R.load.L1)} W · L2 ${fr(R.load.L2)} W · L3 ${fr(R.load.L3)} W · déséquilibre ${fr(R.imbal,1)} %.</p>`:''}
   <h2>3. Circuits</h2>
   <table class="pr-t"><thead><tr><th>N°</th><th>Désignation</th><th>Ph.</th><th class="r">P (W)</th><th class="r">Ib (A)</th><th>Protection</th><th>Câble Cu</th><th class="r">Iz (A)</th><th class="r">L (m)</th><th class="r">ΔU</th><th>Diff.</th><th>État</th></tr></thead><tbody>
@@ -988,14 +1121,21 @@ function noteHTML(){
   ${R.diffs.map(d=>`<tr><td>${d.id} · ${d.poles} ${d.cal} A type ${d.type}</td><td>${d.phase==='T'?'Tri':d.phase}</td><td>${d.circ.map(x=>pad2(x.i+1)+' '+esc(x.c.name)).join(' · ')}</td></tr>`).join('')}
   </tbody></table>
   <p>Coffret : ${R.mod.rows} rangée${R.mod.rows>1?'s':''} de 13 modules (${Math.ceil(R.mod.modTot*1.2)} modules avec 20 % de réserve). Parafoudre type 2 à moins de 10 m du tableau.</p>
-  <h2>5. Réseau de terre</h2>${prDl([['Résistivité du sol',fr(+S.terre.rho)+' Ω·m'],['Résistance maximale admise',om(t.Rvis)],['Boucle à fond de fouille ('+fr(+S.terre.perim)+' m)',om(t.Rb)],[`${t.np} piquet${t.np>1?'s':''} de ${fr(+S.terre.lpiq,1)} m`,om(t.Rp)],['Résistance obtenue',om(t.Rt)+(t.ok?' — conforme':' — insuffisante')],['Conducteur de protection principal',fsec(t.pe)+' mm²'],['Conducteur de terre',t.ct+' mm²'],['Liaison équipotentielle principale',t.lep+' mm²']])}
-  <h2>6. Points de contrôle</h2><ul>${al.map(a=>`<li>${a[0]==='bad'?'<b>Bloquant :</b> ':a[0]==='warn'?'<b>À revoir :</b> ':''}${esc(a[1])}</li>`).join('')}</ul>
-  <h2>7. Méthode et limites</h2>
+  <h2>5. Réseau de terre</h2>${prDl([['Résistivité du sol',fr(+S.terre.rho)+' Ω·m'],['Résistance maximale admise',om(t.Rvis)],['Boucle à fond de fouille ('+fr(+S.terre.perim)+' m)',om(t.Rb)],[`${t.np} piquet${t.np>1?'s':''} de ${fr(+S.terre.lpiq,1)} m`,om(t.Rp)],['Résistance obtenue',om(t.Rt)+(t.ok?' — suffisante par le calcul, à mesurer sur site':' — insuffisante')],['Conducteur de protection principal',fsec(t.pe)+' mm²'],['Conducteur de terre',t.ct+' mm²'],['Liaison équipotentielle principale',t.lep+' mm²']])}
+  <h2>6. Courts-circuits et sélectivité</h2>
+  ${c.ok?prDl([['Icc maxi au compteur',(R.triSupply?ka(c.o3)+' en triphasé, ':'')+ka(c.o1)+' phase-neutre'],['Icc maxi au tableau',(R.triSupply?ka(c.t3)+' en triphasé, ':'')+ka(c.t1)+' phase-neutre'],['Pouvoir de coupure de l\'AGCP',c.pdcG?'≥ '+fsec(c.pdcG)+' kA':'Hors domaine'],['Limite de sélectivité de l\'AGCP',fr(c.lim)+' A']])+`
+  <table class="pr-t"><thead><tr><th>N°</th><th>Protection</th><th class="r">Icc maxi</th><th class="r">PdC mini</th><th class="r">Icc mini</th><th class="r">Seuil magn.</th><th class="r">L / L maxi</th><th class="r">k²S² (A²s)</th><th>Sélectivité</th><th>État</th></tr></thead><tbody>
+  ${R.cs.map(x=>`<tr><td>${pad2(x.i+1)}</td><td>${x.curve}${x.In}</td><td class="r">${ka(x.ikMax)}</td><td class="r">${x.pdc?fsec(x.pdc)+' kA':'—'}</td><td class="r">${fr(x.ikMin)} A</td><td class="r">${fr(x.im)} A</td><td class="r">${fr(x.L)} / ${fr(Math.floor(x.lMax))} m</td><td class="r">${fr(x.k2s2)}</td><td>${x.sel.etat==='non'?'Non assurée':x.sel.etat==='totale'?'Totale':'Partielle'}</td><td>${!x.pdc?'Non conforme':x.magOk?'Contrôles OK':'À vérifier'}</td></tr>`).join('')}</tbody></table>`:`<p><b>Non vérifiés.</b> Donnée manquante : ${esc(c.miss)}. Le pouvoir de coupure des disjoncteurs reste à déterminer avant toute commande.</p>`}
+  <h2>7. Moteurs</h2>
+  ${ms.length?`<table class="pr-t"><thead><tr><th>N°</th><th>Désignation</th><th>Démarrage</th><th class="r">In (A)</th><th class="r">Id (A)</th><th class="r">Relais therm.</th><th class="r">Contacteur AC-3</th><th class="r">ΔU dém.</th><th>Valeurs non relevées</th></tr></thead><tbody>${ms.map(x=>`<tr><td>${pad2(x.i+1)}</td><td>${esc(x.c.name)}</td><td>${DEM[x.dem][0]}</td><td class="r">${fr(x.m.Im,1)}</td><td class="r">${fr(x.m.Id)}</td><td class="r">${fr(x.m.Im,1)} A</td><td class="r">${x.m.cont?'≥ '+x.m.cont+' A':'étude'}</td><td class="r">${fr(x.duStart,1)} %</td><td>${x.m.def.join(', ')||'aucune'}</td></tr>`).join('')}</tbody></table>`:'<p>Aucun moteur dans ce projet.</p>'}
+  <h2>8. Points de contrôle</h2><ul>${al.map(a=>`<li>${a[0]==='bad'?'<b>Bloquant :</b> ':a[0]==='warn'?'<b>À revoir :</b> ':''}${esc(a[1])}</li>`).join('')}</ul>
+  <h2>9. Méthode et limites</h2>
   <p>Courant d'emploi Ib = P / (U·cos φ·η). Protection : Ib ≤ In ≤ Iz·kθ, courants admissibles selon la CEI 60364-5-52 (méthodes B et C, PVC). Chute de tension : ΔU = b·ρ·L·Ib·cos φ / S, limites cumulées depuis le compteur de 3 % pour l'éclairage et 5 % pour les autres usages. Puissance de pointe : appareils spécialisés à 100 % après ku, éclairage et prises affectés du coefficient ks.</p>
-  <p><b>Non couvert par cette version :</b> courants de court-circuit et pouvoir de coupure, contraintes thermiques, sélectivité détaillée, facteurs de groupement. Ces points sont à vérifier avec un logiciel de référence ou par un bureau de contrôle avant exécution.</p>
+  <p>Courts-circuits : méthode des impédances. Icc maxi avec cmax = 1,10 et résistivité à 20 °C (cuivre 0,018, aluminium 0,029 Ω·mm²/m) ; Icc mini en bout de ligne, phase-neutre, avec c = 0,90 et résistivité à chaud (0,023 et 0,036) ; réactance 0,08 mΩ/m ; transformateur R = 0,31 Z et X = 0,95 Z ; réseau haute tension supposé infini. Seuils magnétiques EN 60898 : courbe C de 5 à 10 In, courbe D de 10 à 20 In. Tenue thermique k = 115 (cuivre, PVC). Sélectivité ampèremétrique : rapport des calibres ≥ 1,6 et limite au seuil magnétique bas de l'AGCP.</p>
+  <p><b>À vérifier par l'ingénieur :</b> énergie I²t des disjoncteurs et tableaux de coordination du fabricant, contribution des moteurs et d'un groupe électrogène au court-circuit, harmoniques, câbles multiconducteurs sous conduit (courants admissibles plus faibles que ceux des conducteurs isolés retenus en méthode B). Les mesures sur site (terre, isolement, continuité, différentiels) restent obligatoires avant la mise en service.</p>
   <p class="pr-mut">${respMention()}</p>
   <section class="pr-sign"><div>Établi par<br><br>Nom et signature</div><div>Vérifié par<br><br>Nom et signature</div></section>
-  <section class="pr-land"><h2>8. Schéma unifilaire</h2>
+  <section class="pr-land"><h2>10. Schéma unifilaire</h2>
   <div class="pr-sch"><svg class="sch" viewBox="0 0 ${u.W} ${u.H}" width="100%" preserveAspectRatio="xMidYMin meet">${u.o}</svg></div></section>`;
 }
 function devisHTML(){
@@ -1058,12 +1198,12 @@ function checkKey(raw){
     if(u.length<77)return {ok:false,why:"Clé incomplète : vérifiez que tout le texte a été collé."};
     const pay=u.slice(0,u.length-64),sig=u.slice(u.length-64);
     if(!window.nacl||!nacl.sign.detached.verify(pay,sig,b64d(LIC_PUB)))return {ok:false,why:"Clé non valide : elle n'a pas été émise par MUPGLOBAL SARL ou elle a été modifiée."};
-    /* Format 2 : octet « produit » (1 = MUPGLOBAL PV, 2 = MG Électricité, 3 = pack des deux). Les clés du format 1 sont celles de MUPGLOBAL PV. */
-    if(pay[0]===1)return {ok:false,why:"Cette clé est une clé MUPGLOBAL PV : elle ne vaut pas pour MG Électricité. Demandez une clé MG Électricité."};
+    /* Format 2 : octet « produit » (1 = MUPGLOBAL PV, 2 = MupELEC, ex-MG Électricité, 3 = pack des deux). Les clés du format 1 sont celles de MUPGLOBAL PV. */
+    if(pay[0]===1)return {ok:false,why:"Cette clé est une clé MUPGLOBAL PV : elle ne vaut pas pour MupELEC. Demandez une clé MupELEC."};
     if(pay[0]!==2)return {ok:false,why:"Version de clé non reconnue : mettez l'application à jour."};
     if(pay[1]!==PRODUCT&&pay[1]!==3)return {ok:false,why:"Cette clé a été émise pour un autre logiciel MUPGLOBAL."};
     const dev=codeToBytes(DEVICE);
-    for(let i=0;i<5;i++)if(pay[2+i]!==dev[i])return {ok:false,why:`Cette clé a été émise pour un autre appareil. Code de cet appareil pour MG Électricité : ${fmtCode(DEVICE)}.`};
+    for(let i=0;i<5;i++)if(pay[2+i]!==dev[i])return {ok:false,why:`Cette clé a été émise pour un autre appareil. Code de cet appareil pour MupELEC™ : ${fmtCode(DEVICE)}.`};
     const serial=(pay[7]<<8)|pay[8],issued=(pay[9]<<8)|pay[10],exp=(pay[11]<<8)|pay[12];
     const name=new TextDecoder().decode(pay.slice(13)).replace(/[<>"`]/g,"").slice(0,120);
     const expDate=exp?new Date(EPOCH+exp*DAY):null;
@@ -1119,7 +1259,7 @@ function licCard(){
   if(licensed())return `<div class="card"><div class="row"><div style="min-width:0"><h2>Licence active</h2><p class="sub">N° ${String(LIC.serial).padStart(4,"0")} · ${esc(LIC.name)} · ${LIC.exp?"jusqu'au "+LIC.exp.toLocaleDateString("fr-FR"):"permanente"}</p></div><span class="pill ok">Activée</span></div>
     <p class="note" style="margin-top:8px">Code de cet appareil : <b style="font-family:var(--f-mono)">${fmtCode(DEVICE)}</b></p></div>`;
   const msg=RBLOCK?"Cette licence a été suspendue à distance par MUPGLOBAL SARL. Contactez-nous pour la réactiver.":LIC.expired?LIC.why:trialEnded()?`Essai gratuit terminé : vos projets d'essai restent consultables, mais ne sont plus modifiables. Activez votre licence pour continuer.`:`Essai gratuit : toutes les fonctions pendant ${TRIAL_DAYS} jours, pour ${TRIAL_MAX} projets au plus (${trialUsed()} utilisé${trialUsed()>1?"s":""}, ${trialDaysLeft()} jour${trialDaysLeft()>1?"s":""} restant${trialDaysLeft()>1?"s":""}). Les documents portent la mention « version d'essai ».`;
-  const wa=`https://wa.me/${WA_NUM}?text=${encodeURIComponent("Bonjour MUPGLOBAL SARL, je souhaite une licence MG Électricité. Code de mon appareil : "+fmtCode(DEVICE))}`;
+  const wa=`https://wa.me/${WA_NUM}?text=${encodeURIComponent("Bonjour MUPGLOBAL SARL, je souhaite une licence MupELEC (électricité de bâtiment). Code de mon appareil : "+fmtCode(DEVICE))}`;
   return `<div class="card" id="licCard"><div class="row" style="margin-bottom:6px"><h2>Licence</h2><span class="pill ${trialEnded()||RBLOCK||LIC.expired?"bad":"warn"}">${RBLOCK?"Suspendue":LIC.expired?"Expirée":trialEnded()?"Essai terminé":"Essai gratuit"}</span></div>
     <p class="sub">${esc(msg)}</p>
     <div class="row" style="margin:12px 0;padding:10px 12px;background:var(--bg);border-radius:10px"><span class="sub" style="margin:0">Code de cet appareil</span><b style="font-family:var(--f-mono);font-size:18px;letter-spacing:.06em">${fmtCode(DEVICE)}</b><button type="button" class="sm" data-act="copycode">Copier</button></div>
