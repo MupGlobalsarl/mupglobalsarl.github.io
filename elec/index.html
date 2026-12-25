@@ -294,7 +294,7 @@ const PROFILS={
 };
 const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
 const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
-const BUILD='202612251900';
+const BUILD='202612252000';
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -586,6 +586,119 @@ function vEcl(){
   return `<div class="card"><h3>Étude d'éclairage</h3><p class="note" style="margin:0">N = (E × A) / (F × CU × FM). Relevez le flux et le coefficient d'utilisation dans la fiche du luminaire, et l'éclairement dans votre cahier des charges. Le logiciel n'invente pas ces valeurs.</p></div>
   <div class="list">${S.rooms.map((r,i)=>{const e=eclOf(r);return `<button class="item" type="button" data-edit-r="${i}"><span class="num">${pad2(i+1)}</span><span style="min-width:0"><b>${esc(r.name)}</b><small>${e.miss?(e.any?'À renseigner : '+e.miss.join(', '):'Non calculé : touchez pour saisir les données'):`${fr(e.N)} luminaire${e.N>1?'s':''} nécessaire${e.N>1?'s':''}, ${e.n} prévu${e.n>1?'s':''} · ${fr(e.Eo)} lux obtenus pour ${fr(+r.E)} visés`}</small></span><span class="side"><span class="pill ${e.miss?'warn':e.ok?'ok':'bad'}">${e.miss?'Données':e.ok?'Suffisant':'Insuffisant'}</span></span></button>`}).join('')}</div>
   <p class="note">Calcul moyen simplifié. L'uniformité et l'éblouissement se vérifient par une étude photométrique.</p>`}
+/* ================= Essais et réception (lot 07) =================
+   Une mesure = valeur, unité, date, appareil, technicien, critère, résultat, observation. Une mesure faite avant une modification du circuit est « à refaire ». */
+const CRIT={iso:1,tG:300,tS0:130,tS1:500};
+const VIS=[['fix','Matériels fixés, sans dommage visible'],['rep','Circuits repérés et schéma présent au tableau'],['ser','Serrage des connexions vérifié'],['sec','Sections et calibres identiques à l\'étude'],['pe','Conducteur de protection présent à chaque appareil'],['leq','Liaison équipotentielle principale raccordée'],['par','Parties actives inaccessibles, obturateurs posés'],['hum','Salle d\'eau : volumes et liaison supplémentaire vérifiés']];
+const RES={ok:['ok','Conforme'],ko:['bad','Non conforme'],na:['warn','Sans objet']};
+const CTL0=()=>({date:'',tech:'',qual:'',cli:'',val:'',dec:'',obs:'',inst:[],v:{},g:{},c:{},d:{},res:[]});
+function cleanCtl(o,nc){
+  const q=o&&typeof o==='object'?o:{},num=(v,m)=>{if(v===''||v==null)return null;const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>=0?Math.min(m,x):null},dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',r=v=>oneOf(v,['','ok','ko','na'],'');
+  const rec=(x,f)=>{x=x&&typeof x==='object'?x:{};const y={date:dt(x.date),tech:str(x.tech,60),inst:str(x.inst,120),obs:str(x.obs,200),sig:str(x.sig,200)};for(const k in f)y[k]=f[k]==='r'?r(x[k]):num(x[k],f[k]);return y};
+  const map=(m,ok,f)=>{const z={};if(m&&typeof m==='object')for(const k of Object.keys(m))if(ok(k))z[k]=rec(m[k],f);return z},vis={};VIS.forEach(([k])=>{const x=q.v&&q.v[k];if(x&&r(x)==='')return;if(x)vis[k]=r(x)});
+  return {date:dt(q.date),tech:str(q.tech,60),qual:str(q.qual,60),cli:str(q.cli,60),val:str(q.val,80),dec:oneOf(q.dec,['','sans','avec','refus'],''),obs:str(q.obs,600),
+    inst:(Array.isArray(q.inst)?q.inst:[]).slice(0,8).map(x=>({n:str(x&&x.n,60),s:str(x&&x.s,40),e:dt(x&&x.e)})).filter(x=>x.n),v:vis,
+    g:map(q.g,k=>['terre','ph','agcp','fonc','icc'].includes(k),{v:1e6,t:1e5,r:'r'}),c:map(q.c,k=>/^\d{1,2}$/.test(k)&&+k<nc,{pe:1e5,iso:1e6,pol:'r',cont:'r',fon:'r'}),d:map(q.d,k=>/^ID\d{1,2}$/.test(k),{i:1e4,t:1e5,btn:'r'}),
+    res:(Array.isArray(q.res)?q.res:[]).slice(0,60).map(x=>({s:str(x&&x.s,240),q:str(x&&x.q,60),e:dt(x&&x.e),l:x&&x.l?1:0})).filter(x=>x.s)};
+}
+const sigC=x=>[x.c.name,x.c.type,x.L,x.sec,x.curve+x.In,x.phase].join('|');
+const sigD=d=>[d.type,d.cal,d.phase,...d.circ.map(x=>x.c.name)].join('|').slice(0,200);
+const dFr=d=>d?d.split('-').reverse().join('/'):'—';
+/* Verdict d'une ligne : '' manquant, 'old' à refaire, 'ok', 'ko' */
+function ctlCirc(x){const m=S.ctl.c[x.i];if(!m)return {st:'',miss:['continuité','isolement','polarité','fonctionnement'],ko:[]};
+  if(m.sig&&m.sig!==str(sigC(x),200))return {m,st:'old',miss:['mesures à refaire : le circuit a changé'],ko:[]};
+  const miss=[],ko=[];if(m.pe==null||!m.cont)miss.push('continuité');else if(m.cont==='ko')ko.push('continuité');
+  if(m.iso==null)miss.push('isolement');else if(m.iso<CRIT.iso)ko.push(`isolement ${fr(m.iso,2)} MΩ`);
+  if(!m.pol)miss.push('polarité');else if(m.pol==='ko')ko.push('polarité');if(!m.fon)miss.push('fonctionnement');else if(m.fon==='ko')ko.push('fonctionnement');
+  if(!m.date||!m.tech||!m.inst)miss.push('date, technicien ou appareil');return {m,st:ko.length?'ko':miss.length?'':'ok',miss,ko}}
+function ctlDif(d){const m=S.ctl.d[d.id];if(!m)return {st:'',miss:['courant et temps de déclenchement','bouton test'],ko:[]};if(m.sig&&m.sig!==str(sigD(d),200))return {m,st:'old',miss:['mesures à refaire : le différentiel a changé'],ko:[]};
+  const miss=[],ko=[];if(m.i==null)miss.push('courant de déclenchement');else if(m.i>30||m.i<=15)ko.push(`déclenche à ${fr(m.i,1)} mA`);if(m.t==null)miss.push('temps');else if(m.t>CRIT.tG)ko.push(`${fr(m.t)} ms`);
+  if(!m.btn)miss.push('bouton test');else if(m.btn==='ko')ko.push('bouton test');if(!m.date||!m.tech||!m.inst)miss.push('date, technicien ou appareil');return {m,st:ko.length?'ko':miss.length?'':'ok',miss,ko}}
+const GEN=()=>{const idn=+S.terre.idn*1000,sel=idn>30;return [
+  ['terre','Résistance de la prise de terre','Ω',`≤ ${fr(R.terre.Rvis)} Ω`,'v'],
+  ['agcp',`Différentiel de tête ${idnL()}`,'mA',`entre ${fr(idn/2)} et ${fr(idn)} mA, ${sel?`${CRIT.tS0} à ${CRIT.tS1}`:`≤ ${CRIT.tG}`} ms`,'vt'],
+  ...(R.triSupply?[['ph','Ordre des phases','','correct au tableau et aux moteurs','r']]:[]),
+  ['fonc','Essai fonctionnel du tableau et de la coupure générale','','fonctionne','r'],
+  ['icc','Icc présumé mesuré au tableau (recommandé)','A',R.cc.ok?`≤ ${fr(Math.min(...R.cs.map(x=>x.pdc||0),R.cc.pdcG||0)*1000)} A (pouvoir de coupure)`:'selon le pouvoir de coupure installé','v']]};
+function ctlGen(k){const m=S.ctl.g[k],opt=k==='icc';if(!m)return {st:'',opt,miss:['mesure'],ko:[]};const miss=[],ko=[];
+  if(k==='terre'){if(m.v==null)miss.push('valeur');else if(m.v>R.terre.Rvis)ko.push(`${fr(m.v,1)} Ω`)}
+  else if(k==='agcp'){const n=+S.terre.idn*1000,s=n>30;if(m.v==null)miss.push('courant');else if(m.v>n||m.v<=n/2)ko.push(`${fr(m.v)} mA`);if(m.t==null)miss.push('temps');else if(s?(m.t<CRIT.tS0||m.t>CRIT.tS1):m.t>CRIT.tG)ko.push(`${fr(m.t)} ms`)}
+  else if(k==='icc'){if(m.v==null)miss.push('valeur');else if(R.cc.ok){const p=Math.min(...R.cs.map(x=>x.pdc||0),R.cc.pdcG||0)*1000;if(m.v>p)ko.push(`${fr(m.v)} A pour ${fr(p)} A`)}else miss.push('Icc calculé, pour connaître le pouvoir de coupure')}
+  else if(!m.r)miss.push('résultat');else if(m.r==='ko')ko.push('non conforme');
+  if(!m.date||!m.tech||(k!=='fonc'&&!m.inst))miss.push('date, technicien ou appareil');return {m,opt,st:ko.length?'ko':miss.length?'':'ok',miss,ko}}
+function ctlSum(){
+  const L=[],C=S.ctl;VIS.forEach(([k,t])=>L.push({n:'Visuel : '+t,st:C.v[k]==='na'?'ok':C.v[k]||''}));
+  GEN().forEach(g=>{const r=ctlGen(g[0]);if(r.opt&&(!r.m||r.st===''))return;L.push({n:g[1],st:r.st,ko:r.ko})});
+  R.diffs.forEach(d=>{const r=ctlDif(d);L.push({n:`Différentiel ${d.id}`,st:r.st,ko:r.ko})});R.cs.forEach(x=>{const r=ctlCirc(x);L.push({n:`Circuit ${pad2(x.i+1)}`,st:r.st,ko:r.ko})});
+  const n=L.length,ko=L.filter(x=>x.st==='ko'),miss=L.filter(x=>x.st===''||x.st==='old'),open=C.res.filter(x=>!x.l).length;
+  return {n,ok:n-ko.length-miss.length,ko,miss,open,full:!miss.length&&!!R.cs.length,
+    etat:!R.cs.length?['warn','Aucun circuit']:ko.length?['bad','Non conforme']:miss.length?['warn','Essais incomplets']:['ok','Mesures conformes aux critères']};
+}
+/* Décision : le logiciel refuse « sans réserve » tant que tout n'est pas mesuré, conforme, levé et validé */
+function ctlDec(s){const C=S.ctl,why=[];if(s.miss.length)why.push(`${s.miss.length} contrôle${s.miss.length>1?'s':''} manquant${s.miss.length>1?'s':''}`);if(s.ko.length)why.push(`${s.ko.length} non-conformité${s.ko.length>1?'s':''}`);if(s.open)why.push(`${s.open} réserve${s.open>1?'s':''} non levée${s.open>1?'s':''}`);if(!C.val.trim())why.push('responsable de la validation non indiqué');
+  if(R.etat[0]==='bad'||R.missing.length)why.push(R.etat[0]==='bad'?'étude non conforme':'données manquantes dans l\'étude');
+  const avec=s.ko.length||s.miss.length;return {sans:!why.length,why,txt:C.dec==='sans'?(why.length?'Non prononcée : '+why.join(', '):'Réception sans réserve'):C.dec==='avec'?(avec?`Non prononcée : ${why.slice(0,s.miss.length&&s.ko.length?2:1).join(', ')}`:C.val.trim()?'Réception avec réserves':'Non prononcée : responsable de la validation non indiqué'):C.dec==='refus'?'Réception refusée':'Décision non prise'}}
+const PIL={'':['warn','À faire'],old:['warn','À refaire'],ok:['ok','Conforme'],ko:['bad','Non conforme']};
+const pil=s=>`<span class="pill ${PIL[s][0]}">${PIL[s][1]}</span>`;
+function vEssais(){
+  const C=S.ctl,s=ctlSum(),d=ctlDec(s),det=r=>r.ko.length?r.ko.join(', '):r.miss.length?(r.m?'Manque : ':'')+r.miss.join(', '):'';
+  const it=(k,i,n,t,r)=>`<button class="item" type="button" data-ctl="${k}:${i}"><span class="num">${n}</span><span style="min-width:0"><b>${t}</b><small>${esc(det(r)||(r.m?`${dFr(r.m.date)} · ${r.m.tech}`:''))}</small></span><span class="side">${r.opt&&!r.m?'<span class="pill warn">Facultatif</span>':pil(r.st)}</span></button>`;
+  return `<div class="card"><div class="row"><h2>Essais et réception</h2><span class="pill ${s.etat[0]}">${s.etat[1]}</span></div>
+    <p class="sub">${s.ok} contrôle${s.ok>1?'s':''} conforme${s.ok>1?'s':''} sur ${s.n}${s.ko.length?` · ${s.ko.length} non conforme${s.ko.length>1?'s':''}`:''}</p>
+    <div class="bar" style="margin-top:10px"><div style="width:${s.n?s.ok/s.n*100:0}%;background:var(--ok)"></div></div>
+    <p class="note" style="margin-top:10px"><b>Sécurité :</b> continuité et isolement se mesurent hors tension, après consignation et appareils électroniques débranchés. Les essais sous tension sont réservés à une personne habilitée.</p></div>
+  <div class="card"><h2>Intervention</h2><div class="fgrid" style="margin-top:12px">${fld('c_date','Date',C.date,'date')}${fld('c_tech','Technicien',C.tech)}${fld('c_qual','Qualification',C.qual,'text','full')}</div>
+    <h3 style="margin-top:16px">Appareils de mesure</h3>${C.inst.map((a,i)=>`<div class="row" style="padding:6px 0"><span style="min-width:0"><b>${esc(a.n)}</b> <span class="sub" style="display:inline">${esc(a.s?'n° '+a.s:'')}${a.e?` · étalonnage valable jusqu'au ${dFr(a.e)}`:' · étalonnage non renseigné'}</span></span><button type="button" class="sm" data-ctl="inst:${i}">Modifier</button></div>`).join('')||'<p class="note">Aucun appareil. Ajoutez au moins celui qui sert aux mesures.</p>'}<button type="button" data-ctl="inst:-1" style="width:100%;margin-top:6px">Ajouter un appareil</button></div>
+  <div class="card"><h2>1. Contrôle visuel</h2>${VIS.map(([k,t])=>`<div style="padding:9px 0;border-top:1px solid var(--line)"><label class="f" style="font-size:14px;color:var(--ink)">${t}<select data-vis="${k}"><option value="">À contrôler</option>${Object.entries(RES).map(([v,x])=>`<option value="${v}"${C.v[k]===v?' selected':''}>${x[1]}</option>`).join('')}</select></label></div>`).join('')}</div>
+  <h2 style="margin:4px 0 0">2. Mesures générales</h2><div class="list">${GEN().map((g,i)=>it('g',g[0],i+1,esc(g[1]),ctlGen(g[0]))).join('')}</div>
+  <h2 style="margin:4px 0 0">3. Différentiels 30 mA</h2><div class="list">${R.diffs.map(d=>it('d',d.id,d.id.slice(2),`${d.id} · ${d.poles} ${d.cal} A type ${d.type}`,ctlDif(d))).join('')||'<div class="empty">Aucun différentiel.</div>'}</div>
+  <h2 style="margin:4px 0 0">4. Circuits</h2><div class="list">${R.cs.map(x=>it('c',x.i,pad2(x.i+1),esc(x.c.name),ctlCirc(x))).join('')||'<div class="empty">Aucun circuit.</div>'}</div>
+  <div class="card"><h2>5. Réserves</h2>${C.res.map((r,i)=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span style="min-width:0">${esc(r.s)}<br><span class="sub" style="margin:0">${esc(r.q||'Responsable non indiqué')} · ${r.e?'avant le '+dFr(r.e):'sans délai fixé'}</span></span><button type="button" class="sm" data-ctl="res:${i}">${r.l?'Levée':'Ouverte'}</button></div>`).join('')||'<p class="note">Aucune réserve.</p>'}<button type="button" data-ctl="res:-1" style="width:100%;margin-top:8px">Ajouter une réserve</button></div>
+  <div class="card"><h2>6. Décision</h2><div class="fgrid" style="margin-top:12px">${fld('c_val','Validation technique par (nom, fonction)',C.val,'text','full')}${fld('c_cli','Représentant du client',C.cli,'text','full')}${sel('c_dec','Décision',C.dec,[['','Non prise'],['sans','Réception sans réserve'],['avec','Réception avec réserves'],['refus','Réception refusée']],'full')}<label class="f full">Observations<textarea id="c_obs" rows="3" maxlength="600" style="font:15px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;width:100%">${esc(C.obs)}</textarea></label></div>
+    <p class="note" id="ctlDec" style="margin-top:8px"><b>${esc(d.txt)}.</b>${d.why.length?` Pour une réception sans réserve : ${esc(d.why.join(', '))}.`:''}</p>
+    <button type="button" class="primary" data-act="pv" style="width:100%;margin-top:10px">Procès-verbal (PDF)</button></div>
+  <p class="note">Critères : isolement ≥ 1 MΩ sous 500 V continu (choix du logiciel, plus sévère que les 0,5 MΩ des guides courants ; à confirmer dans la norme appliquée) ; différentiels entre 0,5 IΔn et IΔn, 300 ms au plus, 130 à 500 ms en type S (CEI 61008) ; terre selon l'étude. La continuité n'a pas de seuil unique : comparez à la valeur calculée.</p>
+  <a class="btnlink" href="#accueil" style="width:100%">Retour à l'accueil</a>`;
+}
+/* ---- saisie ---- */
+const resSel=(id,l,v)=>sel(id,l,v||'',[['','À contrôler'],...Object.entries(RES).filter(a=>a[0]!=='na').map(([k,x])=>[k,x[1]])]);
+const v0=v=>v==null?'':v;
+function ctlFoot(m){const C=S.ctl,L=C.inst.map(a=>a.n+(a.s?' n° '+a.s:'')),cur=m.inst||L[0]||'';if(cur&&!L.includes(cur))L.push(cur);
+  return `${fld('x_date','Date',m.date||C.date||new Date().toLocaleDateString('sv-SE'),'date')}${fld('x_tech','Technicien',m.tech||C.tech)}${sel('x_inst','Appareil de mesure',cur,[['','Non indiqué'],...L.map(a=>[esc(a),esc(a)])],'full')}${fld('x_obs','Observation',m.obs||'','text','full')}`}
+function ctlEdit(k,i){
+  if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');const C=S.ctl;let t,h,del=false;
+  if(k==='inst'){const a=C.inst[i]||{n:'',s:'',e:''};t='Appareil de mesure';del=!!C.inst[i];h=fld('x_n','Désignation',a.n,'text','full')+fld('x_s','Numéro de série',a.s)+fld('x_e','Étalonnage valable jusqu\'au',a.e,'date')}
+  else if(k==='res'){const a=C.res[i]||{s:'',q:'',e:'',l:0};t='Réserve';del=!!C.res[i];h=fld('x_s','Travail à reprendre',a.s,'text','full')+fld('x_q','Responsable',a.q)+fld('x_e','Délai',a.e,'date')+sel('x_l','État',a.l,[[0,'Ouverte'],[1,'Levée']],'full')}
+  else if(k==='g'){const g=GEN().find(a=>a[0]===i);if(!g)return;const m=C.g[i]||{};del=!!C.g[i];t=g[1];h=`<p class="note full" style="grid-column:1/-1;margin:0">Critère : ${g[3]}${i==='terre'?` · calcul : ${isFinite(R.terre.Rt)?fr(R.terre.Rt,1)+' Ω':'non défini'}`:''}</p>`+(g[4]==='r'?resSel('x_r','Résultat',m.r):fld('x_v',i==='agcp'?'Courant de déclenchement (mA)':`Valeur mesurée (${g[2]})`,v0(m.v),'number')+(g[4]==='vt'?fld('x_t','Temps à IΔn (ms)',v0(m.t),'number'):''))+(g[4]==='vt'?'':'<span></span>')+ctlFoot(m)}
+  else if(k==='d'){const d=R.diffs.find(a=>a.id===i);if(!d)return;const m=C.d[i]||{};del=!!C.d[i];t=`Différentiel ${d.id}`;h=`<p class="note" style="grid-column:1/-1;margin:0">Critère : déclenchement entre 15 et 30 mA, en ${CRIT.tG} ms au plus à 30 mA.</p>`+fld('x_i','Courant de déclenchement (mA)',v0(m.i),'number')+fld('x_t','Temps à IΔn (ms)',v0(m.t),'number')+resSel('x_btn','Bouton test',m.btn)+'<span></span>'+ctlFoot(m)}
+  else{const x=R.cs[+i];if(!x)return;const m=C.c[i]||{};del=!!C.c[i];t=`Circuit ${pad2(x.i+1)} : ${esc(short(x.c.name,30))}`;h=`<p class="note" style="grid-column:1/-1;margin:0">Conducteur de protection : ${fr(CC.rc.cu*x.L/x.sec,2)} Ω calculés pour ${fr(x.L)} m en ${fsec(x.sec)} mm² à 20 °C. Isolement : au moins 1 MΩ sous 500 V continu.</p>`+fld('x_pe','Continuité PE (Ω)',v0(m.pe),'number')+resSel('x_cont','Résultat continuité',m.cont)+fld('x_iso','Isolement (MΩ)',v0(m.iso),'number')+resSel('x_pol','Polarité',m.pol)+resSel('x_fon','Fonctionnement',m.fon)+'<span></span>'+ctlFoot(m)}
+  openSheet(t,`<div class="fgrid">${h}</div>`,ACT_EDIT(del),{kind:'m',k,i});
+}
+function ctlSave(k,i){
+  const C=S.ctl,g=id=>$('x_'+id)?$('x_'+id).value:'',n=C.inst.length;
+  if(k==='inst'||k==='res'){const L=C[k],o=k==='inst'?{n:g('n'),s:g('s'),e:g('e')}:{s:g('s'),q:g('q'),e:g('e'),l:+g('l')};if(+i>=0)L[i]=o;else L.push(o)}
+  else{const o={date:g('date'),tech:g('tech'),inst:g('inst'),obs:g('obs')};['v','t','r','i','btn','pe','iso','pol','cont','fon'].forEach(a=>{if($('x_'+a))o[a]=g(a)});
+    if(k==='c')o.sig=sigC(R.cs[+i]);if(k==='d')o.sig=sigD(R.diffs.find(a=>a.id===i));if(!C.tech)C.tech=o.tech;if(!C.date)C.date=o.date;C[k][i]=o}
+  S.ctl=cleanCtl(C,S.circuits.length);toast(k==='inst'&&S.ctl.inst.length===n&&!(+i>=0)?'Indiquez la désignation de l\'appareil':'Enregistré');
+}
+function ctlDel(k,i){const C=S.ctl;if(k==='inst'||k==='res')C[k].splice(+i,1);else delete C[k][i]}
+/* ---- procès-verbal ---- */
+function pvHTML(){
+  const C=S.ctl,s=ctlSum(),d=ctlDec(s),c=v=>v==null?'—':v,rs=v=>v?RES[v][1]:'—',tail=m=>`<td>${m?dFr(m.date):'—'}</td><td>${esc(m&&m.tech||'—')}</td><td>${esc(m&&m.inst||'—')}</td>`,st=x=>PIL[x][1]==='À faire'?'<b>Non mesuré</b>':PIL[x][1],ob=m=>m&&m.obs?`<br><small>${esc(m.obs)}</small>`:'',old=r=>r.st==='old'?null:r.m;
+  return docHead("Procès-verbal d'essais et de réception",'PV')+`
+  <p><b>Résultat des essais : ${s.etat[1]}.</b> ${s.ok} contrôles conformes sur ${s.n}${s.ko.length?`, ${s.ko.length} non conforme${s.ko.length>1?'s':''}`:''}${s.miss.length?`, ${s.miss.length} manquant${s.miss.length>1?'s':''}`:''}.<br><b>Décision : ${esc(d.txt)}.</b></p>
+  <h2>1. Intervention</h2>${prDl([['Date',dFr(C.date)],['Technicien',esc(C.tech)||'—'],['Qualification',esc(C.qual)||'—'],['Référentiel de l\'étude',esc(profTag())],['État de l\'étude',R.etat[1]]])}
+  <table class="pr-t"><thead><tr><th>Appareil de mesure</th><th>N° de série</th><th>Étalonnage valable jusqu'au</th></tr></thead><tbody>${C.inst.map(a=>`<tr><td>${esc(a.n)}</td><td>${esc(a.s)||'—'}</td><td>${a.e?dFr(a.e)+(C.date&&a.e<C.date?' <b>(dépassé)</b>':''):'Non renseigné'}</td></tr>`).join('')||'<tr><td colspan="3">Aucun appareil déclaré</td></tr>'}</tbody></table>
+  <h2>2. Contrôle visuel</h2><table class="pr-t"><tbody>${VIS.map(([k,t])=>`<tr><td>${t}</td><td>${C.v[k]?RES[C.v[k]][1]:'<b>Non contrôlé</b>'}</td></tr>`).join('')}</tbody></table>
+  <h2>3. Mesures générales</h2><table class="pr-t"><thead><tr><th>Essai</th><th>Valeur</th><th>Critère</th><th>Date</th><th>Technicien</th><th>Appareil</th><th>Résultat</th></tr></thead><tbody>${GEN().map(g=>{const r=ctlGen(g[0]),m=r.m;return `<tr><td>${esc(g[1])}${ob(m)}</td><td>${m?(g[4]==='r'?rs(m.r):`${m.v==null?'—':fr(m.v,2)} ${g[2]}${g[4]==='vt'?` · ${m.t==null?'—':fr(m.t)} ms`:''}`):'—'}</td><td>${g[3]}</td>${tail(m)}<td>${r.opt&&!m?'Facultatif':st(r.st)}</td></tr>`}).join('')}</tbody></table>
+  <h2>4. Différentiels 30 mA</h2><table class="pr-t"><thead><tr><th>Repère</th><th>Circuits</th><th class="r">I (mA)</th><th class="r">t (ms)</th><th>Test</th><th>Date</th><th>Technicien</th><th>Appareil</th><th>Résultat</th></tr></thead><tbody>${R.diffs.map(x=>{const r=ctlDif(x),m=old(r);return `<tr><td>${x.id} type ${x.type}${ob(m)}</td><td>${x.circ.map(y=>pad2(y.i+1)).join(', ')}</td><td class="r">${m&&m.i!=null?fr(m.i,1):'—'}</td><td class="r">${m&&m.t!=null?fr(m.t):'—'}</td><td>${rs(m&&m.btn)}</td>${tail(m)}<td>${st(r.st)}</td></tr>`}).join('')}</tbody></table>
+  <h2>5. Circuits</h2><table class="pr-t"><thead><tr><th>N°</th><th>Désignation</th><th class="r">PE (Ω)</th><th class="r">PE calculé</th><th class="r">Isolement (MΩ)</th><th>Polarité</th><th>Fonct.</th><th>Date</th><th>Technicien</th><th>Appareil</th><th>Résultat</th></tr></thead><tbody>${R.cs.map(x=>{const r=ctlCirc(x),m=old(r);return `<tr><td>${pad2(x.i+1)}</td><td>${esc(x.c.name)}${ob(m)}</td><td class="r">${m&&m.pe!=null?fr(m.pe,2):'—'}</td><td class="r">${fr(CC.rc.cu*x.L/x.sec,2)}</td><td class="r">${m&&m.iso!=null?fr(m.iso,2):'—'}</td><td>${rs(m&&m.pol)}</td><td>${rs(m&&m.fon)}</td>${tail(m)}<td>${st(r.st)}</td></tr>`}).join('')}</tbody></table>
+  <h2>6. Réserves</h2>${C.res.length?`<table class="pr-t"><thead><tr><th>N°</th><th>Travail à reprendre</th><th>Responsable</th><th>Délai</th><th>État</th></tr></thead><tbody>${C.res.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.s)}</td><td>${esc(r.q)||'—'}</td><td>${dFr(r.e)}</td><td>${r.l?'Levée':'Ouverte'}</td></tr>`).join('')}</tbody></table>`:'<p>Aucune réserve inscrite.</p>'}
+  ${C.obs?`<p><b>Observations :</b> ${esc(C.obs)}</p>`:''}
+  <h2>7. Critères</h2><p>Isolement : au moins 1 MΩ sous 500 V continu, valeur retenue par le logiciel et plus sévère que les 0,5 MΩ des guides courants, à confirmer dans la norme appliquée. Différentiels : déclenchement entre 0,5 IΔn et IΔn, en 300 ms au plus à IΔn, de 130 à 500 ms en type S (CEI 61008). Prise de terre : R ≤ UL / IΔn, avec la limite du référentiel de l'étude. Continuité : valeur mesurée comparée à la valeur calculée à 20 °C et appréciée par le technicien.</p>
+  <p>Ce procès-verbal enregistre les mesures déclarées par le technicien. Le logiciel ne remplace ni la validation d'un ingénieur, ni le contrôle du distributeur ou d'un organisme agréé.</p><p class="pr-mut">${respMention()}</p>
+  <section class="pr-sign"><div>Technicien${C.tech?' : '+esc(C.tech):''}<br><br>Date et signature</div><div>Validation technique${C.val?' : '+esc(C.val):''}<br><br>Date et signature</div><div>Client${C.cli?' : '+esc(C.cli):''}<br><br>Date et signature</div></section>`;
+}
 /* Profil créé par l'utilisateur : mêmes contrôles stricts que les projets */
 function cleanProf(o){
   if(!o||typeof o!=='object')return null;const q=o.p&&typeof o.p==='object'?o.p:{},p={};
@@ -607,6 +720,7 @@ function fix(p){
       dem:oneOf(c.dem,Object.keys(DEM),'direct'),kd:z(c.kd,1,12),cos:z(c.cos,0.3,1),eta:z(c.eta,0.3,1)}}),
     rooms:(Array.isArray(p.rooms)?p.rooms:[]).slice(0,60).map(r=>{r=r&&typeof r==='object'?r:{};return {name:str(r.name,60)||'Pièce',L:clampN(r.L,0,100,3),W:clampN(r.W,0,100,3),
       lum:clampI(r.lum,0,99,0),int:clampI(r.int,0,99,0),pc:clampI(r.pc,0,99,0),spe:str(r.spe,120),E:z(r.E,1,5000),F:z(r.F,10,200000),cu:z(r.cu,0.05,1.5),fm:z(r.fm,0.1,1),...(r.px!=null&&isFinite(r.px)&&isFinite(r.py)?{px:r3(clampN(r.px,-2000,2000,0)),py:r3(clampN(r.py,-2000,2000,0))}:{})}}),
+    ctl:cleanCtl(p.ctl,Array.isArray(p.circuits)?Math.min(60,p.circuits.length):0),
     cad:cleanCad(p.cad,Array.isArray(p.circuits)?Math.min(60,p.circuits.length):0),
     grp:oneOf(p.grp,Object.keys(KG),'1'),agc:oneOf(p.agc,['B','C','D'],'C'),
     src:{mode:oneOf(sr.mode,['inconnu','icc','transfo'],'inconnu'),ik:z(sr.ik,0.05,100),sn:z(sr.sn,5,2500),ucc:z(sr.ucc,1,12),lt:clampN(sr.lt,0,3000,0),st:z(sr.st,1.5,400),mat:oneOf(sr.mat,['cu','al'],'al')},
@@ -880,13 +994,13 @@ const ICON={
   devis:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>'
 };
 const TABS=[['accueil','Accueil'],['circuits','Circuits'],['pieces','Pièces'],['calculs','Calculs'],['schemas','Schémas'],['devis','Devis']];
-const ROUTES=['accueil','projet','circuits','pieces','calculs','schemas','devis'];
+const ROUTES=['accueil','projet','circuits','pieces','calculs','schemas','devis','essais'];
 $('tabs').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</a>`).join('');
 let route='accueil',calcSeg='circuits',schSeg='unif',cxSel=0;
 const zoom={unif:1,plan:1,cx:1};
 function go(){
   const h=(location.hash||'').slice(1);route=ROUTES.includes(h)?h:'accueil';
-  const tab=route==='projet'?'accueil':route;
+  const tab=route==='projet'||route==='essais'?'accueil':route;
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   render();window.scrollTo(0,0);
 }
@@ -898,10 +1012,10 @@ function render(){
   R=compute();
   const v=$('view');
   $('hdTitle').textContent=S.name||'Projet sans nom';
-  $('hdEb').textContent={accueil:'Tableau de bord',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif'}[route]+' · '+licLabel();
+  $('hdEb').textContent={accueil:'Tableau de bord',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception'}[route]+' · '+licLabel();
   const fab=$('fab');fab.hidden=!(route==='circuits'||route==='pieces');
   $('fabTxt').textContent=route==='circuits'?'Circuit':'Pièce';
-  v.innerHTML=({accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis}[route])();
+  v.innerHTML=({accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais}[route])();
   if(route==='schemas'){if(schSeg==='cad')cadPaint();else drawSchema()}
   const sg=v.querySelector('.seg [aria-pressed="true"]');if(sg){const p=sg.parentElement;p.scrollLeft=sg.offsetLeft-p.offsetLeft-(p.clientWidth-sg.offsetWidth)/2}
   trialTrack();
@@ -931,6 +1045,7 @@ function vAccueil(){
   <div class="card"><div class="row" style="margin-bottom:10px"><h2>Points de contrôle</h2>
     <span>${nb?`<span class="pill bad">${nb} bloquant${nb>1?'s':''}</span> `:''}${nw?`<span class="pill warn">${nw} à revoir</span>`:''}${!nb&&!nw?'<span class="pill ok">Contrôles OK</span>':''}</span></div>
     <ul class="alerts">${al.map(a=>`<li class="${a[0]}">${esc(a[1])}</li>`).join('')}</ul></div>
+  ${(q=>`<div class="card"><div class="row"><h2>Essais et réception</h2><span class="pill ${q.etat[0]}">${q.etat[1]}</span></div><p class="sub" style="margin-bottom:12px">${q.ok} contrôle${q.ok>1?'s':''} conforme${q.ok>1?'s':''} sur ${q.n}. Mesures sur site, réserves et procès-verbal.</p><a class="btnlink" href="#essais" style="width:100%">Ouvrir les essais</a></div>`)(ctlSum())}
   <div class="card"><h2>Documents</h2><p class="sub" style="margin-bottom:12px">Note de calcul et devis datés, à enregistrer en PDF ou à imprimer.</p>
     <div class="btns grow"><button type="button" class="primary" data-act="note">Note de calcul (PDF)</button><button type="button" data-act="devispdf">Devis (PDF)</button><button type="button" data-act="share">Partager le rapport</button></div></div>
   <div class="card"><div class="row" style="margin-bottom:10px"><h2>Mes projets</h2><span class="sub">${ids.length} projet${ids.length>1?'s':''} sur cet appareil</span></div>
@@ -1122,7 +1237,7 @@ function terreRes(){
   const t=R.terre,om=v=>isFinite(v)?fr(v,1)+' Ω':'—';
   return `<div class="row" style="margin-bottom:10px"><h2>Prise de terre</h2><span class="pill ${t.ok?'ok':'bad'}">${t.ok?'Suffisante (calcul)':'Insuffisante'}</span></div>
     <dl class="dl">${[['Résistance maxi UL / IΔn',om(t.Rmax)],['Résistance visée',om(t.Rvis)],['Boucle à fond de fouille 2ρ/L',om(t.Rb)],['Un piquet ρ/L',om(t.Rp1)],[`${t.np} piquet${t.np>1?'s':''} (groupement)`,om(t.Rp)]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
-    <dt class="big">Résistance obtenue</dt><dd class="big">${om(t.Rt)}</dd></dl>
+    <dt class="big">Résistance calculée</dt><dd class="big">${om(t.Rt)}</dd>${(m=>`<dt>Mesurée sur site</dt><dd>${m&&m.v!=null?fr(m.v,1)+' Ω, le '+dFr(m.date):'Non mesurée'}</dd>`)(S.ctl.g.terre)}</dl>
     <h3 style="margin-top:16px">Conducteurs de protection (cuivre)</h3>
     <dl class="dl">${[['Conducteur principal PE',fsec(t.pe)+' mm²'],['Conducteur de terre',t.ct+' mm²'],['Liaison équipotentielle principale',t.lep+' mm²'],['LES salle de bains','4 mm²'],['Piquets nécessaires sans boucle',t.need]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`;
 }
@@ -1313,12 +1428,14 @@ function saveSheet(){
   else if(c.kind==='r'){const o={name:$('r_name').value.trim()||'Pièce',L:num('r_L'),W:num('r_W'),lum:Math.round(num('r_lum')),int:Math.round(num('r_int')),pc:Math.round(num('r_pc')),spe:$('r_spe').value,E:num('r_E'),F:num('r_F'),cu:Math.min(1.5,num('r_cu')),fm:Math.min(1,num('r_fm'))};
     if(c.i==null)S.rooms.push(o);else S.rooms[c.i]=Object.assign({},S.rooms[c.i],o);toast(c.i==null?'Pièce ajoutée':'Pièce enregistrée')}
   else if(c.kind==='p')saveProf(c.i);
+  else if(c.kind==='m')ctlSave(c.k,c.i);
   closeSheet();render();
 }
 function delSheet(btn){
-  const c=sheetCtx;if(!c||c.i==null)return;
+  const c=sheetCtx;if(!c||c.i==null||c.kind==='p')return;
   arm(btn,'Confirmer la suppression',()=>{
-    cad.undo=[];cad.redo=[];if(c.kind==='c'){S.circuits.splice(c.i,1);S.cad.e.forEach(e=>{if(e.c===c.i)e.c=-1;else if(e.c>c.i)e.c--})}
+    if(c.kind==='m'){ctlDel(c.k,c.i);closeSheet();render();toast('Supprimé');return}
+    cad.undo=[];cad.redo=[];if(c.kind==='c'){S.circuits.splice(c.i,1);const z={};Object.keys(S.ctl.c).forEach(k=>{k=+k;if(k<c.i)z[k]=S.ctl.c[k];else if(k>c.i)z[k-1]=S.ctl.c[k]});S.ctl.c=z;S.cad.e.forEach(e=>{if(e.c===c.i)e.c=-1;else if(e.c>c.i)e.c--})}
     else{S.rooms.splice(c.i,1);if(+S.tabRoom>=S.rooms.length)S.tabRoom=Math.max(0,S.rooms.length-1)}
     closeSheet();render();toast('Supprimé')});
 }
@@ -1346,6 +1463,7 @@ $('view').addEventListener('click',e=>{
   if((b=e.target.closest('[data-edit-r]')))return editRoom(+b.dataset.editR);
   if((b=e.target.closest('[data-proj]'))){if(b.dataset.proj!==DB.cur){DB.cur=b.dataset.proj;S=DB.list[DB.cur];render();toast('Projet ouvert')}return}
   if((b=e.target.closest('[data-tool]'))){if(locked())return openLic('Essai gratuit terminé : activez votre licence pour modifier vos projets.');cad.tool=b.dataset.tool;cad.pts=[];cad.sel=cad.room=-1;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cadPaint();return}
+  if((b=e.target.closest('[data-ctl]'))){const [k,i]=b.dataset.ctl.split(':');return ctlEdit(k,i)}
   if((b=e.target.closest('[data-cad]')))return cadAct(b.dataset.cad,b);
   if((b=e.target.closest('[data-seg]'))){const [g,k]=b.dataset.seg.split(':');if(g==='calc')calcSeg=k;else schSeg=k;render();return}
   if((b=e.target.closest('[data-zoom]'))){const d=+b.dataset.zoom,box=$('schBox');
@@ -1353,7 +1471,7 @@ $('view').addEventListener('click',e=>{
     else zoom[schSeg]=Math.max(0.2,Math.min(3,zoom[schSeg]*(d>0?1.25:0.8)));drawSchema();return}
   if((b=e.target.closest('[data-act]'))){const a=b.dataset.act;
     if(a==='new'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(BLANK());DB.cur=id;S=DB.list[id];location.hash='#projet';if(route==='projet')render();toast('Projet créé')}
-    else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
+    else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';c.ctl=CTL0();DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
     else if(a==='ex'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(clone(EXAMPLE));DB.cur=id;S=DB.list[id];render();toast('Exemple ajouté')}
     else if(a==='del'){if(Object.keys(DB.list).length<2){toast('Gardez au moins un projet : créez-en un autre avant de supprimer celui-ci');return}
       arm(b,'Confirmer : supprimer « '+short(S.name,18)+' »',()=>{delete DB.list[DB.cur];DB.cur=Object.keys(DB.list)[0];S=DB.list[DB.cur];render();toast('Projet supprimé')})}
@@ -1368,6 +1486,7 @@ $('view').addEventListener('click',e=>{
     else if(a==='refmaj'){if(locked())return;setRef(S.ref);render();toast('Révision appliquée au projet')}
     else if(a==='refdel'){if(locked())return;arm(b,'Confirmer la suppression',()=>{delete DB.profils[S.ref];render();toast('Profil supprimé. Les projets qui l\'utilisent en gardent une copie.')})}
     else if(a==='upd')updCheck(true);
+    else if(a==='pv')printDoc('pv');
     else if(a==='note')printDoc('note');
     else if(a==='devispdf')printDoc('devis');
     else if(a==='share')shareReport();
@@ -1388,6 +1507,7 @@ $('view').addEventListener('input',e=>{
   else if(id.startsWith('p_')&&id!=='p_tab'){const k=id.slice(2);S[k]=nv();$('hdTitle').textContent=S.name||'Projet sans nom';liveProjet();save()}
   else if(id.startsWith('t_')){S.terre[id.slice(2)]=nv();R=compute();$('terreRes').innerHTML=terreRes();save()}
   else if(id.startsWith('s_')){S.src[id.slice(2)]=nv();R=compute();if($('ccRes')&&id!=='s_mode')$('ccRes').innerHTML=ccRes();save()}
+  else if(id.startsWith('c_')&&route==='essais'){S.ctl[id.slice(2)]=t.value;const d=ctlDec(ctlSum());$('ctlDec').innerHTML=`<b>${esc(d.txt)}.</b>${d.why.length?` Pour une réception sans réserve : ${esc(d.why.join(', '))}.`:''}`;save()}
   else if(id.startsWith('d_')){S.devis[id.slice(2)]=nv();$('devTot').innerHTML=devTot(buildBom(R));save()}
   else if(id.startsWith('pr')){const d=t.dataset.d;if(t.value==='')delete PR[d];else PR[d]=nv();const bom=buildBom(R),j=+id.slice(2);$('dt'+j).textContent=fr(bom[j][1]*priceOf(bom[j][0]),2);$('devTot').innerHTML=devTot(bom);save()}
 });
@@ -1403,6 +1523,8 @@ $('view').addEventListener('pointerdown',e=>{if(e.target.closest('#cadSvg'))cadD
 $('view').addEventListener('pointermove',cadMove);['pointerup','pointercancel'].forEach(k=>$('view').addEventListener(k,cadUp));
 $('view').addEventListener('wheel',e=>{if(e.target.closest('#cadSvg')){e.preventDefault();cadZoom(e.deltaY>0?1.15:.87,e.clientX,e.clientY)}},{passive:false});
 $('view').addEventListener('change',e=>{const t=e.target,x=S.cad.e[cad.sel];
+  if(t.dataset.vis){if(!locked()){if(t.value)S.ctl.v[t.dataset.vis]=t.value;else delete S.ctl.v[t.dataset.vis];const y=scrollY;render();scrollTo(0,y)}return}
+  if(t.id==='c_dec'){const y=scrollY;render();scrollTo(0,y);return}
   if(t.dataset.lay){const o=S.cad.off;if(t.checked)S.cad.off=o.filter(k=>k!==t.dataset.lay);else o.push(t.dataset.lay);save();cadPaint()}
   else if(t.id==='k_grid'){cad.grid=t.checked;cadPaint()}
   else if(t.id==='k_add')cad.add=t.value;
@@ -1451,7 +1573,7 @@ function devisCsv(){
 }
 
 /* ================= Version, fichiers, partage ================= */
-const APPV='V2.2';
+const APPV='V2.3';
 const issuerName=()=>licensed()?LIC.name:DB.issuer.name;
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').slice(0,40)||'projet';
 function download(name,text,type='application/json'){
@@ -1515,7 +1637,7 @@ function noteHTML(){
   ${R.diffs.map(d=>`<tr><td>${d.id} · ${d.poles} ${d.cal} A type ${d.type}</td><td>${d.phase==='T'?'Tri':d.phase}</td><td>${d.circ.map(x=>pad2(x.i+1)+' '+esc(x.c.name)).join(' · ')}</td></tr>`).join('')}
   </tbody></table>
   <p>Coffret : ${R.mod.rows} rangée${R.mod.rows>1?'s':''} de 13 modules (${Math.ceil(R.mod.modTot*1.2)} modules avec 20 % de réserve). Parafoudre type 2 à moins de 10 m du tableau.</p>
-  <h2>5. Réseau de terre</h2>${prDl([['Résistivité du sol',fr(+S.terre.rho)+' Ω·m'],['Résistance maximale admise',om(t.Rvis)],['Boucle à fond de fouille ('+fr(+S.terre.perim)+' m)',om(t.Rb)],[`${t.np} piquet${t.np>1?'s':''} de ${fr(+S.terre.lpiq,1)} m`,om(t.Rp)],['Résistance obtenue',om(t.Rt)+(t.ok?' — suffisante par le calcul, à mesurer sur site':' — insuffisante')],['Conducteur de protection principal',fsec(t.pe)+' mm²'],['Conducteur de terre',t.ct+' mm²'],['Liaison équipotentielle principale',t.lep+' mm²']])}
+  <h2>5. Réseau de terre</h2>${prDl([['Résistivité du sol',fr(+S.terre.rho)+' Ω·m'],['Résistance maximale admise',om(t.Rvis)],['Boucle à fond de fouille ('+fr(+S.terre.perim)+' m)',om(t.Rb)],[`${t.np} piquet${t.np>1?'s':''} de ${fr(+S.terre.lpiq,1)} m`,om(t.Rp)],['Résistance obtenue',om(t.Rt)+(t.ok?' — suffisante par le calcul, à mesurer sur site':' — insuffisante')],['Résistance mesurée sur site',(m=>m&&m.v!=null?`${fr(m.v,1)} Ω, le ${dFr(m.date)}`:'Non mesurée')(S.ctl.g.terre)],['Conducteur de protection principal',fsec(t.pe)+' mm²'],['Conducteur de terre',t.ct+' mm²'],['Liaison équipotentielle principale',t.lep+' mm²']])}
   <h2>6. Courts-circuits et sélectivité</h2>
   ${c.ok?prDl([['Icc maxi au compteur',(R.triSupply?ka(c.o3)+' en triphasé, ':'')+ka(c.o1)+' phase-neutre'],['Icc maxi au tableau',(R.triSupply?ka(c.t3)+' en triphasé, ':'')+ka(c.t1)+' phase-neutre'],['Pouvoir de coupure de l\'AGCP',c.pdcG?'≥ '+fsec(c.pdcG)+' kA':'Hors domaine'],['Limite de sélectivité de l\'AGCP',fr(c.lim)+' A']])+`
   <table class="pr-t"><thead><tr><th>N°</th><th>Protection</th><th class="r">Icc maxi</th><th class="r">PdC mini</th><th class="r">Icc mini</th><th class="r">Seuil magn.</th><th class="r">L / L maxi</th><th class="r">k²S² (A²s)</th><th>Sélectivité</th><th>État</th></tr></thead><tbody>
@@ -1550,8 +1672,8 @@ function printDoc(kind){
   if(!String(issuerName()||'').trim()){toast('Renseignez d\'abord l\'entreprise émettrice des documents');location.hash='#projet';return}
   if(kind==='note'&&R.horsDomaine.length){toast('Étude hors du domaine du logiciel : la note de calcul n\'est pas imprimée');return}
   let el=$('print');if(!el){el=document.createElement('div');el.id='print';document.body.appendChild(el)}
-  el.innerHTML=kind==='devis'?devisHTML():kind==='plan'?planHTML():noteHTML();
-  const old=document.title;document.title=(kind==='devis'?'Devis ':kind==='plan'?'Plan électrique ':'Note de calcul ')+S.name;
+  el.innerHTML=kind==='devis'?devisHTML():kind==='plan'?planHTML():kind==='pv'?pvHTML():noteHTML();
+  const old=document.title;document.title=(kind==='devis'?'Devis ':kind==='plan'?'Plan électrique ':kind==='pv'?'PV de réception ':'Note de calcul ')+S.name;
   setTimeout(()=>{try{window.print()}catch(e){toast('Impression indisponible sur cet appareil')}document.title=old},80);
 }
 

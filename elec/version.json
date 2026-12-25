@@ -1,10 +1,9 @@
 {
- "build": "202612251900",
- "ver": "2.2",
+ "build": "202612252000",
+ "ver": "2.3",
  "notes": [
-  "Plan 2D : symboles, calques, câbles, cotes, fond de plan image, SVG ou DXF",
-  "Export du plan en DXF, SVG et PDF, lien avec les circuits",
-  "Étude d'éclairage par pièce",
-  "Avis de nouvelle version et bouton « Vérifier les mises à jour »"
+  "Essais et réception : contrôle visuel, terre, isolement, continuité, polarité, différentiels, ordre des phases",
+  "Réserves, décision et procès-verbal en PDF",
+  "Une mesure est « à refaire » si le circuit change"
  ]
 }
