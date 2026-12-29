@@ -1,13 +1,12 @@
 {
- "build": "202612252345",
+ "build": "202612300030",
  "ver": "2.3",
  "notes": [
-  "Icône de l'écran d'accueil : la nouvelle icône est maintenant proposée aux téléphones qui gardaient l'ancienne",
-  "Nouvelle icône MupELEC ; nom court « M.E » sous l'icône de l'écran d'accueil",
-  "Essais et réception : contrôle visuel, terre, isolement, continuité, polarité, différentiels, ordre des phases",
-  "Réserves, décision et procès-verbal en PDF",
-  "Une mesure est « à refaire » si le circuit change",
-  "Chantier et maintenance : tâches, journal, fournitures, anomalies, garantie, visites et pannes",
-  "Tableau de bord, clients, suivi des projets, étages, et présentation large sur PC"
+  "Tableaux divisionnaires : un par étage, atelier ou annexe, avec départ, câble, court-circuit et sélectivité",
+  "Face avant du tableau, rangée par rangée",
+  "Étiquettes et repères de câbles à imprimer en taille réelle, dossier du tableau en PDF",
+  "Alertes sur l'unifilaire : touchez une pastille pour lire et corriger",
+  "Coffret : le nombre de rangées tient compte du rangement réel des appareils",
+  "Devis : les prix à saisir sont signalés"
  ]
 }
