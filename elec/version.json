@@ -1,12 +1,11 @@
 {
- "build": "202612300030",
+ "build": "202612300045",
  "ver": "2.3",
  "notes": [
-  "Tableaux divisionnaires : un par étage, atelier ou annexe, avec départ, câble, court-circuit et sélectivité",
-  "Face avant du tableau, rangée par rangée",
-  "Étiquettes et repères de câbles à imprimer en taille réelle, dossier du tableau en PDF",
-  "Alertes sur l'unifilaire : touchez une pastille pour lire et corriger",
-  "Coffret : le nombre de rangées tient compte du rangement réel des appareils",
-  "Devis : les prix à saisir sont signalés"
+  "Groupe électrogène : puissance, démarrage des moteurs, altitude, taux de charge et autonomie",
+  "Inverseur manuel ou automatique, protection et câble du groupe",
+  "Secours de toute l'installation, de circuits choisis ou d'un tableau divisionnaire",
+  "Contrôle du court-circuit et des chutes de tension sur groupe",
+  "Groupe et inverseur sur l'unifilaire, dans la note de calcul, le devis et la réception"
  ]
 }

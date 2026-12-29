@@ -116,7 +116,7 @@ input[type=number]{font-family:var(--f-mono);font-size:15px}
 .seg button{flex:1 0 auto;min-height:38px;padding:6px 12px;border:0;background:transparent;color:var(--muted);font-size:13.5px;border-radius:9px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 /* Résultats */
-.res{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}#ccRes{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.res{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}#ccRes,#geRes{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 .rc{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--surface)}
 .rc .hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .rc .hd b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -170,6 +170,7 @@ textarea#fb{width:100%;height:200px;font:12px var(--f-mono);background:var(--bg)
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 
 .tdck{display:grid;gap:2px;max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px}.tdck label{display:flex;gap:10px;align-items:center;min-height:42px;font-size:14px}.tdck input{width:20px;min-height:20px;height:20px;flex:none;padding:0}
+.dl.dg{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
 .legend .ln{stroke:var(--ink);stroke-width:1.6;fill:none}.legend text{fill:var(--ink)}
 /* ===== Tableaux larges, tuiles, planning (téléphone et PC) ===== */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -216,7 +217,7 @@ textarea#fb{width:100%;height:200px;font:12px var(--f-mono);background:var(--bg)
   .v-accueil>.card:has(+.kpis){column-span:all}.btns.grow>button,.btns.grow>a.btnlink{flex:0 1 auto!important;min-width:150px}
   .v-accueil>.kpis{column-span:all;grid-template-columns:repeat(6,minmax(0,1fr))}.v-projet>a.btnlink{display:flex}
   .list{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}.res{grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:12px}
-  .v-calculs{grid-template-columns:repeat(auto-fit,minmax(440px,1fr));align-items:start}.v-calculs>.res,.v-calculs>.list,.v-calculs>#ccRes,.v-calculs>.empty,.v-calculs>.note,.v-calculs>.full{grid-column:1/-1}
+  .v-calculs{grid-template-columns:repeat(auto-fit,minmax(440px,1fr));align-items:start}.v-calculs>.res,.v-calculs>.list,.v-calculs>#ccRes,.v-calculs>#geRes,.v-calculs>.alerts,.v-calculs>.empty,.v-calculs>.note,.v-calculs>.full{grid-column:1/-1}
   .v-devis{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto auto auto 1fr;align-items:start}.v-devis>*{grid-column:2}.v-devis>:nth-child(2){grid-column:1;grid-row:1/span 5}.dv{grid-template-columns:minmax(0,1fr) 110px 100px}.dv .t{grid-column:3;grid-row:1}
   .v-essais,.v-chantier,.v-maint{max-width:1200px}
   .cadw svg{height:66vh}.schwrap{max-height:74vh}.cadl{grid-template-columns:repeat(4,1fr)}
@@ -356,7 +357,7 @@ const PROFILS={
 };
 const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
 const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
-const BUILD='202612300030';
+const BUILD='202612300045';
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -651,7 +652,8 @@ function vEcl(){
 /* ================= Essais et réception (lot 07) =================
    Une mesure = valeur, unité, date, appareil, technicien, critère, résultat, observation. Une mesure faite avant une modification du circuit est « à refaire ». */
 const CRIT={iso:1,tG:300,tS0:130,tS1:500};
-const VIS=[['fix','Matériels fixés, sans dommage visible'],['rep','Circuits repérés et schéma présent au tableau'],['ser','Serrage des connexions vérifié'],['sec','Sections et calibres identiques à l\'étude'],['pe','Conducteur de protection présent à chaque appareil'],['leq','Liaison équipotentielle principale raccordée'],['par','Parties actives inaccessibles, obturateurs posés'],['hum','Salle d\'eau : volumes et liaison supplémentaire vérifiés']];
+const VIS=[['fix','Matériels fixés, sans dommage visible'],['rep','Circuits repérés et schéma présent au tableau'],['ser','Serrage des connexions vérifié'],['sec','Sections et calibres identiques à l\'étude'],['pe','Conducteur de protection présent à chaque appareil'],['leq','Liaison équipotentielle principale raccordée'],['par','Parties actives inaccessibles, obturateurs posés'],['hum','Salle d\'eau : volumes et liaison supplémentaire vérifiés'],['inv','Inverseur réseau / groupe : verrouillage essayé, aucun retour de tension possible vers la SNEL'],['geg','Groupe : neutre relié à la terre, différentiels essayés sur groupe, ordre des phases contrôlé']];
+const visL=()=>VIS.filter(a=>S.ge.on||!['inv','geg'].includes(a[0]));
 const RES={ok:['ok','Conforme'],ko:['bad','Non conforme'],na:['warn','Sans objet']};
 const CTL0=()=>({date:'',tech:'',qual:'',cli:'',val:'',dec:'',obs:'',inst:[],v:{},g:{},c:{},d:{},res:[]});
 function cleanCtl(o,nc){
@@ -689,7 +691,7 @@ function ctlGen(k){const m=S.ctl.g[k],opt=k==='icc';if(!m)return {st:'',opt,miss
   else if(!m.r)miss.push('résultat');else if(m.r==='ko')ko.push('non conforme');
   if(!m.date||!m.tech||(k!=='fonc'&&!m.inst))miss.push('date, technicien ou appareil');return {m,opt,st:ko.length?'ko':miss.length?'':'ok',miss,ko}}
 function ctlSum(){
-  const L=[],C=S.ctl;VIS.forEach(([k,t])=>L.push({n:'Visuel : '+t,st:C.v[k]==='na'?'ok':C.v[k]||''}));
+  const L=[],C=S.ctl;visL().forEach(([k,t])=>L.push({n:'Visuel : '+t,st:C.v[k]==='na'?'ok':C.v[k]||''}));
   GEN().forEach(g=>{const r=ctlGen(g[0]);if(r.opt&&(!r.m||r.st===''))return;L.push({n:g[1],st:r.st,ko:r.ko})});
   R.diffs.forEach(d=>{const r=ctlDif(d);L.push({n:`Différentiel ${d.id}`,st:r.st,ko:r.ko})});R.cs.forEach(x=>{const r=ctlCirc(x);L.push({n:`Circuit ${pad2(x.i+1)}`,st:r.st,ko:r.ko})});
   const n=L.length,ko=L.filter(x=>x.st==='ko'),miss=L.filter(x=>x.st===''||x.st==='old'),open=C.res.filter(x=>!x.l).length;
@@ -711,7 +713,7 @@ function vEssais(){
     <p class="note" style="margin-top:10px"><b>Sécurité :</b> continuité et isolement se mesurent hors tension, après consignation et appareils électroniques débranchés. Les essais sous tension sont réservés à une personne habilitée.</p></div>
   <div class="card"><h2>Intervention</h2><div class="fgrid" style="margin-top:12px">${fld('c_date','Date',C.date,'date')}${fld('c_tech','Technicien',C.tech)}${fld('c_qual','Qualification',C.qual,'text','full')}</div>
     <h3 style="margin-top:16px">Appareils de mesure</h3>${C.inst.map((a,i)=>`<div class="row" style="padding:6px 0"><span style="min-width:0"><b>${esc(a.n)}</b> <span class="sub" style="display:inline">${esc(a.s?'n° '+a.s:'')}${a.e?` · étalonnage valable jusqu'au ${dFr(a.e)}`:' · étalonnage non renseigné'}</span></span><button type="button" class="sm" data-ctl="inst:${i}">Modifier</button></div>`).join('')||'<p class="note">Aucun appareil. Ajoutez au moins celui qui sert aux mesures.</p>'}<button type="button" data-ctl="inst:-1" style="width:100%;margin-top:6px">Ajouter un appareil</button></div>
-  <div class="card"><h2>1. Contrôle visuel</h2>${VIS.map(([k,t])=>`<div style="padding:9px 0;border-top:1px solid var(--line)"><label class="f" style="font-size:14px;color:var(--ink)">${t}<select data-vis="${k}"><option value="">À contrôler</option>${Object.entries(RES).map(([v,x])=>`<option value="${v}"${C.v[k]===v?' selected':''}>${x[1]}</option>`).join('')}</select></label></div>`).join('')}</div>
+  <div class="card"><h2>1. Contrôle visuel</h2>${visL().map(([k,t])=>`<div style="padding:9px 0;border-top:1px solid var(--line)"><label class="f" style="font-size:14px;color:var(--ink)">${t}<select data-vis="${k}"><option value="">À contrôler</option>${Object.entries(RES).map(([v,x])=>`<option value="${v}"${C.v[k]===v?' selected':''}>${x[1]}</option>`).join('')}</select></label></div>`).join('')}</div>
   <h2 style="margin:4px 0 0">2. Mesures générales</h2><div class="list">${GEN().map((g,i)=>it('g',g[0],i+1,esc(g[1]),ctlGen(g[0]))).join('')}</div>
   <h2 style="margin:4px 0 0">3. Différentiels 30 mA</h2><div class="list">${R.diffs.map(d=>it('d',d.id,d.id.slice(2),`${d.id} · ${d.poles} ${d.cal} A type ${d.type}`,ctlDif(d))).join('')||'<div class="empty">Aucun différentiel.</div>'}</div>
   <h2 style="margin:4px 0 0">4. Circuits</h2><div class="list">${R.cs.map(x=>it('c',x.i,pad2(x.i+1),esc(x.c.name),ctlCirc(x))).join('')||'<div class="empty">Aucun circuit.</div>'}</div>
@@ -751,7 +753,7 @@ function pvHTML(){
   <p><b>Résultat des essais : ${s.etat[1]}.</b> ${s.ok} contrôles conformes sur ${s.n}${s.ko.length?`, ${s.ko.length} non conforme${s.ko.length>1?'s':''}`:''}${s.miss.length?`, ${s.miss.length} manquant${s.miss.length>1?'s':''}`:''}.<br><b>Décision : ${esc(d.txt)}.</b></p>
   <h2>1. Intervention</h2>${prDl([['Date',dFr(C.date)],['Technicien',esc(C.tech)||'—'],['Qualification',esc(C.qual)||'—'],['Référentiel de l\'étude',esc(profTag())],['État de l\'étude',R.etat[1]]])}
   <table class="pr-t"><thead><tr><th>Appareil de mesure</th><th>N° de série</th><th>Étalonnage valable jusqu'au</th></tr></thead><tbody>${C.inst.map(a=>`<tr><td>${esc(a.n)}</td><td>${esc(a.s)||'—'}</td><td>${a.e?dFr(a.e)+(C.date&&a.e<C.date?' <b>(dépassé)</b>':''):'Non renseigné'}</td></tr>`).join('')||'<tr><td colspan="3">Aucun appareil déclaré</td></tr>'}</tbody></table>
-  <h2>2. Contrôle visuel</h2><table class="pr-t"><tbody>${VIS.map(([k,t])=>`<tr><td>${t}</td><td>${C.v[k]?RES[C.v[k]][1]:'<b>Non contrôlé</b>'}</td></tr>`).join('')}</tbody></table>
+  <h2>2. Contrôle visuel</h2><table class="pr-t"><tbody>${visL().map(([k,t])=>`<tr><td>${t}</td><td>${C.v[k]?RES[C.v[k]][1]:'<b>Non contrôlé</b>'}</td></tr>`).join('')}</tbody></table>
   <h2>3. Mesures générales</h2><table class="pr-t"><thead><tr><th>Essai</th><th>Valeur</th><th>Critère</th><th>Date</th><th>Technicien</th><th>Appareil</th><th>Résultat</th></tr></thead><tbody>${GEN().map(g=>{const r=ctlGen(g[0]),m=r.m;return `<tr><td>${esc(g[1])}${ob(m)}</td><td>${m?(g[4]==='r'?rs(m.r):`${m.v==null?'—':fr(m.v,2)} ${g[2]}${g[4]==='vt'?` · ${m.t==null?'—':fr(m.t)} ms`:''}`):'—'}</td><td>${g[3]}</td>${tail(m)}<td>${r.opt&&!m?'Facultatif':st(r.st)}</td></tr>`}).join('')}</tbody></table>
   <h2>4. Différentiels 30 mA</h2><table class="pr-t"><thead><tr><th>Repère</th><th>Circuits</th><th class="r">I (mA)</th><th class="r">t (ms)</th><th>Test</th><th>Date</th><th>Technicien</th><th>Appareil</th><th>Résultat</th></tr></thead><tbody>${R.diffs.map(x=>{const r=ctlDif(x),m=old(r);return `<tr><td>${x.id} type ${x.type}${ob(m)}</td><td>${x.circ.map(y=>pad2(y.i+1)).join(', ')}</td><td class="r">${m&&m.i!=null?fr(m.i,1):'—'}</td><td class="r">${m&&m.t!=null?fr(m.t):'—'}</td><td>${rs(m&&m.btn)}</td>${tail(m)}<td>${st(r.st)}</td></tr>`}).join('')}</tbody></table>
   <h2>5. Circuits</h2><table class="pr-t"><thead><tr><th>N°</th><th>Désignation</th><th class="r">PE (Ω)</th><th class="r">PE calculé</th><th class="r">Isolement (MΩ)</th><th>Polarité</th><th>Fonct.</th><th>Date</th><th>Technicien</th><th>Appareil</th><th>Résultat</th></tr></thead><tbody>${R.cs.map(x=>{const r=ctlCirc(x),m=old(r);return `<tr><td>${pad2(x.i+1)}</td><td>${esc(x.c.name)}${ob(m)}</td><td class="r">${m&&m.pe!=null?fr(m.pe,2):'—'}</td><td class="r">${fr(CC.rc.cu*x.L/x.sec,2)}</td><td class="r">${m&&m.iso!=null?fr(m.iso,2):'—'}</td><td>${rs(m&&m.pol)}</td><td>${rs(m&&m.fon)}</td>${tail(m)}<td>${st(r.st)}</td></tr>`}).join('')}</tbody></table>
@@ -870,6 +872,9 @@ function cleanProf(o){
 const isPid=k=>/^u[a-z0-9]{4,24}$/.test(String(k));
 /* Tableaux divisionnaires (lot A) : alimentés depuis le tableau général. circuit.td = 0 pour le tableau général, k pour tds[k-1] */
 function cleanTds(o){return (Array.isArray(o)?o:[]).slice(0,12).map((q,i)=>{q=q&&typeof q==='object'?q:{};return {n:str(q.n,40).trim()||'Tableau '+(i+1),L:clampN(q.L,0,1000,0),alim:oneOf(q.alim,['mono','tri'],'tri'),ph:oneOf(q.ph,['auto','L1','L2','L3'],'auto'),cal:oneOf(q.cal,RATINGS,0)}})}
+/* Groupe électrogène et inverseur (lot B). sur = 0 : toute l'installation, k : tableau divisionnaire k. Une donnée de plaque non saisie reste vide : elle est signalée, jamais inventée */
+function cleanGe(o,nt){const q=o&&typeof o==='object'?o:{},v=(x,a,b)=>x===''||x==null||!isFinite(parseFloat(x))||parseFloat(x)<0?'':clampN(x,a,b,'');
+  return {on:+q.on?1:0,sur:clampI(q.sur,0,nt||0,0),inv:oneOf(q.inv,['man','auto'],'man'),kva:clampN(q.kva,0,1000,0),x1:v(q.x1,1,100),x2:v(q.x2,1,100),der:v(q.der,0,60),L:clampN(q.L,0,500,0),dip:oneOf(q.dip,[10,15,20,25,30],20),neu:oneOf(q.neu,['?','oui','non'],'?'),conso:v(q.conso,0.1,500),res:v(q.res,1,20000),dev:oneOf(q.dev,['oui','non'],'oui')}}
 function fix(p){
   p=p&&typeof p==='object'?p:{};const b=BLANK(),t=p.terre||{},dv=p.devis||{},sr=p.src&&typeof p.src==='object'?p.src:{},z=(v,a,m)=>{const q=clampN(v,0,m,0);return q>0?Math.max(a,q):0};
   // Référentiel : profil intégré, ou copie figée du profil utilisateur au moment du choix
@@ -880,11 +885,11 @@ function fix(p){
     alim:oneOf(p.alim,['mono','tri'],'mono'),pose:oneOf(p.pose,['B','C'],'B'),temp:oneOf(p.temp,['25','30','35','40','45'],'30'),
     ks:(p.ks==null||p.ks==='auto')?'auto':String(clampN(p.ks,0.3,1,0.8)),res:clampN(p.res,0,100,20),lbr:clampN(p.lbr,1,1000,15),tabRoom:clampI(p.tabRoom,0,199,0),cli:isCid(p.cli)?p.cli:'',phase:clampI(p.phase,0,5,0),etg,
     circuits:(Array.isArray(p.circuits)?p.circuits:[]).slice(0,60).map(c=>{c=c&&typeof c==='object'?c:{};return {name:str(c.name,80)||'Circuit',
-      type:Object.prototype.hasOwnProperty.call(TYPES,c.type)?c.type:'autre',n:clampI(c.n,0,99,1),pu:clampN(c.pu,0,100000,0),L:clampN(c.L,0,1000,0),ph:oneOf(c.ph,['auto','L1','L2','L3'],'auto'),td:clampI(c.td,0,cleanTds(p.tds).length,0),
+      type:Object.prototype.hasOwnProperty.call(TYPES,c.type)?c.type:'autre',n:clampI(c.n,0,99,1),pu:clampN(c.pu,0,100000,0),L:clampN(c.L,0,1000,0),ph:oneOf(c.ph,['auto','L1','L2','L3'],'auto'),td:clampI(c.td,0,cleanTds(p.tds).length,0),...(c.nge?{nge:1}:{}),
       dem:oneOf(c.dem,Object.keys(DEM),'direct'),kd:z(c.kd,1,12),cos:z(c.cos,0.3,1),eta:z(c.eta,0.3,1)}}),
     rooms:(Array.isArray(p.rooms)?p.rooms:[]).slice(0,200).map(r=>{r=r&&typeof r==='object'?r:{};return {name:str(r.name,60)||'Pièce',e:clampI(r.e,0,etg.length-1,0),L:clampN(r.L,0,100,3),W:clampN(r.W,0,100,3),
       lum:clampI(r.lum,0,99,0),int:clampI(r.int,0,99,0),pc:clampI(r.pc,0,99,0),spe:str(r.spe,120),E:z(r.E,1,5000),F:z(r.F,10,200000),cu:z(r.cu,0.05,1.5),fm:z(r.fm,0.1,1),...(r.px!=null&&isFinite(r.px)&&isFinite(r.py)?{px:r3(clampN(r.px,-2000,2000,0)),py:r3(clampN(r.py,-2000,2000,0))}:{})}}),
-    ch:cleanWork(p.ch,'ch'),mt:cleanWork(p.mt,'mt'),tds:cleanTds(p.tds),
+    ch:cleanWork(p.ch,'ch'),mt:cleanWork(p.mt,'mt'),tds:cleanTds(p.tds),ge:cleanGe(p.ge,cleanTds(p.tds).length),
     ctl:cleanCtl(p.ctl,Array.isArray(p.circuits)?Math.min(60,p.circuits.length):0),
     cad:cleanCad(p.cad,Array.isArray(p.circuits)?Math.min(60,p.circuits.length):0),
     grp:oneOf(p.grp,Object.keys(KG),'1'),agc:oneOf(p.agc,['B','C','D'],'C'),
@@ -955,6 +960,54 @@ function srcZ(){
 function lMaxCc(up,sec,I){
   const Z=CC.cmin*230/I,r=2*CC.rh.cu/sec,x=2*CC.x,a=r*r+x*x,b=2*(up.R*r+up.X*x),c=up.R*up.R+up.X*up.X-Z*Z;
   return c>=0?0:(-b+Math.sqrt(b*b-4*a*c))/(2*a);
+}
+const GKVA=[3,5,6.5,8,10,12.5,15,20,25,30,40,50,60,75,100,125,150,175,200,250],INVS=[40,63,80,100,125,160,200,250];
+/* Source de remplacement : bilan des circuits secourus, démarrage du plus gros moteur, protection, câble et court-circuit sur groupe */
+function calcGe(cs,feed,tds,triS,alerts,missing){
+  const q=S.ge;if(!q||!q.on)return null;
+  const A=(l,m)=>alerts.push([l,'Groupe électrogène : '+m]),T=q.sur?tds.find(t=>t.k===q.sur):null;
+  if(q.sur&&!T){A('warn','le tableau secouru n\'a aucun circuit.');return null}
+  const l=T?T.cs:cs.filter(x=>!x.c.nge),cut=T?[]:cs.filter(x=>x.c.nge),tri=T?T.tri:triS;
+  if(!l.length){A('warn','aucun circuit secouru. Cochez au moins un circuit.');return null}
+  l.forEach(x=>x.ge=true);
+  const n=l.filter(x=>x.gen).length,ks=S.ks==='auto'?ksAuto(n):+S.ks,p1=x=>x.Pu*(x.gen?ks:1),P=l.reduce((a,x)=>a+p1(x),0),pq=l.reduce((a,x)=>a+p1(x)/x.cos,0),cos=pq>0?P/pq:0.9;
+  const w=p=>l.reduce((a,x)=>a+(x.tri?p1(x)/3:x.phase===p?p1(x):0),0),S1=tri?3*Math.max(w('L1'),w('L2'),w('L3'))/cos/1000:P/cos/1000,Ib=S1*1000/(tri?3*230:230);
+  // Démarrage : un moteur monophasé charge une seule phase d'un groupe triphasé, d'où le facteur 3
+  const ms=l.filter(x=>x.m).map(x=>({x,s:(x.tri?Math.sqrt(3)*400:tri?3*230:230)*x.m.Id/1000})).sort((a,b)=>b.s-a.s),M=ms[0]||null;
+  const X1=+q.x1/100,dm=+q.dip/100,der=(+q.der||0)/100,needP=S1/0.8/(1-der),needM=M&&X1>0?M.s*X1*(1-dm)/dm:0,need=Math.max(needP,needM),sug=GKVA.find(v=>v>=need-1e-9)||null,Sn=+q.kva||sug;
+  const r={T,l,cut,tri,ks,P,cos,S1,Ib,M,needP,needM,need,sug,Sn,poles:tri?'4P':'2P',ncond:tri?5:3,L:+q.L||0,status:'ok'};
+  if(q.der==='')missing.push('groupe électrogène : déclassement sur site (altitude, température)');
+  if(q.x1==='')missing.push("groupe électrogène : réactance X'd de l'alternateur");
+  if(q.neu==='?')missing.push('groupe électrogène : mise à la terre du neutre');
+  if(!(r.L>0))missing.push('groupe électrogène : longueur du câble');
+  if(!Sn){A('bad',`${fr(need,1)} kVA nécessaires, au-delà des puissances prévues (250 kVA). Réduisez les circuits secourus ou les démarrages.`);r.status='bad';return r}
+  r.net=Sn*(1-der);r.I=r.net*1000/(tri?Math.sqrt(3)*400:230);r.tx=S1/r.net*100;
+  r.In=[...RATINGS].reverse().find(v=>v<=r.I+1e-9&&v>=6)||6;
+  if(r.In<Ib-1e-9)r.In=nextRating(Ib);
+  if(r.tx>100){r.status='bad';A('bad',`${fr(Sn,1)} kVA ne suffisent pas : ${fr(S1,1)} kVA demandés pour ${fr(r.net,1)} kVA disponibles.`)}
+  else if(r.tx>80)A('warn',`chargé à ${fr(r.tx)} %. Restez sous 80 % en service continu, ou retirez des circuits.`);
+  else if(r.tx<30)A('warn',`chargé à ${fr(r.tx)} % seulement. Un moteur diesel sous 30 % de charge s'encrasse : choisissez moins puissant si les démarrages le permettent.`);
+  const tot=P/cos/1000;if(tri&&S1>1.3*tot)A('warn',`phases déséquilibrées sur groupe : il faut compter ${fr(S1,1)} kVA pour ${fr(tot,1)} kVA de charge réelle. Changez la phase de certains circuits secourus pour réduire la puissance du groupe.`);
+  const nc=tri?3:2;let i=pickSec(r.In,nc,6);if(i<0){i=SECS.length-1;r.status='bad';A('bad','courant hors des sections prévues.')}
+  const d=c=>(tri?1:2)*RHO*r.L*Ib*cos/c/230*100;while(d(SECS[i])>1&&i<SECS.length-1)i++;
+  r.sec=SECS[i];r.iz=izOf(i,nc);r.du=d(r.sec);
+  const up=T||feed;r.inv=INVS.find(v=>v>=Math.max(up.In,r.In))||null;
+  if(!r.inv){r.status='bad';A('bad','calibre d\'inverseur au-delà de 250 A.')}
+  const bad=l.filter(x=>{x.duGe=r.du+(!T&&x.T?x.T.du:0)+x.du;return x.duGe>x.lim+1e-9});
+  if(bad.length)A('warn',`chute de tension trop forte sur groupe pour ${bad.length>1?'les circuits':'le circuit'} ${bad.map(x=>x.i+1).join(', ')}.`);
+  const mx=Math.max(...l.map(x=>x.In));if(r.In<mx)A('warn',`disjoncteur du groupe de ${r.In} A, plus petit que le plus gros circuit secouru (${mx} A) : c'est le groupe qui coupera en premier en cas de surcharge.`);
+  if(M&&X1>0){const k=X1*M.s/Sn;r.dip=k/(1+k)*100;if(r.dip>+q.dip+1e-9)A('warn',`creux de tension de ${fr(r.dip)} % au démarrage du circuit ${M.x.i+1}, pour ${q.dip} % maxi. Il faut ${fr(needM,1)} kVA, ou un démarreur progressif.`)}
+  const U2=tri?400*400:230*230,xg=X1*U2/(Sn*1000);
+  if(X1>0){
+    // Court-circuit phase-neutre, boucle à chaud. Réactance transitoire seule : le courant baisse ensuite, à confirmer avec le fabricant
+    const z0=zAdd({R:0,X:xg},zCab(CC.rh.cu,r.L,r.sec,2));r.ik=CC.cmin*230/zMod(z0);
+    const no=l.filter(x=>{const z=zAdd(z0,!T&&x.T?zCab(CC.rh.cu,x.T.L,x.T.sec,2):{R:0,X:0},zCab(CC.rh.cu,x.L,x.sec,2));x.ikGe=CC.cmin*230/zMod(z);return x.ikGe<x.im});
+    r.no=no;if(no.length)A('warn',`court-circuit trop faible sur groupe pour déclencher le magnétique ${no.length>1?'des circuits':'du circuit'} ${no.map(x=>x.i+1).join(', ')}. Prévoyez des disjoncteurs courbe B ou un déclencheur adapté aux groupes, et faites confirmer le temps de coupure.`)}
+  if(+q.x2>0){r.ikx=CC.cmax*230/(+q.x2/100*U2/(Sn*1000));const pb=l.filter(x=>x.pdc&&x.pdc*1000<r.ikx);if(pb.length){r.status='bad';A('bad',`court-circuit maxi de ${fr(r.ikx/1000,1)} kA sur groupe, au-delà du pouvoir de coupure des circuits ${pb.map(x=>x.i+1).join(', ')}.`)}}
+  if(q.neu==='non'){r.status='bad';A('bad','neutre non relié à la terre. Les différentiels 30 mA risquent de ne pas déclencher sur groupe : raccordez le neutre du groupe à la prise de terre.')}
+  if(cut.length)A('warn',`${cut.length>1?'circuits':'circuit'} ${cut.map(x=>x.i+1).join(', ')} à couper avant de passer sur groupe${q.inv==='auto'?', par un contacteur de délestage, car l\'inverseur est automatique':''}.`);
+  if(q.conso!==''&&q.res!=='')r.auto=+q.res/+q.conso;
+  return r;
 }
 function calcCc(cs,feed,tri,alerts,tds=[]){
   const z=srcZ(),Lb=Math.max(1,+S.lbr||1);
@@ -1145,13 +1198,14 @@ function compute(){
   if(S.refx)missing.push("référentiel d'origine introuvable : choisissez-le de nouveau");
   if(S.refc&&!PROFILS[S.ref]){const m=[['org','organisme'],['ref','référence'],['ed','édition'],['valide','responsable de la validation']].filter(a=>!pf[a[0]]).map(a=>a[1]);if(m.length)missing.push(`profil « ${pf.nom} » (${m.join(', ')})`)}
   cs.filter(x=>x.m&&x.m.def.length).forEach(x=>missing.push(`plaque du moteur, circuit ${x.i+1} (${x.m.def.join(', ')})`));
+  const ge=calcGe(cs,feed,tds,triSupply,alerts,missing);
   tds.filter(t=>!(t.L>0)).forEach(t=>missing.push(`longueur du câble vers ${t.id} (${t.nom})`));
   // Alertes rattachées à chaque circuit et à chaque départ, pour les montrer sur l'unifilaire
   const own=p=>alerts.filter(a=>a[1].startsWith(p));
   cs.forEach(x=>{x.al=own(`Circuit ${x.i+1} «`);if(x.sel.etat==='non')x.al.push(['warn',`Sélectivité non assurée avec ${x.T?'le départ C'+x.T.In+' de '+x.T.id:"l'AGCP "+feed.In+' A'}.`])});
   tds.forEach(t=>t.al=own(`Départ ${t.id} «`));
   const etat=!cs.length?['warn','Non calculée']:alerts.some(a=>a[0]==='bad')?['bad','Non conforme']:missing.length?['warn','Données manquantes']:alerts.length?['warn','À vérifier par un ingénieur']:['ok','Conforme selon les vérifications réalisées'];
-  return {cc,missing,etat,cs,Pinst,Pku,Pgen,Pspe,Pd,PdOld,ks,nGen,res,cosm,Skva,feed,load,imbal,diffs,mod:mod0,tds,tdAll,alerts,triSupply,terre,horsDomaine};
+  return {cc,missing,etat,cs,Pinst,Pku,Pgen,Pspe,Pd,PdOld,ks,nGen,res,cosm,Skva,feed,load,imbal,diffs,mod:mod0,tds,tdAll,ge,alerts,triSupply,terre,horsDomaine};
 }
 
 /* ================= Nomenclature et devis ================= */
@@ -1169,6 +1223,10 @@ function buildBom(R){
   Object.keys(dd).forEach(k=>out.push([k,dd[k],'pce']));
   out.push([`AGCP ${R.triSupply?'4P':'2P'} ${f.In} A ${idnL()}${R.cc.pdcG>6?`, PdC ≥ ${fsec(R.cc.pdcG)} kA`:''}`,1,'pce']);
   out.push([`Parafoudre ${R.triSupply?'4P':'2P'} type 2`,1,'pce']);
+  const G=R.ge;if(G&&G.Sn&&G.inv){const ou=G.T?G.T.id:'tableau général';
+    if(S.ge.dev==='oui')out.push([`Groupe électrogène ${G.tri?'triphasé 400 V':'monophasé 230 V'} ${fsec(G.Sn)} kVA`,1,'pce']);
+    out.push([`Inverseur de source ${S.ge.inv==='auto'?'automatique':'manuel'} ${G.poles} ${G.inv} A en coffret (${ou})`,1,'pce'],[`Protection du groupe ${G.poles} ${G.In} A courbe B, différentiel ${idnG()}`,1,'pce']);
+    if(G.L>0)out.push([`Câble U1000 R2V ${G.ncond}G${fsec(G.sec)} mm² (groupe électrogène)`,Math.ceil(G.L*1.1/5)*5,'m'])}
   const sq={},cf={};R.tds.forEach(t=>{const k=`Interrupteur-sectionneur ${t.poles} ${Math.max(40,t.In)} A (tête de tableau)`;sq[k]=(sq[k]||0)+1});Object.keys(sq).forEach(k=>out.push([k,sq[k],'pce']));
   [R.mod,...R.tds.map(t=>t.mod)].forEach(m=>{const k=`Coffret ${m.rows} × 13 modules avec peignes`;cf[k]=(cf[k]||0)+1});Object.keys(cf).forEach(k=>out.push([k,cf[k],'pce']));
   const pts=t=>R.cs.filter(x=>x.c.type===t).reduce((a,x)=>a+x.n,0);
@@ -1330,7 +1388,7 @@ function cirPC(){const n=k=>R.cs.filter(x=>x.status===k).length;
 const NI={bord:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',cli:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 7M19 14c2 1 3 4 3 7',prj:'M3 6h7l2 3h9v11H3z',bat:'M5 21V3h10v18M15 9h5v12M3 21h18M8 7h1M11 7h1M8 11h1M11 11h1M8 15h1M11 15h1',cir:'M13 2 5 14h6l-1 8 9-13h-6z',cal:'M5 2h14v20H5zM8 6h8M8 11h1M12 11h1M16 11h.1M8 15h1M12 15h1M16 15v4M8 19h1M12 19h1',cab:'M3 8c5 0 5 8 10 8h8M3 12c4 0 4 8 9 8M3 4c6 0 7 8 12 8h6',sh:'M12 2 4 5v6c0 5 3 9 8 11 5-2 8-6 8-11V5zM8 12l3 3 5-6',mot:'M4 7h11v10H4zM15 10h5v4h-5M7 17v3M12 17v3M7 7V4h5v3',lum:'M9 18h6M10 21h4M7 13a6 6 0 1 1 10 0c-1 1-2 2-2 4H9c0-2-1-3-2-4z',ter:'M12 2v10M4 12h16M7 16h10M10 20h4',ref:'M4 4h7v16H4zM13 4h7v16h-7',pla:'M3 3h18v18H3zM3 11h8V3M11 21v-6M15 11h6',uni:'M12 2v6M5 8h14M5 8v5M12 8v5M19 8v5M3 13h4v5H3zM10 13h4v5h-4zM17 13h4v5h-4z',dev:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5',cha:'M3 18h18M5 18v-3a7 7 0 0 1 14 0v3M10 8V5h4v3',ess:'M9 3h6v3H9zM5 5h14v17H5zM8 14l3 3 5-6',mai:'M14 6a4 4 0 0 1 6-1l-3 3 1 2 3-1a4 4 0 0 1-6 4l-8 8-3-3 8-8a4 4 0 0 1 2-4z',par:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6'};
 const MENU=[['Général',[['bord','Tableau de bord','bord'],['clients','Clients','cli'],['projets','Projets','prj']]],
   ['Projet ouvert',[['accueil','Synthèse','cal'],['projet','Paramètres','par'],['pieces','Bâtiment et pièces','bat'],['circuits','Circuits','cir']]],
-  ['Calculs',[['calculs:branchement','Bilan de puissance','cal'],['calculs:phases','Équilibrage des phases','uni'],['calculs:circuits','Câbles et chutes de tension','cab'],['calculs:sel','Protections et sélectivité','sh'],['calculs:cc','Court-circuit','cir'],['calculs:mot','Moteurs','mot'],['calculs:ecl','Éclairage','lum'],['calculs:ter','Mise à la terre','ter'],['calculs:tableau','Tableau électrique','bord'],['calculs:ref','Référentiel','ref']]],
+  ['Calculs',[['calculs:branchement','Bilan de puissance','cal'],['calculs:phases','Équilibrage des phases','uni'],['calculs:circuits','Câbles et chutes de tension','cab'],['calculs:sel','Protections et sélectivité','sh'],['calculs:cc','Court-circuit','cir'],['calculs:mot','Moteurs','mot'],['calculs:ecl','Éclairage','lum'],['calculs:ter','Mise à la terre','ter'],['calculs:tableau','Tableau électrique','bord'],['calculs:ge','Groupe électrogène','mot'],['calculs:ref','Référentiel','ref']]],
   ['Plans et schémas',[['schemas:cad','Plan CAO 2D','pla'],['schemas:unif','Schéma unifilaire','uni'],['schemas:face','Face avant et étiquettes','bord'],['schemas:plan','Schéma de position','bat'],['schemas:cx','Schéma de connexion','cab']]],
   ['Réalisation',[['devis','Devis et métrés','dev'],['chantier','Chantier','cha'],['essais','Contrôle et réception','ess'],['maint','Maintenance','mai']]]];
 const segKey=()=>route==='calculs'?'calculs:'+(calcSeg==='terre'?'ter':calcSeg):route==='schemas'?'schemas:'+schSeg:route;
@@ -1501,7 +1559,7 @@ function vPieces(){
 }
 function segBar(name,cur,items){return `<div class="seg sg-${name}" role="group">${items.map(([k,l])=>`<button type="button" data-seg="${name}:${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`}
 function vCalculs(){
-  const segs=[['circuits','Circuits'],['phases','Phases'],['branchement','Branchement'],['cc','Court-circuit'],['sel','Sélectivité'],['mot','Moteurs'],['ecl','Éclairage'],['tableau','Tableau'],['terre','Terre'],['ref','Référentiel']];
+  const segs=[['circuits','Circuits'],['phases','Phases'],['branchement','Branchement'],['cc','Court-circuit'],['sel','Sélectivité'],['mot','Moteurs'],['ecl','Éclairage'],['tableau','Tableau'],['ge','Groupe'],['terre','Terre'],['ref','Référentiel']];
   let body='';
   if(calcSeg==='circuits'){
     body=R.cs.length&&PC.matches?cirTable():R.cs.length?`<div class="res">${R.cs.map(x=>`<div class="rc"><div class="hd"><span class="num">${pad2(x.i+1)}</span><b>${esc(x.c.name)}</b><span class="ph ${x.phase}">${x.phase==='T'?'Tri':x.phase}</span><span class="pill ${x.status}">${x.status==='ok'?'Contrôles OK':x.status==='warn'?'À revoir':'Non conforme'}</span></div>
@@ -1520,6 +1578,8 @@ function vCalculs(){
     <p class="note" style="margin-top:8px">L'AGCP n'est jamais plus petit que le plus gros disjoncteur aval. Un différentiel de tête de type S (retardé) reste sélectif avec les 30 mA. Chute de tension de l'arrivée limitée à 1 %.</p></div>`;
   }else if(calcSeg==='ecl'){
     body=vEcl();
+  }else if(calcSeg==='ge'){
+    body=vGe();
   }else if(calcSeg==='ref'){
     body=vRef();
   }else if(calcSeg==='cc'){
@@ -1614,7 +1674,7 @@ function svgUnif(td=0){
   const T=R.tds.find(t=>t.k===td)||null,tri=T?T.tri:R.triSupply,f=T||R.feed,CW=66,GG=26,X0=190,dfs=R.diffs.filter(d=>d.td===(T?td:0)),dep=T?[]:R.tds;let x=X0;const cols=[];
   dfs.forEach(g=>{g.x0=x;g.circ.forEach(c=>{cols.push({c,g,x:x+CW/2});x+=CW});g.x1=x;x+=GG});
   dep.forEach(t=>{t.ux=x+48;x+=96+GG});
-  const W=Math.max(x+10,560),busY=262,idY=290,sbY=356,brY=372,lnEnd=448,H=lnEnd+215,xs=60;let o='';
+  const gz=!!(R.ge&&R.ge.sec&&(R.ge.T?R.ge.T.k:0)===(T?T.k:0)),W=Math.max(x+10,gz?710:560),busY=262,idY=290,sbY=356,brY=372,lnEnd=448,H=lnEnd+215,xs=60;let o='';
   if(T){
     o+=`<rect class="box" x="${xs-30}" y="14" width="60" height="34"/><text x="${xs}" y="35" text-anchor="middle" font-weight="700">TGBT</text><text x="${xs+40}" y="28" font-weight="700">${T.id} · ${esc(short(T.nom,40))}</text><text class="m" x="${xs+40}" y="43">Alimenté depuis le tableau général · ${tri?'230/400 V':'230 V, phase '+T.phase}</text><line class="ln" x1="${xs}" y1="48" x2="${xs}" y2="62"/>`+brk(xs,62)+`<text x="${xs+20}" y="80" font-weight="700">${T.poles} C${T.In}</text><text class="m" x="${xs+20}" y="94">au tableau général</text><line class="ln" x1="${xs}" y1="92" x2="${xs}" y2="196"/>`+slashes(xs,128,tri?5:3)+`<text x="${xs+14}" y="136" class="mono">U1000 R2V ${tri?'5G':'3G'}${fsec(T.sec)}</text><text class="m" x="${xs+14}" y="150">${fr(T.L)} m · ΔU ${fr(T.du,2)} %</text>`+brk(xs,196,false)+`<line class="ln" x1="${xs}" y1="226" x2="${xs}" y2="${busY}"/><text x="${xs+14}" y="214" font-size="10.5">Interrupteur-sectionneur ${Math.max(40,T.In)} A</text>`+bdg(xs-22,78,T.al)+`<rect data-dp="${T.k}" x="${xs-34}" y="54" width="130" height="50" fill="transparent" style="cursor:pointer"/>`;
   }else{
@@ -1625,7 +1685,8 @@ function svgUnif(td=0){
   o+=slashes(xs,190,tri?5:3)+`<text x="${xs+14}" y="196" class="mono">U1000 R2V ${tri?'5G':'3G'}${fsec(f.sec)}</text><text class="m" x="${xs+14}" y="210">${fr(+S.lbr||0)} m · ΔU ${fr(f.du,2)} %</text>`;
   const ga=genAl();if(ga.length)o+=bdg(xs-26,120,ga,ga.length)+`<rect data-ga="1" x="${xs-44}" y="100" width="190" height="40" fill="transparent" style="cursor:pointer"/>`;
   }
-  o+=`<line x1="${xs}" y1="${busY}" x2="${Math.max(x-GG,140)}" y2="${busY}" stroke="var(--ink)" stroke-width="4"/><text class="m" x="${xs+4}" y="${busY-8}">Jeu de barres${R.cc.ok?` · Icc maxi ${fr((T||R.cc).tMax/1000,1)} kA`:''}</text>`;
+  if(gz)o+=geSym(xs,T?238:232);
+  o+=`<line x1="${xs}" y1="${busY}" x2="${Math.max(x-GG,140)}" y2="${busY}" stroke="var(--ink)" stroke-width="4"/><text class="m" x="${gz?xs+490:xs+4}" y="${busY-8}">Jeu de barres${R.cc.ok?` · Icc maxi ${fr((T||R.cc).tMax/1000,1)} kA`:''}</text>`;
   const xp=120;if(!T)o+=`<line class="ln" x1="${xp}" y1="${busY}" x2="${xp}" y2="${idY+4}"/><rect class="box" x="${xp-9}" y="${idY+4}" width="18" height="30"/><path class="ln" d="M${xp} ${idY+8}v16m-4 -5l4 6 4-6"/>`+earth(xp,idY+34)+`<text x="${xp-14}" y="${idY+76}" font-size="10">Parafoudre</text><text class="m" x="${xp-14}" y="${idY+88}" font-size="10">type 2</text>`;
   dfs.forEach(g=>{const gx=(g.x0+g.x1)/2;
     o+=`<line class="ln" x1="${gx}" y1="${busY}" x2="${gx}" y2="${idY}"/>`+brk(gx,idY,false)+`<line class="ln" x1="${gx}" y1="${idY+30}" x2="${gx}" y2="${idY+38}"/>`+tore(gx,idY+42)+`<line class="ln" x1="${gx}" y1="${idY+46}" x2="${gx}" y2="${sbY}"/>`;
@@ -1638,6 +1699,7 @@ function svgUnif(td=0){
     o+=slashes(x,lnEnd-34,c.ncond)+`<circle cx="${x}" cy="${lnEnd+9}" r="9" fill="var(--accent)"/><text x="${x}" y="${lnEnd+13}" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--accent-ink)">${c.i+1}</text>`;
     o+=`<text transform="translate(${x-11},${lnEnd+24}) rotate(90)" font-size="11.5" font-weight="600">${esc(short(c.c.name,30))}</text>`;
     o+=`<text transform="translate(${x+3},${lnEnd+24}) rotate(90)" font-size="10.5" class="m mono">${c.ncond}G${fsec(c.sec)} · ${fr(c.P)} W · ${fr(c.L)} m</text>`;
+    if(R.ge&&c.ge)o+=`<text x="${x+12}" y="${lnEnd+13}" font-weight="800" style="font-size:11px;fill:var(--ok)">G</text>`;
     o+=bdg(x-20,brY+16,c.al)+`<rect data-ci="${c.i}" x="${x-CW/2}" y="${sbY}" width="${CW}" height="${H-sbY}" fill="transparent" style="cursor:pointer"/>`;
   });
   dep.forEach(t=>{const x=t.ux;
@@ -1645,7 +1707,7 @@ function svgUnif(td=0){
       +`<rect x="${x-44}" y="${lnEnd+4}" width="88" height="62" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="${x}" y="${lnEnd+22}" text-anchor="middle" font-weight="700" font-size="12">${t.id}</text><text x="${x}" y="${lnEnd+36}" text-anchor="middle" font-size="10.5">${esc(short(t.nom,14))}</text><text x="${x}" y="${lnEnd+49}" text-anchor="middle" font-size="10" class="m mono">${t.ncond}G${fsec(t.sec)}</text><text x="${x}" y="${lnEnd+61}" text-anchor="middle" font-size="10" class="m mono">${fr(t.L)} m</text>`
       +bdg(x-22,brY+16,t.al)+`<rect data-dp="${t.k}" x="${x-46}" y="${sbY}" width="92" height="${lnEnd+70-sbY}" fill="transparent" style="cursor:pointer"/>`});
   return {W,H,o,cap:T?`${T.id} · ${T.nom}`:'Du réseau SNEL aux circuits terminaux',
-    leg:`<span><svg width="18" height="30" viewBox="0 0 18 30">${brk(12,0)}</svg>Disjoncteur</span><span><svg width="30" height="34" viewBox="0 0 30 34">${brk(12,0,false)}${tore(12,30)}</svg>Différentiel</span><span><svg width="16" height="22" viewBox="-8 -6 16 22">${slashes(0,0,3)}</svg>Nombre de conducteurs</span><span><svg width="20" height="20" viewBox="0 0 20 20">${bdg(10,10,[['warn']])}</svg>À revoir</span><span><svg width="20" height="20" viewBox="0 0 20 20">${bdg(10,10,[['bad']])}</svg>Bloquant</span>`,note:'Touchez un circuit, un départ ou une pastille pour lire les alertes et corriger.'};
+    leg:`<span><svg width="18" height="30" viewBox="0 0 18 30">${brk(12,0)}</svg>Disjoncteur</span><span><svg width="30" height="34" viewBox="0 0 30 34">${brk(12,0,false)}${tore(12,30)}</svg>Différentiel</span><span><svg width="16" height="22" viewBox="-8 -6 16 22">${slashes(0,0,3)}</svg>Nombre de conducteurs</span><span><svg width="20" height="20" viewBox="0 0 20 20">${bdg(10,10,[['warn']])}</svg>À revoir</span><span><svg width="20" height="20" viewBox="0 0 20 20">${bdg(10,10,[['bad']])}</svg>Bloquant</span>${R.ge?'<span><b style="color:var(--ok)">G</b> Secouru par le groupe</span>':''}`,note:'Touchez un circuit, un départ ou une pastille pour lire les alertes et corriger.'};
 }
 const sockSym=(rot,x,y)=>`<g transform="translate(${x},${y}) rotate(${rot})"><path d="M-6 0A6 6 0 0 0 6 0Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/><line class="ln" x1="0" y1="6" x2="0" y2="10"/></g>`;
 const lampSym=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/><path class="ln" d="M${x-r*.7} ${y-r*.7}L${x+r*.7} ${y+r*.7}M${x+r*.7} ${y-r*.7}L${x-r*.7} ${y+r*.7}"/>`;
@@ -1777,6 +1839,7 @@ function saveSheet(){
     const o={name:$('e_name').value.trim()||TYPES[t].label,type:t,n:Math.round(num('e_n')),pu:num('e_pu'),L:num('e_L'),ph:$('e_ph').disabled?'auto':$('e_ph').value,td:$('e_td')?+$('e_td').value:0};
     if(TYPES[t].motor){let eta=num('e_eta');if(eta>1)eta/=100;Object.assign(o,{dem:$('e_dem').value==='yd'&&!TYPES[t].tri?'direct':$('e_dem').value,cos:num('e_cos')?Math.min(1,Math.max(0.3,num('e_cos'))):0,eta:eta?Math.min(1,Math.max(0.3,eta)):0,kd:num('e_kd')?Math.min(12,Math.max(1,num('e_kd'))):0})}
     if(c.i==null&&S.circuits.length>=60){toast('60 circuits au plus par projet');return}
+    if(c.i!=null&&S.circuits[c.i].nge)o.nge=1;
     if(c.i==null)S.circuits.push(o);else S.circuits[c.i]=o;toast(c.i==null?'Circuit ajouté':'Circuit enregistré')}
   else if(c.kind==='r'){const o={name:$('r_name').value.trim()||'Pièce',e:$('r_e')?+$('r_e').value:c.i==null?0:S.rooms[c.i].e,L:num('r_L'),W:num('r_W'),lum:Math.round(num('r_lum')),int:Math.round(num('r_int')),pc:Math.round(num('r_pc')),spe:$('r_spe').value,E:num('r_E'),F:num('r_F'),cu:Math.min(1.5,num('r_cu')),fm:Math.min(1,num('r_fm'))};
     if(c.i==null&&S.rooms.length>=200){toast('200 pièces au plus par projet');return}
@@ -1794,7 +1857,7 @@ function delSheet(btn){
   arm(btn,'Confirmer la suppression',()=>{
     if(c.kind==='l'){delete DB.clients[c.i];cliSel=null;Object.values(DB.list).forEach(p=>{if(p.cli===c.i)p.cli=''});closeSheet();render();toast('Client supprimé. Ses projets sont gardés.');return}
     if(c.kind==='e'){etgDel(c.i);closeSheet();render();return}
-    if(c.kind==='t'){S.tds.splice(c.i,1);S.circuits.forEach(q=>{if(q.td===c.i+1)q.td=0;else if(q.td>c.i+1)q.td--});schTd=0;closeSheet();render();toast('Tableau supprimé. Ses circuits reviennent au tableau général.');return}
+    if(c.kind==='t'){S.tds.splice(c.i,1);if(S.ge.sur===c.i+1){S.ge.sur=0;S.ge.on=0}else if(S.ge.sur>c.i+1)S.ge.sur--;S.circuits.forEach(q=>{if(q.td===c.i+1)q.td=0;else if(q.td>c.i+1)q.td--});schTd=0;closeSheet();render();toast('Tableau supprimé. Ses circuits reviennent au tableau général.');return}
     if(c.kind==='x'){if(c.k!=='fo')S[FORMS[c.k][0]][FORMS[c.k][1]].splice(c.i,1);closeSheet();render();toast('Supprimé');return}
     if(c.kind==='m'){ctlDel(c.k,c.i);closeSheet();render();toast('Supprimé');return}
     cad.undo=[];cad.redo=[];if(c.kind==='c'){S.circuits.splice(c.i,1);const z={};Object.keys(S.ctl.c).forEach(k=>{k=+k;if(k<c.i)z[k]=S.ctl.c[k];else if(k>c.i)z[k-1]=S.ctl.c[k]});S.ctl.c=z;S.cad.e.forEach(e=>{if(e.c===c.i)e.c=-1;else if(e.c>c.i)e.c--})}
@@ -1802,6 +1865,7 @@ function delSheet(btn){
     closeSheet();render();toast('Supprimé')});
 }
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh;
+  if(a==='ge'){closeSheet();calcSeg='ge';location.hash='#calculs';return}
   if(a.startsWith('go')){const [k,i]=a.slice(2).split(':');closeSheet();if(locked())return openLic(LOCKMSG);return k==='c'?editCircuit(+i):tdEdit(+i)}
   if(a==='save')saveSheet();else if(a==='cancel')closeSheet();else if(a==='del')delSheet(b);else if(a==='copy'){const ta=$('fb');ta.focus();ta.select()}});
 $('sheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&sheetCtx&&sheetCtx.kind){e.preventDefault();saveSheet()}});
@@ -1841,8 +1905,35 @@ function cirInfo(i){const x=R.cs[i];if(!x)return;
 function depInfo(k){const t=R.tds.find(t=>t.k===k);if(!t)return;
   openSheet(`${t.id} · ${esc(t.nom)}`,`<ul class="alerts">${(t.al.length?t.al:[['ok','Aucune alerte sur ce départ.']]).map(a=>`<li class="${a[0]}">${esc(a[1])}</li>`).join('')}</ul><dl class="dl" style="margin-top:12px">${tdRows(t).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`,
    `<span class="sp"></span><button type="button" data-sh="cancel">Fermer</button><button type="button" class="primary" data-sh="got:${k-1}">Modifier le tableau</button>`,{})}
-const genAl=()=>R.alerts.filter(a=>!/^(Circuit \d+|Départ TD\d+) «/.test(a[1]));
+const genAl=()=>R.alerts.filter(a=>!/^(Circuit \d+ «|Départ TD\d+ «|Groupe électrogène :)/.test(a[1]));
 function genInfo(){openSheet('Installation générale',`<ul class="alerts">${genAl().map(a=>`<li class="${a[0]}">${esc(a[1])}</li>`).join('')}</ul>`,`<span class="sp"></span><button type="button" class="primary" data-sh="cancel">Fermer</button>`,{})}
+const idnG=()=>String(S.terre.idn)==='0.03'?'30 mA':idnL();
+function geRows(G){const q=S.ge;return [['Secourt',G.T?esc(tdName(G.T)):`Toute l'installation (${G.l.length} circuit${G.l.length>1?'s':''})`],['Puissance demandée',`${fr(G.P)} W, soit ${fr(G.S1,1)} kVA${G.tri?' (3 × phase la plus chargée)':''}`],
+  ...(G.M?[['Plus gros démarrage',`circuit ${G.M.x.i+1}, ${fr(G.M.s,1)} kVA`]]:[]),['Puissance nécessaire',`${fr(G.need,1)} kVA`],['Groupe retenu',G.Sn?`${fr(G.Sn,Number.isInteger(G.Sn)?0:1)} kVA ${G.tri?'triphasé':'monophasé'}`:'hors domaine'],
+  ...(G.Sn&&G.sec?[['Disponible sur site',`${fr(G.net,1)} kVA`],['Taux de charge',fr(G.tx)+' %'],...(G.dip?[['Creux de tension au démarrage',`${fr(G.dip)} % pour ${q.dip} % maxi`]]:[]),['Protection au groupe',`${G.poles} ${G.In} A courbe B, différentiel ${idnG()}`],['Câble groupe → inverseur',`U1000 R2V ${G.ncond}G${fsec(G.sec)} mm², ${fr(G.L)} m`],['Chute de tension du câble',fr(G.du,2)+' %'],['Inverseur',G.inv?`${q.inv==='auto'?'Automatique':'Manuel'} ${G.poles} ${G.inv} A`:'hors domaine'],...(G.ik?[['Icc phase-neutre sur groupe',fr(G.ik)+' A']]:[]),...(G.auto?[['Autonomie du réservoir',fr(G.auto,1)+' h']]:[])]:[])]}
+const geAl=()=>R.alerts.filter(a=>a[1].startsWith('Groupe électrogène :'));
+const geUl=()=>`<ul class="alerts">${(l=>l.length?l:[['ok','Aucune alerte sur le groupe.']])(geAl()).map(a=>`<li class="${a[0]}">${esc(a[1].replace('Groupe électrogène : ',''))}</li>`).join('')}</ul>`;
+function geRes(){const G=R.ge,mi=R.missing.filter(m=>m.startsWith('groupe électrogène')).map(m=>m.split(' : ')[1]);if(!G)return `<div class="card">${geUl()}</div>`;
+  return `<div class="card"><div class="row" style="margin-bottom:10px"><h2>Résultats</h2>${pl(G.status==='bad'?'bad':mi.length||geAl().length?'warn':'ok',G.status==='bad'?'Non conforme':mi.length?'Données manquantes':geAl().length?'À revoir':'Contrôles OK')}</div>${mi.length?`<p class="note" style="margin-bottom:10px">À renseigner : ${esc(mi.join(' ; '))}.</p>`:''}<dl class="dl dg">${geRows(G).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div><div class="card"><h3>Points à contrôler</h3>${geUl()}</div>`}
+function vGe(){const q=S.ge,sw=sel('ge_on','Groupe électrogène',q.on,[[0,'Pas de groupe'],[1,'Installation secourue par un groupe']],'full');
+  if(!q.on)return `<div class="card"><h2>Secours</h2><div class="fgrid" style="margin-top:12px">${sw}</div><p class="note" style="margin-top:10px">Puissance du groupe, inverseur réseau / groupe, protection, câble et vérification sur groupe.</p></div>`;
+  return `<div class="card"><h2>Secours</h2><div class="fgrid" style="margin-top:12px">${sw}
+    ${sel('ge_sur','Que faut-il secourir ?',q.sur,[[0,'Toute l\'installation ou des circuits choisis'],...S.tds.map((t,k)=>[k+1,`Seulement TD${k+1} · ${esc(t.n)}`])],'full')}
+    ${sel('ge_inv','Inverseur',q.inv,[['man','Manuel'],['auto','Automatique']])}${fld('ge_L','Câble groupe → inverseur (m)',q.L||'','number')}
+    ${fld('ge_kva','Groupe existant (kVA), sinon vide',q.kva||'','number')}${sel('ge_dev','Groupe dans le devis',q.dev,[['oui','Oui'],['non','Non, déjà acheté']])}</div>
+    ${q.sur||!S.tds.length?'':'<p class="note" style="margin-top:10px">Pour ne secourir que l\'essentiel sans rien couper à la main, regroupez ces circuits dans un tableau divisionnaire.</p>'}</div>
+  <div class="card"><h2>Fiche du groupe</h2><p class="sub" style="margin-bottom:12px">Demandez ces valeurs au fournisseur. Le logiciel ne les invente pas.</p><div class="fgrid">
+    ${fld('ge_x1',"X'd de l'alternateur (%)",q.x1,'number')}${fld('ge_x2','X″d (%), facultatif',q.x2,'number')}${fld('ge_der','Déclassement sur site (%)',q.der,'number')}${sel('ge_dip','Creux de tension admis',q.dip,[10,15,20,25,30].map(v=>[v,v+' %']))}
+    ${sel('ge_neu','Neutre du groupe relié à la terre',q.neu,[['?','À confirmer'],['oui','Oui'],['non','Non']],'full')}${fld('ge_conso','Consommation (L/h)',q.conso,'number')}${fld('ge_res','Réservoir (L)',q.res,'number')}</div>
+    <p class="note" style="margin-top:10px">Lubumbashi est à environ 1 200 m d'altitude : un moteur y donne moins de puissance qu'au niveau de la mer. Saisissez 0 seulement si le fournisseur garantit la puissance sur votre site.</p></div>
+  ${q.sur||!S.circuits.length?'':`<div class="card"><h2>Circuits secourus</h2><p class="sub" style="margin-bottom:10px">Décochez ceux à couper quand le groupe tourne.</p><div class="tdck">${S.circuits.map((c,j)=>`<label><input type="checkbox" data-gc="${j}"${c.nge?'':' checked'}><span>${pad2(j+1)} ${esc(c.name)}</span></label>`).join('')}</div></div>`}
+  <div id="geRes">${geRes()}</div>
+  <ul class="alerts"><li class="bad"><b>Danger pour les agents de la SNEL.</b> Ne branchez jamais un groupe sur une prise ou sur le tableau sans inverseur. L'inverseur doit être verrouillé pour que réseau et groupe ne soient jamais reliés, et couper aussi le neutre.</li></ul>`}
+function geInfo(){if(!R.ge)return;openSheet('Groupe électrogène',`${geUl()}<dl class="dl dg" style="margin-top:12px">${geRows(R.ge).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`,`<span class="sp"></span><button type="button" data-sh="cancel">Fermer</button><button type="button" class="primary" data-sh="ge">Modifier</button>`,{})}
+/* Inverseur et groupe sur l'unifilaire : même départ horizontal pour le tableau général et un tableau divisionnaire */
+function geSym(xs,y){const G=R.ge;if(!G||!G.sec)return '';const a=geAl();
+  return `<rect class="box" x="${xs-14}" y="${y-11}" width="28" height="22" rx="3"/><path class="ln" d="M${xs-6} ${y-5}L${xs} ${y+7}M${xs+6} ${y-5}h8"/><circle cx="${xs}" cy="${y+7}" r="2" fill="var(--ink)"/><line class="ln" x1="${xs+14}" y1="${y}" x2="${xs+130}" y2="${y}"/><g transform="translate(${xs+160},${y}) rotate(90)">${brk(0,0)}</g><line class="ln" x1="${xs+160}" y1="${y}" x2="${xs+330}" y2="${y}"/><circle class="box" cx="${xs+348}" cy="${y}" r="18"/><text x="${xs+348}" y="${y+5}" text-anchor="middle" font-weight="700" style="font-size:14px">G</text>
+  <text x="${xs+20}" y="${y-6}" style="font-size:10.5px">Inverseur ${G.inv||'?'} A</text><text x="${xs+132}" y="${y-14}" font-weight="700" style="font-size:10.5px">${G.poles} B${G.In}, ${idnG()}</text><text class="mono" x="${xs+232}" y="${y+15}" style="font-size:10.5px">${G.ncond}G${fsec(G.sec)} · ${fr(G.L)} m</text><text x="${xs+374}" y="${y-2}" font-weight="700">Groupe ${fr(G.Sn,Number.isInteger(G.Sn)?0:1)} kVA</text><text class="m" x="${xs+374}" y="${y+12}">${S.ge.inv==='auto'?'inverseur automatique':'inverseur manuel'}</text>${bdg(xs+348,y-24,a,a.length)}<rect data-gi="1" x="${xs-16}" y="${y-34}" width="500" height="54" fill="transparent" style="cursor:pointer"/>`}
 /* Pastille d'alerte */
 const bdg=(x,y,al,t)=>al.length?`<circle cx="${x}" cy="${y}" r="9" fill="var(--${al.some(a=>a[0]==='bad')?'bad':'warn'})"/><text x="${x}" y="${y+4}" text-anchor="middle" font-weight="800" style="font-size:12px;fill:var(--surface)">${t||'!'}</text>`:'';
 
@@ -1902,6 +1993,7 @@ $('view').addEventListener('click',e=>{
   if((b=e.target.closest('[data-ci]')))return cirInfo(+b.dataset.ci);
   if((b=e.target.closest('[data-dp]')))return depInfo(+b.dataset.dp);
   if(e.target.closest('[data-ga]'))return genInfo();
+  if(e.target.closest('[data-gi]'))return geInfo();
   if((b=e.target.closest('[data-td]')))return tdEdit(+b.dataset.td);
   if(e.target.closest('[data-tdo]')){calcSeg='tableau';location.hash='#calculs';return}
   if((b=e.target.closest('[data-tdv]'))){schTd=+b.dataset.tdv;schSeg='face';location.hash='#schemas';return}
@@ -1970,6 +2062,7 @@ $('view').addEventListener('input',e=>{
   else if(id==='p_ref'){setRef(t.value);liveProjet();save()}
   else if(id.startsWith('p_')&&id!=='p_tab'){const k=id.slice(2);S[k]=k==='phase'?+t.value:nv();$(PC.matches?'hdEb':'hdTitle').textContent=S.name||'Projet sans nom';liveProjet();save()}
   else if(id.startsWith('t_')){S.terre[id.slice(2)]=nv();R=compute();$('terreRes').innerHTML=terreRes();save()}
+  else if(id.startsWith('ge_')){const k=id.slice(3);S.ge=cleanGe(Object.assign({},S.ge,{[k]:t.value}),S.tds.length);if(t.tagName!=='SELECT'){R=compute();$('geRes').innerHTML=geRes()}save()}
   else if(id.startsWith('s_')){S.src[id.slice(2)]=nv();R=compute();if($('ccRes')&&id!=='s_mode')$('ccRes').innerHTML=ccRes();save()}
   else if(id.startsWith('h_')&&route==='chantier'){const k=id.slice(2);S.ch[k]=k==='chef'?str(t.value,60):isoOk(t.value);save()}
   else if(id.startsWith('m_')&&route==='maint'){const k=id.slice(2);S.mt[k]=k==='ms'?isoOk(t.value):k==='gar'?clampN(t.value,0,600,0):k==='tel'?t.value.replace(/[^0-9+ ]/g,'').slice(0,20):str(t.value,80);const q=mtSum(S.mt);$('mtG').innerHTML=q.g?`Fin de garantie : <b>${dFr(q.g)}</b>. ${q.st[1]}.`:'Indiquez la date et la durée prévues à votre contrat.';save()}
@@ -1978,7 +2071,9 @@ $('view').addEventListener('input',e=>{
   else if(id.startsWith('pr')){const d=t.dataset.d;if(t.value==='')delete PR[d];else PR[d]=nv();const bom=buildBom(R),j=+id.slice(2);$('dt'+j).textContent=fr(bom[j][1]*priceOf(bom[j][0]),2);$('devTot').innerHTML=devTot(bom);save()}
 });
 $('view').addEventListener('change',e=>{
-  const t=e.target,id=t.id;if(t.dataset.phase){const p=DB.list[t.dataset.phase];if(p&&!locked()){p.phase=clampI(t.value,0,5,0);save();toast('Étape enregistrée');$('prjList').innerHTML=prjList()}return}if(!id)return;
+  const t=e.target,id=t.id;if(t.dataset.gc){if(locked())return;const c=S.circuits[+t.dataset.gc];if(t.checked)delete c.nge;else c.nge=1;R=compute();$('geRes').innerHTML=geRes();save();return}
+  if(t.tagName==='SELECT'&&id.startsWith('ge_')){const y=scrollY;render();scrollTo(0,y);return}
+  if(t.dataset.phase){const p=DB.list[t.dataset.phase];if(p&&!locked()){p.phase=clampI(t.value,0,5,0);save();toast('Étape enregistrée');$('prjList').innerHTML=prjList()}return}if(!id)return;
   if(id==='q_ph'){prjF=t.value;$('prjList').innerHTML=prjList();return}
   if(id==='p_tab'){S.tabRoom=+t.value;render()}
   else if(id==='cx_sel'){cxSel=+t.value;drawSchema()}
@@ -2021,7 +2116,8 @@ function reportText(){
   L.push(`Branchement : ${R.triSupply?'triphasé 400 V':'monophasé 230 V'} · AGCP ${R.triSupply?'4P':'2P'} ${f.In} A ${idnL()} · U1000 R2V ${R.triSupply?'5G':'3G'}${fsec(f.sec)} mm² · ΔU ${fr(f.du,2)} %`);L.push('');
   L.push('CIRCUITS');R.cs.forEach(x=>L.push(`${pad2(x.i+1)}. ${x.c.name} — ${x.phase==='T'?'Tri':x.phase} — ${fr(x.P)} W — ${x.curve}${x.In} — ${x.ncond}G${fsec(x.sec)} — ${fr(x.L)} m — ΔU ${fr(x.duTot,2)} % — ${x.id}`));L.push('');
   L.push('DIFFÉRENTIELS');R.diffs.forEach(d=>L.push(`${d.td?'TD'+d.td+' · ':''}${d.id} ${d.poles} ${d.cal} A 30 mA type ${d.type} : circuits ${d.circ.map(x=>x.i+1).join(', ')}`));
-  L.push(`Coffret : ${R.mod.rows} rangée(s) de 13 modules`);R.tds.forEach(t=>L.push(`${t.id} ${t.nom} : départ ${t.poles} C${t.In}, ${t.ncond}G${fsec(t.sec)}, ${fr(t.L)} m, ΔU ${fr(t.du,2)} %, coffret ${t.mod.rows} × 13, ${t.cs.length} circuit(s)`));L.push('');
+  L.push(`Coffret : ${R.mod.rows} rangée(s) de 13 modules`);R.tds.forEach(t=>L.push(`${t.id} ${t.nom} : départ ${t.poles} C${t.In}, ${t.ncond}G${fsec(t.sec)}, ${fr(t.L)} m, ΔU ${fr(t.du,2)} %, coffret ${t.mod.rows} × 13, ${t.cs.length} circuit(s)`));
+  if(R.ge){L.push('');L.push('GROUPE ÉLECTROGÈNE');geRows(R.ge).forEach(r=>L.push(`${r[0]} : ${String(r[1]).replace(/&amp;/g,'&')}`))}L.push('');
   L.push('COURTS-CIRCUITS ET SÉLECTIVITÉ');
   if(R.cc.ok){L.push(`Icc maxi : ${fr(R.cc.oMax/1000,2)} kA au compteur, ${fr(R.cc.tMax/1000,2)} kA au tableau · PdC AGCP ≥ ${R.cc.pdcG?fsec(R.cc.pdcG):'—'} kA`);R.cs.forEach(x=>L.push(`${pad2(x.i+1)}. PdC ≥ ${x.pdc?fsec(x.pdc):'—'} kA — Icc mini ${fr(x.ikMin)} A pour un seuil de ${fr(x.im)} A — sélectivité ${x.sel.etat==='non'?'non assurée':x.sel.etat}`))}
   else L.push(`Non vérifiés, donnée manquante : ${R.cc.miss}`);
@@ -2116,6 +2212,8 @@ function noteHTML(){
   ${R.cs.map(x=>`<tr><td>${pad2(x.i+1)}</td><td>${x.curve}${x.In}</td><td class="r">${ka(x.ikMax)}</td><td class="r">${x.pdc?fsec(x.pdc)+' kA':'—'}</td><td class="r">${fr(x.ikMin)} A</td><td class="r">${fr(x.im)} A</td><td class="r">${fr(x.L)} / ${fr(Math.floor(x.lMax))} m</td><td class="r">${fr(x.k2s2)}</td><td>${x.sel.etat==='non'?'Non assurée':x.sel.etat==='totale'?'Totale':'Partielle'}</td><td>${!x.pdc?'Non conforme':x.magOk?'Contrôles OK':'À vérifier'}</td></tr>`).join('')}</tbody></table>`:`<p><b>Non vérifiés.</b> Donnée manquante : ${esc(c.miss)}. Le pouvoir de coupure des disjoncteurs reste à déterminer avant toute commande.</p>`}
   <h2>7. Moteurs</h2>
   ${ms.length?`<table class="pr-t"><thead><tr><th>N°</th><th>Désignation</th><th>Démarrage</th><th class="r">In (A)</th><th class="r">Id (A)</th><th class="r">Relais therm.</th><th class="r">Contacteur AC-3</th><th class="r">ΔU dém.</th><th>Valeurs non relevées</th></tr></thead><tbody>${ms.map(x=>`<tr><td>${pad2(x.i+1)}</td><td>${esc(x.c.name)}</td><td>${DEM[x.dem][0]}</td><td class="r">${fr(x.m.Im,1)}</td><td class="r">${fr(x.m.Id)}</td><td class="r">${fr(x.m.Im,1)} A</td><td class="r">${x.m.cont?'≥ '+x.m.cont+' A':'étude'}</td><td class="r">${fr(x.duStart,1)} %</td><td>${x.m.def.join(', ')||'aucune'}</td></tr>`).join('')}</tbody></table>`:'<p>Aucun moteur dans ce projet.</p>'}
+  ${R.ge?`<h2>7 bis. Groupe électrogène et inverseur</h2>${prDl(geRows(R.ge))}<ul>${geAl().map(a=>`<li>${a[0]==='bad'?'<b>Bloquant :</b> ':'<b>À revoir :</b> '}${esc(a[1].replace('Groupe électrogène : ',''))}</li>`).join('')}</ul>
+  <p>Circuits secourus : ${R.ge.l.map(x=>x.i+1).join(', ')}${R.ge.cut.length?`. À couper sur groupe : ${R.ge.cut.map(x=>x.i+1).join(', ')}`:''}. Puissance : ${R.ge.tri?'trois fois la phase la plus chargée':'charge totale'}, divisée par 0,8 et corrigée du déclassement. Creux de tension : X'd·Sd / (Sn + X'd·Sd). Court-circuit phase-neutre calculé avec X'd seule : le courant diminue ensuite, le fabricant doit confirmer la coupure. Le taux de 80 %, la limite de creux et la chute de 1 % sont des choix du logiciel. L'inverseur est verrouillé, coupe le neutre et interdit tout retour vers le réseau SNEL. En régime TT, le neutre du groupe est relié à la prise de terre.</p>`:''}
   <h2>8. Éclairage</h2>
   ${(l=>l.length?`<table class="pr-t"><thead><tr><th>Pièce</th><th class="r">A (m²)</th><th class="r">E visé (lux)</th><th class="r">F (lm)</th><th class="r">CU</th><th class="r">FM</th><th class="r">N calculé</th><th class="r">N prévu</th><th class="r">E obtenu</th><th>État</th></tr></thead><tbody>${l.map(([r,e])=>`<tr><td>${esc(rName(r))}</td><td class="r">${fr(e.A,1)}</td><td class="r">${fr(+r.E)}</td><td class="r">${fr(+r.F)}</td><td class="r">${fr(+r.cu,2)}</td><td class="r">${fr(+r.fm,2)}</td><td class="r">${e.N}</td><td class="r">${e.n}</td><td class="r">${fr(e.Eo)} lux</td><td>${e.ok?'Suffisant':'Insuffisant'}</td></tr>`).join('')}</tbody></table><p>N = (E × A) / (F × CU × FM). Calcul moyen, à confirmer par une étude photométrique.</p>`:'<p>Non calculé : données des luminaires non renseignées.</p>')(S.rooms.map(r=>[r,eclOf(r)]).filter(a=>!a[1].miss))}
   <h2>9. Points de contrôle</h2><ul>${al.map(a=>`<li>${a[0]==='bad'?'<b>Bloquant :</b> ':a[0]==='warn'?'<b>À revoir :</b> ':''}${esc(a[1])}</li>`).join('')}</ul>
