@@ -1,11 +1,11 @@
 {
- "build": "202701012250",
+ "build": "202701012345",
  "ver": "2.3",
  "notes": [
-  "Nouvel onglet Croquis : photo du plan à la main redressée et mise à l'échelle",
-  "Lecture des pièces, portes et fenêtres sur papier quadrillé, sans Internet",
-  "Lampes, interrupteurs, prises, tableau et circuits placés automatiquement",
-  "Dossier client en 4 planches A3 à l'échelle",
-  "Portes et fenêtres sur le Plan 2D et dans le DXF"
+  "Lecture d'un plan d'architecte en photo, image, PDF ou DXF, avec plan coté en PDF",
+  "Vue 3D modifiable : murs, portes et fenêtres se déplacent au doigt",
+  "Plan ménager : 28 meubles, aménagement proposé pièce par pièce",
+  "Prises dédiées placées derrière les appareils",
+  "Dossier client de 6 planches A3 avec plan ménager et vue 3D"
  ]
 }
