@@ -1,9 +1,9 @@
 {
- "build": "202701020230",
+ "build": "202701020330",
  "ver": "2.3",
  "notes": [
-  "Bibliothèque de matériel : vos marques, références, fournisseurs et prix d'achat",
-  "Marge, bons de commande par fournisseur et budget du chantier",
-  "Photos de chantier ajoutées au rapport"
+  "Travail en équipe : envoyez un projet par WhatsApp et fusionnez les changements",
+  "Copie de chantier sans prix ni marge pour vos équipes",
+  "Journal du projet : qui a changé quoi, et quand"
  ]
 }

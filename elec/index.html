@@ -374,7 +374,7 @@ const PROFILS={
 };
 const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
 const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
-const BUILD='202701020230';
+const BUILD='202701020330';
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -1392,7 +1392,7 @@ const today=()=>new Date().toLocaleDateString('sv-SE');
 /* Ajout de mois : le 31 janvier + 1 mois donne le dernier jour de février */
 function addM(iso,m){if(!isoOk(iso))return '';const [y,k,d]=iso.split('-').map(Number),t=y*12+k-1+Math.round(m),Y=Math.floor(t/12),M=t%12,D=Math.min(d,new Date(Date.UTC(Y,M+1,0)).getUTCDate());return `${String(Y).padStart(4,'0')}-${pad2(M+1)}-${pad2(D)}`}
 const dayD=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
-function cleanRow(k,x){x=x&&typeof x==='object'?x:{};const o={};FORMS[k][3].forEach(([f,,t,m])=>{o[f]=t==='t'?str(x[f],m):t==='d'?isoOk(String(x[f]||'')):t==='n'?clampN(x[f],0,m,0):+oneOf(x[f],Object.keys(m),Object.keys(m)[k==='ano'&&f==='g'?1:0])});return o}
+function cleanRow(k,x){x=x&&typeof x==='object'?x:{};const o={};FORMS[k][3].forEach(([f,,t,m])=>{o[f]=t==='t'?str(x[f],m):t==='d'?isoOk(String(x[f]||'')):t==='n'?clampN(x[f],0,m,0):+oneOf(x[f],Object.keys(m),Object.keys(m)[k==='ano'&&f==='g'?1:0])});if(/^r[a-z0-9]{6,20}$/.test(x.id))o.id=x.id;return o}
 const mainF={task:'n',jour:'s',ano:'s',sup:'s',dep:'s',enc:'s',vis:'s',pan:'s'};
 function cleanWork(o,g){const q=o&&typeof o==='object'?o:{},z={};Object.keys(FORMS).filter(k=>FORMS[k][0]===g).forEach(k=>{const l=FORMS[k][1];z[l]=(Array.isArray(q[l])?q[l]:[]).slice(0,300).map(x=>cleanRow(k,x)).filter(x=>x[mainF[k]].trim())});
   if(g==='ch'){z.bc=cleanBc(q.bc);z.chef=str(q.chef,60);z.deb=isoOk(String(q.deb||''));z.fin=isoOk(String(q.fin||''));z.f={};if(q.f&&typeof q.f==='object')Object.keys(q.f).slice(0,200).forEach(k=>{const v=q.f[k];if(k==='__proto__'||k.length>120||!v||typeof v!=='object')return;const r=clampN(v.r,0,1e6,0),u=clampN(v.u,0,1e6,0);if(r||u)z.f[str(k,120)]={r,u}})}
@@ -1439,7 +1439,7 @@ function vMaint(){
   <button type="button" class="primary" data-act="mtpdf" style="width:100%">Carnet de maintenance (PDF)</button><a class="btnlink" href="#accueil" style="width:100%">Retour à l'accueil</a>`;
 }
 function workCard(){const s=chSum(S.ch),m=mtSum(S.mt),D=dues();
-  return `<div class="card"><h2>Chantier et maintenance</h2><p class="sub" style="margin-bottom:12px">${S.ch.tasks.length?`Avancement ${fr(s.pct)} %${s.late.length?`, ${s.late.length} tâche${s.late.length>1?'s':''} en retard`:''}`:'Chantier non planifié'} · ${m.st[1].toLowerCase()}${m.open.length?` · ${m.open.length} panne${m.open.length>1?'s':''} à traiter`:''}</p><div class="btns grow"><a class="btnlink" href="#chantier" style="flex:1">Chantier</a><a class="btnlink" href="#maint" style="flex:1">Maintenance</a></div>
+  return `<div class="card"><h2>Chantier et maintenance</h2><p class="sub" style="margin-bottom:12px">${S.ch.tasks.length?`Avancement ${fr(s.pct)} %${s.late.length?`, ${s.late.length} tâche${s.late.length>1?'s':''} en retard`:''}`:'Chantier non planifié'} · ${m.st[1].toLowerCase()}${m.open.length?` · ${m.open.length} panne${m.open.length>1?'s':''} à traiter`:''}</p><div class="btns grow"><a class="btnlink" href="#chantier" style="flex:1">Chantier</a><a class="btnlink" href="#maint" style="flex:1">Maintenance</a><a class="btnlink" href="#equipe" style="flex:1">Équipe</a></div>
     ${D.length?`<h3 style="margin-top:16px">Échéances, tous projets</h3>${dueRows(D,12)}`:''}</div>`}
 /* ---- saisie ---- */
 function xEdit(k,i){
@@ -1451,7 +1451,7 @@ function xEdit(k,i){
 function xSave(c){const g=f=>$('w_'+f)?$('w_'+f).value:'';
   if(c.k==='fo'){const r=clampN(g('r'),0,1e6,0),u=clampN(g('u'),0,1e6,0);if(r||u)S.ch.f[c.n]={r,u};else delete S.ch.f[c.n];return toast('Quantités enregistrées')}
   const [a,l,,F]=FORMS[c.k],o={};F.forEach(([f])=>o[f]=g(f));const x=cleanRow(c.k,o);if(!x[mainF[c.k]].trim())return toast('Rien enregistré : le premier champ est vide');
-  if(c.i>=0)S[a][l][c.i]=x;else if(S[a][l].length>=300)return toast('300 lignes au plus');else S[a][l].push(x);toast('Enregistré')}
+  if(c.i>=0){if(S[a][l][c.i]&&S[a][l][c.i].id)x.id=S[a][l][c.i].id;S[a][l][c.i]=x}else if(S[a][l].length>=300)return toast('300 lignes au plus');else S[a][l].push(x);toast('Enregistré')}
 function visDone(i){const v=S.mt.vis[i];if(!v)return;v.f=today();v.d=v.p?addM(v.d&&v.d>=v.f?v.d:v.f,v.p):'';save();render();toast(v.d?'Visite faite. Prochaine : '+dFr(v.d):'Visite faite')}
 const STD=['Implantation et traçage','Saignées, conduits et boîtes','Prise de terre et liaisons équipotentielles','Tirage des câbles','Pose et câblage du tableau','Pose des prises, interrupteurs et luminaires','Essais et mesures','Repérage, schéma et remise au client'];
 function demande(){const L=supply().filter(f=>f.rest>0);return L.length?`Demande de fournitures — ${S.name}\nLieu : ${S.lieu}\nDate : ${new Date().toLocaleDateString('fr-FR')}\n\n${L.map(f=>`- ${f.n} : ${fr(f.rest)} ${f.un}`).join('\n')}\n\n${issuerName()||''}`:''}
@@ -1505,7 +1505,7 @@ function fix(p){
       dem:oneOf(c.dem,Object.keys(DEM),'direct'),kd:z(c.kd,1,12),cos:z(c.cos,0.3,1),eta:z(c.eta,0.3,1)}}),
     rooms:(Array.isArray(p.rooms)?p.rooms:[]).slice(0,200).map(r=>{r=r&&typeof r==='object'?r:{};return {name:str(r.name,60)||'Pièce',e:clampI(r.e,0,etg.length-1,0),L:clampN(r.L,0,100,3),W:clampN(r.W,0,100,3),
       lum:clampI(r.lum,0,99,0),int:clampI(r.int,0,99,0),pc:clampI(r.pc,0,99,0),spe:str(r.spe,120),E:z(r.E,1,5000),F:z(r.F,10,200000),cu:z(r.cu,0.05,1.5),fm:z(r.fm,0.1,1),...(r.px!=null&&isFinite(r.px)&&isFinite(r.py)?{px:r3(clampN(r.px,-2000,2000,0)),py:r3(clampN(r.py,-2000,2000,0))}:{})}}),
-    ea:cleanEa(p.ea),dt:cleanDt(p.dt),ch:cleanWork(p.ch,'ch'),mt:cleanWork(p.mt,'mt'),tds:cleanTds(p.tds),ge:cleanGe(p.ge,cleanTds(p.tds).length),
+    ...((y=>y?{sy:y}:{})(cleanSy(p.sy))),ea:cleanEa(p.ea),dt:cleanDt(p.dt),ch:cleanWork(p.ch,'ch'),mt:cleanWork(p.mt,'mt'),tds:cleanTds(p.tds),ge:cleanGe(p.ge,cleanTds(p.tds).length),
     ctl:cleanCtl(p.ctl,Array.isArray(p.circuits)?Math.min(60,p.circuits.length):0),
     cad:cleanCad(p.cad,Array.isArray(p.circuits)?Math.min(60,p.circuits.length):0),
     grp:oneOf(p.grp,Object.keys(KG),'1'),agc:oneOf(p.agc,['B','C','D'],'C'),
@@ -1519,11 +1519,11 @@ PR=cleanPR(PR);
 function cleanProfs(o){const r={};if(o&&typeof o==='object')for(const k of Object.keys(o).slice(0,30)){const v=isPid(k)&&cleanProf(o[k]);if(v)r[k]=v}return r}
 DB.profils=cleanProfs(DB.profils);
 DB.clients=cleanClis(DB.clients);
-DB.lib=cleanLib(DB.lib);DB.bcn=DB.bcn&&/^\d{4}$/.test(DB.bcn.y)?{y:DB.bcn.y,n:clampI(DB.bcn.n,0,99999,0)}:null;
+DB.lib=cleanLib(DB.lib);DB.me=cleanMe(DB.me);if(!/^[a-z0-9]{8}$/.test(DB.dev))DB.dev=(Math.random().toString(36).slice(2,10)+'00000000').slice(0,8);if(!DB.und||!DB.list[DB.und.id]||typeof DB.und.p!=='string')DB.und=null;DB.bcn=DB.bcn&&/^\d{4}$/.test(DB.bcn.y)?{y:DB.bcn.y,n:clampI(DB.bcn.n,0,99999,0)}:null;
 DB.issuer=Object.assign({name:'',adr:'',tel:'',rccm:''},DB.issuer&&typeof DB.issuer==='object'?DB.issuer:{});
 for(const k of ['name','adr','tel','rccm'])DB.issuer[k]=str(DB.issuer[k],120);
 let S=DB.list[DB.cur];
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(KEY+'-prix',JSON.stringify(PR));return true}catch(e){if(!save.w){save.w=1;setTimeout(()=>toast('Attention : mémoire pleine, la dernière modification n\'est pas enregistrée. Exportez vos projets.'),0)}return false}}
+function save(){if(DB.me&&DB.me.n)syLater();try{localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(KEY+'-prix',JSON.stringify(PR));return true}catch(e){if(!save.w){save.w=1;setTimeout(()=>toast('Attention : mémoire pleine, la dernière modification n\'est pas enregistrée. Exportez vos projets.'),0)}return false}}
 
 /* ================= Utilitaires ================= */
 const $=id=>document.getElementById(id);
@@ -1896,13 +1896,13 @@ const ICON={
   devis:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>'
 };
 const TABS=[['accueil','Accueil'],['circuits','Circuits'],['pieces','Pièces'],['calculs','Calculs'],['schemas','Schémas'],['devis','Devis']];
-const ROUTES=['achats','docs','etudes','accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint','bord','projets','clients'];
+const ROUTES=['equipe','achats','docs','etudes','accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint','bord','projets','clients'];
 $('tabs').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</a>`).join('');
 let route='accueil',calcSeg='circuits',schSeg='unif',cxSel=0;
 const zoom={crq:1,cad:1,unif:1,face:1,plan:1,cx:1};
 function go(){
   const h=(location.hash||'').slice(1);route=ROUTES.includes(h)?h:PC.matches?'bord':'accueil';
-  const tab=['docs','projet','essais','chantier','maint','bord','projets','clients'].includes(route)?'accueil':route==='achats'?'devis':route==='etudes'?'calculs':route;
+  const tab=['equipe','docs','projet','essais','chantier','maint','bord','projets','clients'].includes(route)?'accueil':route==='achats'?'devis':route==='etudes'?'calculs':route;
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   render();window.scrollTo(0,0);
 }
@@ -2008,7 +2008,7 @@ const MENU=[['Général',[['bord','Tableau de bord','bord'],['clients','Clients'
   ['Calculs',[['calculs:branchement','Bilan de puissance','cal'],['calculs:phases','Équilibrage des phases','uni'],['calculs:circuits','Câbles et chutes de tension','cab'],['calculs:sel','Protections et sélectivité','sh'],['calculs:cc','Court-circuit','cir'],['calculs:mot','Moteurs','mot'],['calculs:ecl','Éclairage','lum'],['calculs:ter','Mise à la terre','ter'],['calculs:tableau','Tableau électrique','bord'],['calculs:ge','Groupe électrogène','mot'],['calculs:ref','Référentiel','ref']]],
   ['Études avancées',[['etudes:pfc','Énergie réactive','cal'],['etudes:qual','Qualité de l\'énergie','lum'],['etudes:tra','Transformateur','mot'],['etudes:def','Défauts, TN et IT','cir'],['etudes:fus','Fusibles','sh'],['etudes:crb','Courbes','uni'],['etudes:mot','Schémas des moteurs','mot'],['etudes:mul','Schéma multifilaire','cab']]],
   ['Plans et schémas',[['schemas:crq','Croquis, 3D et meubles','pla'],['schemas:cad','Plan CAO 2D','pla'],['schemas:unif','Schéma unifilaire','uni'],['schemas:face','Face avant et étiquettes','bord'],['schemas:plan','Schéma de position','bat'],['schemas:cx','Schéma de connexion','cab']]],
-  ['Réalisation',[['docs','Dossier technique','dev'],['devis','Devis et métrés','dev'],['achats:bib','Matériel et marques','cab'],['achats:bc','Bons de commande','dev'],['achats:bud','Budget','cal'],['chantier','Chantier','cha'],['essais','Contrôle et réception','ess'],['maint','Maintenance','mai']]]];
+  ['Réalisation',[['docs','Dossier technique','dev'],['devis','Devis et métrés','dev'],['achats:bib','Matériel et marques','cab'],['achats:bc','Bons de commande','dev'],['achats:bud','Budget','cal'],['chantier','Chantier','cha'],['equipe','Équipe','cli'],['essais','Contrôle et réception','ess'],['maint','Maintenance','mai']]]];
 const segKey=()=>route==='achats'?'achats:'+acSeg:route==='etudes'?'etudes:'+etSeg:route==='calculs'?'calculs:'+(calcSeg==='terre'?'ter':calcSeg):route==='schemas'?'schemas:'+schSeg:route;
 function sidePaint(){
   const k=segKey();$('side').innerHTML=`<div class="lg"><img src="icon-192.758a94be.png" alt="Logo MupELEC"><div><b>MupELEC™</b><small>MupGlobal SARL</small></div></div>${MENU.map(g=>`<h4>${g[0]}</h4>${g[1].map(m=>`<a href="#${m[0].split(':')[0]}" data-nav="${m[0]}"${m[0]===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${NI[m[2]]}"/></svg>${m[1]}</a>`).join('')}`).join('')}<div class="ft">${esc(licLabel())}<br>MupELEC™ ${APPV}</div>`;
@@ -2026,11 +2026,11 @@ function render(){
   const v=$('view');
   const gen={bord:'Tableau de bord',projets:'Projets',clients:'Clients'}[route];
   $('hdTitle').textContent=gen||S.name||'Projet sans nom';
-  $('hdEb').textContent=gen?'MupELEC™ · '+licLabel():{achats:'Achats et budget',docs:'Dossier et rapports',etudes:'Études avancées',accueil:'Projet ouvert',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception',chantier:'Chantier',maint:'Maintenance'}[route]+' · '+licLabel();
+  $('hdEb').textContent=gen?'MupELEC™ · '+licLabel():{equipe:'Travail en équipe',achats:'Achats et budget',docs:'Dossier et rapports',etudes:'Études avancées',accueil:'Projet ouvert',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception',chantier:'Chantier',maint:'Maintenance'}[route]+' · '+licLabel();
   const fab=$('fab');fab.hidden=!(route==='circuits'||route==='pieces');
   $('fabTxt').textContent=route==='circuits'?'Circuit':'Pièce';
   v.className='view v-'+route;sidePaint();
-  v.innerHTML=({bord:vBord,projets:vProjets,clients:vClients,achats:vAch,docs:vDocs,etudes:vEtu,accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
+  v.innerHTML=({bord:vBord,projets:vProjets,clients:vClients,equipe:vEq,achats:vAch,docs:vDocs,etudes:vEtu,accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
   if(route==='chantier')phPaint();
   if(route==='schemas'){if(schSeg==='cad')cadPaint();else if(schSeg==='crq')crqMount();else drawSchema()}
   const sg=v.querySelector('.seg [aria-pressed="true"]');if(sg){const p=sg.parentElement;p.scrollLeft=sg.offsetLeft-p.offsetLeft-(p.clientWidth-sg.offsetWidth)/2}
@@ -2468,6 +2468,7 @@ function saveSheet(){
   else if(c.kind==='p')saveProf(c.i);
   else if(c.kind==='m')ctlSave(c.k,c.i);
   else if(c.kind==='x')xSave(c);
+  else if(c.kind==='y'){if(!syApply())return}
   else if(c.kind==='a'){if(!libSave(c.i))return}
   else if(c.kind==='b')bcSave(c.i);
   else if(c.kind==='f')phSave(c.i);
@@ -2625,6 +2626,7 @@ $('view').addEventListener('click',e=>{
   if(e.target.closest('[data-tdo]')){calcSeg='tableau';location.hash='#calculs';return}
   if((b=e.target.closest('[data-tdv]'))){schTd=+b.dataset.tdv;schSeg='face';location.hash='#schemas';return}
   if((b=e.target.closest('[data-proj]'))){if(b.dataset.proj!==DB.cur){DB.cur=b.dataset.proj;S=DB.list[DB.cur];render();toast('Projet ouvert')}return}
+  if((b=e.target.closest('[data-eq]')))return eqAct(b.dataset.eq,b);
   if((b=e.target.closest('[data-lib]')))return libEdit(b.dataset.lib);
   if((b=e.target.closest('[data-bcn]')))return bcNew(b.dataset.bcn);
   if((b=e.target.closest('[data-bc]')))return bcEdit(+b.dataset.bc);
@@ -2656,7 +2658,7 @@ $('view').addEventListener('click',e=>{
     else if(a==='clinew')cliEdit();
     else if(a==='cliedit')cliEdit(cliSel);
     else if(a==='cliprj'){if(!canCreate())return;const id='p'+Date.now().toString(36),k=DB.clients[cliSel];DB.list[id]=fix(BLANK());DB.list[id].cli=cliSel;DB.list[id].name=str('Projet '+k.n,120);DB.cur=id;S=DB.list[id];location.hash='#projet';toast('Projet créé')}
-    else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';c.phase=0;c.ctl=CTL0();c.ch=WORK0('ch');c.mt=WORK0('mt');c.devis.fx=null;DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
+    else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';c.phase=0;c.ctl=CTL0();c.ch=WORK0('ch');c.mt=WORK0('mt');c.devis.fx=null;delete c.sy;DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
     else if(a==='ex'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(clone(EXAMPLE));DB.cur=id;S=DB.list[id];render();toast('Exemple ajouté')}
     else if(a==='del'){if(Object.keys(DB.list).length<2){toast('Gardez au moins un projet : créez-en un autre avant de supprimer celui-ci');return}
       arm(b,'Confirmer : supprimer « '+short(S.name,18)+' »',()=>{phDelAll(DB.cur);delete DB.list[DB.cur];DB.cur=Object.keys(DB.list)[0];S=DB.list[DB.cur];render();toast('Projet supprimé')})}
@@ -2679,7 +2681,7 @@ $('view').addEventListener('click',e=>{
     else if(a==='etqpdf')printDoc('etq');
     else if(a==='tabpdf')printDoc('tab');
     else if(a==='note')printDoc('note');
-    else if(['tech','conf','fiches','etu','bud'].includes(a))printDoc(a);
+    else if(['tech','conf','fiches','etu','bud','jr'].includes(a))printDoc(a);
     else if(a==='devispdf')printDoc('devis');
     else if(a==='share')shareReport();
     else if(a==='export')download(`MupELEC-${slug(S.name)}.json`,JSON.stringify({app:'mupglobal-elec',type:'projet',ver:1,date:new Date().toISOString(),project:S,client:cliOf(S)||undefined},null,1));
@@ -2692,6 +2694,7 @@ $('view').addEventListener('click',e=>{
 $('view').addEventListener('input',e=>{
   const t=e.target,id=t.id;
   if(id==='lr_n'||id==='lr_w'){if(id==='lr_n')LRQ.n=str(t.value,40);else LRQ.w=t.value.replace(/[^0-9+ ]/g,'').slice(0,20);licReqSync();return}
+  if(id==='eq_n'){DB.me.n=str(t.value,40).trimStart();save();return}
   if(id==='q_lib'){libQ=t.value;$('libList').innerHTML=libList();return}
   if(id==='q_cli'){cliQ=t.value;$('cliList').innerHTML=cliList();return}
   if(id==='q_prj'){prjQ=t.value;$('prjList').innerHTML=prjList();return}
@@ -2712,6 +2715,7 @@ $('view').addEventListener('input',e=>{
 });
 $('view').addEventListener('change',e=>{
   const t=e.target,id=t.id;if(t.dataset.gc){if(locked())return;const c=S.circuits[+t.dataset.gc];if(t.checked)delete c.nge;else c.nge=1;R=compute();$('geRes').innerHTML=geRes();save();return}
+  if(id==='eq_r'){DB.me.r=clampI(t.value,0,5,1);save();return}if(id==='eq_ph')return;
   if(t.dataset.ead){S.ea.dos=t.checked?1:0;save();return}
   if(t.tagName==='SELECT'&&id.startsWith('ea_')){const y=scrollY;render();scrollTo(0,y);return}
   if(id==='et_cir'||id==='et_td'||id==='et_cmd'||id==='et_rev'){if(id==='et_cir')etCir=+t.value;else if(id==='et_td')etTd=+t.value;else if(!locked()){const m=R.cs.filter(x=>x.m),c=(m.find(x=>x.i===etCir)||m[0]).c;if(id==='et_cmd'){if(t.value==='flot')c.cmd='flot';else delete c.cmd}else if(+t.value)c.rev=1;else delete c.rev}const y=scrollY;render();scrollTo(0,y);return}
@@ -2804,13 +2808,13 @@ function download(name,text,type='application/json'){
   catch(e){copy(text,'Contenu copié')}
 }
 (function(){
-  const fi=document.createElement('input');fi.type='file';fi.accept='.json,application/json';fi.id='fileIn';fi.hidden=true;document.body.appendChild(fi);
+  const fi=document.createElement('input');fi.type='file';fi.accept='.json,.txt,application/json,text/plain';fi.id='fileIn';fi.hidden=true;document.body.appendChild(fi);
   fi.addEventListener('change',()=>{
     const f=fi.files&&fi.files[0];if(!f)return;const rd=new FileReader();
     rd.onload=()=>{
       try{
-        const o=JSON.parse(rd.result);let n=0,last=null;if(o&&o.type==='photos'){phImport(o);fi.value='';return}
-        const addP=p=>{if(!p||!Array.isArray(p.circuits))return;const id='p'+Date.now().toString(36)+(n++);DB.list[id]=fix(p);last=id};
+        const o=JSON.parse(rd.result);let n=0,last=null;if(o&&o.type==='equipe'){fi.value='';syRecv(o);return}if(o&&o.type==='photos'){phImport(o);fi.value='';return}
+        const addP=p=>{if(!p||!Array.isArray(p.circuits))return;const id='p'+Date.now().toString(36)+(n++);DB.list[id]=fix(Object.assign({},p,{sy:null}));last=id};
         const arr=o&&o.type==='sauvegarde'&&o.list&&typeof o.list==='object'?Object.values(o.list):o&&o.project?[o.project]:o&&Array.isArray(o.circuits)?[o]:[];
         if(!arr.length)throw new Error('vide');
         if(!canCreate(arr.length)){fi.value='';return}
@@ -3148,7 +3152,7 @@ function sellOf(d){const p=priceOf(d),k=mgK();return k===1?p:Math.round(p*k*100)
 const pcL=(t,v)=>+S.devis.mg>0?t:`${t} (${fr(+v||0)} %)`;
 function cleanLib(o){const r={};if(o&&typeof o==='object')Object.keys(o).slice(0,2000).forEach(k=>{const a=o[k];if(!/^a[a-z0-9]{3,24}$/.test(k)||!a||typeof a!=='object')return;const d=str(a.d,120).trim();if(!d)return;r[k]={d,m:str(a.m,60),r:str(a.r,60),f:str(a.f,80),p:clampN(a.p,0,1e7,0),u:str(a.u,12),t:isoOk(String(a.t||'')),n:str(a.n,200),on:a.on?1:0}});return r}
 function cleanFx(o){if(!o||typeof o!=='object')return null;const r={d:isoOk(String(o.d||''))};['ht','ttc','tva','cost','mo','frs'].forEach(k=>r[k]=clampN(o[k],0,1e12,0));return r.ht>0?r:null}
-function cleanBc(l){return (Array.isArray(l)?l:[]).slice(0,200).map(b=>{b=b&&typeof b==='object'?b:{};return {no:/^BC-\d{4}-\d{3,5}$/.test(b.no)?b.no:'',d:isoOk(String(b.d||'')),f:str(b.f,80),c:str(b.c,120),l:str(b.l,120),w:isoOk(String(b.w||'')),t:str(b.t,200),s:clampI(b.s,0,3,0),L:(Array.isArray(b.L)?b.L:[]).slice(0,200).map(x=>({n:str(x&&x.n,120),k:str(x&&x.k,130),u:str(x&&x.u,12),q:clampN(x&&x.q,0,1e6,0),p:clampN(x&&x.p,0,1e7,0),r:clampN(x&&x.r,0,1e6,0)})).filter(x=>x.n)}}).filter(b=>b.no&&b.L.length)}
+function cleanBc(l){return (Array.isArray(l)?l:[]).slice(0,200).map(b=>{b=b&&typeof b==='object'?b:{};return {...(/^r[a-z0-9]{6,20}$/.test(b.id)?{id:b.id}:{}),no:/^BC-\d{4}-\d{3,5}(-[A-Z0-9]{2})?$/.test(b.no)?b.no:'',d:isoOk(String(b.d||'')),f:str(b.f,80),c:str(b.c,120),l:str(b.l,120),w:isoOk(String(b.w||'')),t:str(b.t,200),s:clampI(b.s,0,3,0),L:(Array.isArray(b.L)?b.L:[]).slice(0,200).map(x=>({n:str(x&&x.n,120),k:str(x&&x.k,130),u:str(x&&x.u,12),q:clampN(x&&x.q,0,1e6,0),p:clampN(x&&x.p,0,1e7,0),r:clampN(x&&x.r,0,1e6,0)})).filter(x=>x.n)}}).filter(b=>b.no&&b.L.length)}
 const libL=()=>Object.entries(DB.lib).sort((a,b)=>a[1].d.localeCompare(b[1].d,'fr')||a[1].m.localeCompare(b[1].m,'fr'));
 const libOn=d=>{for(const k in DB.lib)if(DB.lib[k].on&&DB.lib[k].d===d)return DB.lib[k];return null};
 const libT=a=>a?[a.m,a.r].filter(Boolean).join(' '):'';
@@ -3175,10 +3179,10 @@ function libImport(txt){const L=csvRows(txt),N=s=>s.normalize('NFD').replace(/[\
   L.forEach(r=>{const d=g(r,'d'),p=csvN(g(r,'p')),m=g(r,'m'),rf=g(r,'r');if(!d||(!p&&!m&&!rf)){vide++;return}const a=Object.values(cleanLib({aaaa:{d,m,r:rf,f:g(r,'f'),p,u:g(r,'u'),t:csvD(g(r,'t'))||(p?today():''),n:g(r,'n'),on:/^(o|y|1|x)/i.test(g(r,'on'))}}))[0];if(!a)return;const k=Object.keys(DB.lib).find(j=>{const b=DB.lib[j];return b.d===a.d&&b.m.toLowerCase()===a.m.toLowerCase()&&b.r.toLowerCase()===a.r.toLowerCase()});if(k)maj++;else if(Object.keys(DB.lib).length>=2000)return;else add++;libSet(k||'a'+Date.now().toString(36)+(add+maj).toString(36)+'z',a)});return {add,maj,vide}}
 /* ---- bons de commande ---- */
 const BCS=[['warn','Brouillon'],['warn','Envoyé'],['ok','Reçu'],['bad','Annulé']],bcT=b=>b.L.reduce((a,x)=>a+x.q*x.p,0);
-function bcNo(){const y=today().slice(0,4);let n=DB.bcn&&DB.bcn.y===y?DB.bcn.n:0;Object.values(DB.list).forEach(p=>(p.ch.bc||[]).forEach(b=>{if(b.no.slice(3,7)===y)n=Math.max(n,+b.no.slice(8))}));DB.bcn={y,n:n+1};return `BC-${y}-${String(n+1).padStart(3,'0')}`}
+function bcNo(){const y=today().slice(0,4);let n=DB.bcn&&DB.bcn.y===y?DB.bcn.n:0;Object.values(DB.list).forEach(p=>(p.ch.bc||[]).forEach(b=>{if(b.no.slice(3,7)===y)n=Math.max(n,+b.no.split('-')[2])}));DB.bcn={y,n:n+1};return `BC-${y}-${String(n+1).padStart(3,'0')}${S.sy?'-'+DB.dev.slice(0,2).toUpperCase():''}`}
 function bcNeed(){const p={};S.ch.bc.forEach(b=>{if(b.s<2)b.L.forEach(x=>p[x.n]=(p[x.n]||0)+Math.max(0,x.q-x.r))});const G={};buildBom(R).forEach(b=>{const q=r3(b[1]-((S.ch.f[b[0]]||{}).r||0)-(p[b[0]]||0));if(q>0){const a=libOn(b[0]),f=a?a.f:'';(G[f]=G[f]||[]).push({n:b[0],k:libT(a),u:b[2],q,p:priceOf(b[0]),r:0})}});return G}
 function vBc(){const G=R.cs.length?bcNeed():{},K=Object.keys(G).sort((a,b)=>!a-!b||a.localeCompare(b,'fr')),dv=esc(S.devis.dev);
-  return `<div class="card"><h2>Reste à commander</h2><p class="sub" style="margin-bottom:10px">Quantités du devis, moins ce qui est reçu ou déjà en commande.</p>${K.length?K.map(f=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><span><b>${f?esc(f):'Sans fournisseur'}</b><br><span class="sub" style="margin:0">${G[f].length} article${G[f].length>1?'s':''} · ${fr(G[f].reduce((a,x)=>a+x.q*x.p,0),2)} ${dv}</span></span><button type="button" class="sm" data-bcn="${esc(f)}">Créer le bon</button></div>`).join(''):'<p class="note" style="margin:0">Rien à commander.</p>'}${K.includes('')?'<p class="note" style="margin-top:8px">Pour trier par fournisseur, renseignez la bibliothèque de matériel.</p>':''}</div>
+  return `${S.sy&&S.sy.lim?'<ul class="alerts"><li class="warn">Copie de chantier : les bons créés au bureau ne sont pas visibles ici. Vérifiez avec le bureau avant de commander.</li></ul>':''}<div class="card"><h2>Reste à commander</h2><p class="sub" style="margin-bottom:10px">Quantités du devis, moins ce qui est reçu ou déjà en commande.</p>${K.length?K.map(f=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><span><b>${f?esc(f):'Sans fournisseur'}</b><br><span class="sub" style="margin:0">${G[f].length} article${G[f].length>1?'s':''} · ${fr(G[f].reduce((a,x)=>a+x.q*x.p,0),2)} ${dv}</span></span><button type="button" class="sm" data-bcn="${esc(f)}">Créer le bon</button></div>`).join(''):'<p class="note" style="margin:0">Rien à commander.</p>'}${K.includes('')?'<p class="note" style="margin-top:8px">Pour trier par fournisseur, renseignez la bibliothèque de matériel.</p>':''}</div>
   <div class="row"><h2>Bons de commande</h2></div>${S.ch.bc.length?`<div class="list">${S.ch.bc.map((b,i)=>[b,i]).reverse().map(([b,i])=>`<button class="item" type="button" data-bc="${i}"><span class="num">${i+1}</span><span style="min-width:0"><b>${b.no}</b><small>${esc(b.f||'Fournisseur à préciser')} · ${dFr(b.d)} · ${fr(bcT(b),2)} ${dv}</small></span><span class="side">${pl(...(b.s===1&&b.w&&b.w<today()?['bad','En retard']:b.s===1&&b.L.some(x=>x.r)?['warn','Reçu en partie']:BCS[b.s]))}</span></button>`).join('')}</div>`:'<p class="note">Aucun bon de commande.</p>'}`}
 function bcNew(f){if(locked())return openLic(LOCKMSG);if(S.ch.bc.length>=200)return toast('200 bons au plus par projet');const L=bcNeed()[f];if(!L)return;const o=Object.values(DB.list).flatMap(p=>p.ch.bc||[]).filter(b=>b.f===f&&f).pop();S.ch.bc.push({no:bcNo(),d:today(),f,c:o?o.c:'',l:S.lieu,w:'',t:o?o.t:'',s:0,L});save();render();bcEdit(S.ch.bc.length-1)}
 function bcEdit(i){if(locked())return openLic(LOCKMSG);const b=S.ch.bc[i];if(!b)return;const rc=b.s===1||b.s===2;
@@ -3193,7 +3197,7 @@ const BPO=['Matériel','Main-d\'œuvre','Transport et petites fournitures','Autr
 const budR=g=>[['Devis hors taxes',fr(g.q.ht,2)],['Coûts prévus',fr(g.cp,2)],['Résultat prévu',`<b>${fr(g.q.ht-g.cp,2)}</b>`+(g.q.ht?`, soit ${fr((g.q.ht-g.cp)/g.q.ht*100,1)} % du devis`:'')],['Travaux supplémentaires acceptés',fr(g.sup,2)],['Commandes envoyées et reçues',fr(g.cm,2)],['Dépensé à ce jour',fr(g.dp,2)],['Reste avant d\'atteindre les coûts prévus',`<b>${fr(g.cp-g.dp,2)}</b>`],['Encaissé à ce jour',fr(g.en,2)],['Reste à encaisser, TTC',fr(g.du,2)],['Trésorerie du chantier',`encaissé − dépensé = <b>${fr(g.en-g.dp,2)}</b>`]];
 const budT=g=>({h:['Poste','Prévu','Dépensé','Écart'],r:BPO.map((n,i)=>[n,fr(g.P[i],2),fr(g.D[i],2),`${g.P[i]-g.D[i]<-.005?'<b>':''}${fr(g.P[i]-g.D[i],2)}${g.P[i]-g.D[i]<-.005?'</b> dépassé':''}`])});
 function vBud(){const g=budG(),dv=S.devis.dev,ov=g.cp>0&&g.dp>g.cp,chg=g.fx&&Math.abs(g.t.ht-g.q.ht)>.01;
-  return `<div class="card"><div class="row"><h2>Budget du chantier</h2>${g.fx?pl('ok','Devis figé'):pl('warn','Devis non figé')}</div><p class="sub" style="margin-bottom:10px">Montants en ${esc(dv)}. Document interne, jamais joint au devis.</p><div class="bar" style="margin-bottom:10px"><div style="width:${g.cp?Math.min(100,g.dp/g.cp*100):0}%;background:var(--${ov?'bad':'ok'})"></div></div><dl class="dl dg">${budR(g).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>
+  return `${S.sy&&S.sy.lim?'<ul class="alerts"><li class="warn">Copie de chantier : le devis et les dépenses du bureau ne sont pas ici. Ce budget est incomplet.</li></ul>':''}<div class="card"><div class="row"><h2>Budget du chantier</h2>${g.fx?pl('ok','Devis figé'):pl('warn','Devis non figé')}</div><p class="sub" style="margin-bottom:10px">Montants en ${esc(dv)}. Document interne, jamais joint au devis.</p><div class="bar" style="margin-bottom:10px"><div style="width:${g.cp?Math.min(100,g.dp/g.cp*100):0}%;background:var(--${ov?'bad':'ok'})"></div></div><dl class="dl dg">${budR(g).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>
     ${ov?'<ul class="alerts" style="margin-top:10px"><li class="bad">Les dépenses dépassent les coûts prévus.</li></ul>':''}<div class="btns grow" style="margin-top:12px"><button type="button" data-ac="fx">${g.fx?'Figer de nouveau le devis actuel':'Figer le devis accepté'}</button>${g.fx?'<button type="button" data-ac="fx0">Ne plus figer</button>':''}</div><p class="note" style="margin-top:8px">${g.fx?`Devis figé le ${dFr(g.q.d)}.${chg?` Le devis actuel est maintenant de ${fr(g.t.ht,2)} hors taxes.`:''}`:'Figez le devis quand le client l\'accepte : le budget ne bougera plus si l\'étude change.'}</p></div>
   <div class="card bud-t">${eTb(budT(g))}</div>
   ${secX('dep','Dépenses',S.ch.dep.map((d,i)=>rowB('dep',i,d.s,[dFr(d.d),BPO[d.g],d.q].filter(Boolean).join(' · '),`<b>${fr(d.m,2)}</b>`)),'Aucune dépense.')}
@@ -3224,6 +3228,78 @@ const phPr=()=>PH.id===DB.cur&&PH.l.length?`<h2>6. Photos</h2><div class="ph-g">
 function acAct(a,b){if(a==='mod')return download(`MupELEC-materiel-${today()}.csv`,libCsv(),'text/csv;charset=utf-8');if(a==='phx')return PH.l.length?download(`MupELEC-photos-${slug(S.name)}.json`,JSON.stringify({app:'mupglobal-elec',type:'photos',projet:S.name,photos:PH.l.map(x=>({d:x.d,k:x.k,t:x.t,u:x.u}))})):toast('Aucune photo à sauvegarder');
   if(locked())return openLic(LOCKMSG);if(a==='imp')$('libIn').click();else if(a==='ph')$('phIn').click();else if(a==='fx0')arm(b,'Confirmer : suivre le devis actuel',()=>{S.devis.fx=null;render()});else if(a==='fx'){const go=()=>{const t=totals(buildBom(R));if(!(t.ht>0))return toast('Devis vide');S.devis.fx=cleanFx(Object.assign({d:today()},t));render();toast('Devis figé comme budget')};if(S.devis.fx)arm(b,'Confirmer : remplacer le budget',go);else go()}}
 
+
+/* ================= Travail en équipe, sans serveur =================
+   Un projet circule par fichier. Chaque partie porte un compteur par appareil : on sait ainsi, sans se fier à l'heure des téléphones,
+   si une version suit l'autre ou si deux personnes ont changé la même chose chacune de leur côté. */
+const SYL={ch:['tasks','jour','ano','sup','dep','enc','bc'],mt:['vis','pan']},SYMD=['sup','dep','enc','bc'],ROL=['Direction','Ingénieur','Technicien','Chef de chantier','Comptable','Autre'];
+const SYN={etu:'Étude : circuits, pièces et plan',adm:'Nom, lieu, client et étape',doc:'Dossier et études avancées',dev:'Réglages du devis','ch.h':'Chef et dates du chantier','mt.h':'Garantie et contact','ctl.h':'Réception : responsable et réserves'};
+const SYR={tasks:'Tâche',jour:'Journal',ano:'Anomalie',sup:'Travail supplémentaire',dep:'Dépense',enc:'Paiement du client',bc:'Bon de commande',vis:'Visite',pan:'Panne'};
+function cleanMe(o){o=o&&typeof o==='object'?o:{};return {n:str(o.n,40),r:clampI(o.r,0,5,1)}}
+const syKey=k=>typeof k==='string'&&k.length<170&&/^(etu|adm|doc|dev|(ch|mt|ctl)\.)/.test(k);
+function cleanSy(o){if(!o||typeof o!=='object'||!/^u[a-z0-9]{8,24}$/.test(o.u))return null;const r={u:o.u,lim:o.lim?1:0,v:{},h:{},j:[]},V=o.v&&typeof o.v==='object'?o.v:{},H=o.h&&typeof o.h==='object'?o.h:{};Object.keys(V).slice(0,6000).forEach(k=>{if(!syKey(k)||!V[k]||typeof V[k]!=='object')return;const c={};Object.keys(V[k]).slice(0,40).forEach(d=>{const n=clampI(V[k][d],0,1e7,0);if(/^[a-z0-9]{4,12}$/.test(d)&&n)c[d]=n});r.v[k]=c;r.h[k]=H[k]?str(H[k],14):0});
+  r.j=(Array.isArray(o.j)?o.j:[]).slice(-300).map(x=>({t:/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x&&x.t)?x.t:'',w:str(x&&x.w,40),r:clampI(x&&x.r,0,5,5),a:str(x&&x.a,160),k:syKey(x&&x.k)?x.k:''})).filter(x=>x.t&&x.a);return r}
+const syHash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const ADM=['name','lieu','auteur','phase','cli'],DOC=['dt','ea'],NOE=[...ADM,...DOC,'devis','ch','mt','ctl','sy'];
+/* Découpe un projet contrôlé par fix() en parties indépendantes */
+function syUnits(p){const U={},pick=l=>Object.fromEntries(l.map(k=>[k,p[k]]));U.etu=Object.fromEntries(Object.entries(p).filter(([k])=>!NOE.includes(k)));U.adm=pick(ADM);U.doc=pick(DOC);if(!(p.sy&&p.sy.lim))U.dev=p.devis;
+  const q=p.ctl,{v,g,c,d,...h}=q;U['ctl.h']=h;[['v',v],['g',g],['c',c],['d',d]].forEach(([n,m])=>Object.keys(m).forEach(k=>U[`ctl.${n}.${k}`]=m[k]));
+  U['ch.h']={chef:p.ch.chef,deb:p.ch.deb,fin:p.ch.fin};Object.keys(p.ch.f).forEach(k=>U['ch.f.'+k]=p.ch.f[k]);U['mt.h']={ms:p.mt.ms,gar:p.mt.gar,ct:p.mt.ct,tel:p.mt.tel};
+  for(const g in SYL)SYL[g].forEach(l=>p[g][l].forEach(x=>{if(x.id)U[`${g}.${l}#${x.id}`]=x}));return U}
+function sySet(p,k,v){if(k==='etu')Object.assign(p,v);else if(k==='adm'||k==='doc')Object.assign(p,v);else if(k==='dev')p.devis=v;else if(k==='ctl.h')Object.assign(p.ctl,v);else if(k==='ch.h')Object.assign(p.ch,v);else if(k==='mt.h')Object.assign(p.mt,v);
+  else if(k.startsWith('ctl.')||k.startsWith('ch.f.')){const [a,b]=k.split('.'),n=k.slice(a.length+b.length+2);if(v===undefined)delete p[a][b][n];else p[a][b][n]=v}
+  else{const m=k.match(/^(ch|mt)\.(\w+)#(.+)$/);if(!m||!SYL[m[1]].includes(m[2]))return;const L=p[m[1]][m[2]],i=L.findIndex(x=>x.id===m[3]);if(v===undefined){if(i>=0)L.splice(i,1)}else if(i>=0)L[i]=v;else L.push(v)}}
+function syLab(k,v){if(SYN[k])return SYN[k];let m;if((m=k.match(/^(ch|mt)\.(\w+)#/)))return `${SYR[m[2]]||'Ligne'}${v?' : '+short(v.no||v[mainF[{tasks:'task'}[m[2]]||m[2]]]||v.n||v.s||'',60):''}`;if(k.startsWith('ch.f.'))return 'Fourniture : '+short(k.slice(5),60);if((m=k.match(/^ctl\.c\.(\d+)/)))return 'Essais du circuit '+pad2(+m[1]+1);if((m=k.match(/^ctl\.d\.(.+)/)))return 'Essais du différentiel '+m[1];if(k.startsWith('ctl.g.'))return {terre:'Mesure de terre',ph:'Ordre des phases',agcp:'Essai du différentiel de tête',fonc:'Essai fonctionnel',icc:'Icc mesuré'}[k.slice(6)]||'Essai général';if(k.startsWith('ctl.v.'))return 'Contrôle visuel : '+((VIS.find(a=>a[0]===k.slice(6))||[])[1]||'');return k}
+const syNow=()=>{const d=new Date();return `${d.toLocaleDateString('sv-SE')}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`},syRid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function syLog(y,a,k=''){const t=syNow(),l=y.j.slice(-12).find(x=>k&&x.k===k&&x.w===DB.me.n&&x.a===a&&x.t.slice(0,13)===t.slice(0,13));if(l){l.t=t;y.j.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0)}else y.j.push({t,w:DB.me.n,r:DB.me.r,a:str(a,160),k});if(y.j.length>300)y.j=y.j.slice(-300)}
+/* Relève ce qui a changé depuis la dernière fois ; renvoie le nombre de parties changées */
+function syTouch(){if(!DB.me.n)return 0;for(const g in SYL)SYL[g].forEach(l=>S[g][l].forEach(x=>{if(!x.id)x.id=syRid()}));const neu=!S.sy;if(neu)S.sy={u:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,9),lim:0,v:{},h:{},j:[]};
+  const y=S.sy,U=syUnits(fix(JSON.parse(JSON.stringify(S)))),D=DB.dev;let n=0;const up=k=>{const c=y.v[k]=y.v[k]||{};c[D]=(c[D]||0)+1;n++};
+  for(const k in U){const h=syHash(JSON.stringify(U[k]));if(y.h[k]!==h){const was=y.h[k];y.h[k]=h;up(k);if(!neu)syLog(y,syLab(k,U[k])+(/#/.test(k)?was?', modifié':', ajouté':''),k)}}
+  for(const k in y.h)if(y.h[k]&&!(k in U)&&!(k==='dev'&&y.lim)){y.h[k]=0;up(k);syLog(y,syLab(k)+', supprimé',k)}
+  if(neu)syLog(y,'Suivi du projet commencé');return n}
+function syTick(){if(!DB.me.n||locked()||!S)return;try{if(syTouch()){save();if(route==='equipe'&&$('jrBox'))$('jrBox').innerHTML=jrList()}}catch(e){}}
+function syLater(){clearTimeout(syLater.t);syLater.t=setTimeout(syTick,2500)}
+const syCmp=(a,b)=>{a=a||{};b=b||{};let x=0,y=0;new Set([...Object.keys(a),...Object.keys(b)]).forEach(d=>{const p=a[d]||0,q=b[d]||0;if(p>q)x=1;if(q>p)y=1});return x&&y?'2':x?'a':y?'b':'='};
+const syJoin=(a,b)=>{const r=Object.assign({},a);for(const d in b||{})r[d]=Math.max(r[d]||0,b[d]);return r};
+/* ---- envoi ---- */
+function syPack(mode,ph){syTouch();save();const p=fix(JSON.parse(JSON.stringify(S))),lim=p.sy.lim||mode==='chantier';if(lim&&!p.sy.lim){SYMD.forEach(l=>{p.ch[l]=[]});const no=k=>k==='dev'||SYMD.some(l=>k.startsWith(`ch.${l}#`));for(const k in p.sy.v)if(no(k)){delete p.sy.v[k];delete p.sy.h[k]}p.sy.j=p.sy.j.filter(x=>!no(x.k))}
+  if(lim){p.devis=fix(BLANK()).devis;p.devis.dev=S.devis.dev}p.sy.lim=lim?1:0;const o={app:'mupglobal-elec',type:'equipe',ver:1,date:new Date().toISOString(),de:{n:DB.me.n,r:DB.me.r},mode:lim?'chantier':'complet',project:p,client:cliOf(S)||undefined};
+  if(!lim){o.prices={};buildBom(R).forEach(b=>{if(PR[b[0]]!=null)o.prices[b[0]]=PR[b[0]]})}if(ph)o.photos=PH.l.map(x=>({id:x.id,d:x.d,k:x.k,t:x.t,u:x.u}));return o}
+async function sySend(mode){if(locked())return openLic(LOCKMSG);if(!DB.me.n)return toast('Indiquez d\'abord votre nom');const ph=$('eq_ph')&&$('eq_ph').checked;if(ph&&PH.id!==DB.cur)await phLoad();const o=syPack(mode,ph),t=JSON.stringify(o),n=`MupELEC-equipe-${slug(S.name)}.txt`;syLog(S.sy,o.mode==='complet'?'Projet complet envoyé':'Copie de chantier envoyée');save();if($('jrBox'))$('jrBox').innerHTML=jrList();
+  try{const f=new File([t],n,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'MupELEC : '+S.name});return}}catch(e){if(e&&e.name==='AbortError')return}download(n,t,'text/plain;charset=utf-8')}
+/* ---- réception ---- */
+let syIn=null;
+function syRecv(o){if(locked())return openLic(LOCKMSG);if(!DB.me.n){location.hash='#equipe';return toast('Indiquez d\'abord votre nom dans Équipe, puis ouvrez de nouveau le fichier')}
+  const p=o&&o.project&&Array.isArray(o.project.circuits)?fix(o.project):null;if(!p||!p.sy)return toast('Fichier d\'équipe non valable');const de=cleanMe(o.de),id=Object.keys(DB.list).find(k=>DB.list[k].sy&&DB.list[k].sy.u===p.sy.u);
+  const ph=(Array.isArray(o.photos)?o.photos:[]).filter(phOk).slice(0,200),cl=p.cli&&o.client?cleanCli(o.client):null,pr=o.mode==='complet'?cleanPR(o.prices):{};
+  const extra=()=>{if(cl&&cl.n.trim()&&!DB.clients[p.cli])DB.clients[p.cli]=cl;let n=0;for(const k in pr)if(PR[k]==null)PR[k]=pr[k];else if(Math.abs(PR[k]-pr[k])>1e-9)n++;if(ph.length)syPh(ph);return n};
+  if(!id){if(!canCreate())return;const k='p'+Date.now().toString(36);DB.list[k]=p;DB.cur=k;S=p;const n=extra();syTouch();syLog(S.sy,'Projet reçu de '+(de.n||'un collègue'));save();location.hash='#equipe';render();return toast('Projet de '+(de.n||'votre collègue')+' ajouté'+(n?`. ${n} prix diffèrent des vôtres`:''))}
+  DB.cur=id;S=DB.list[id];R=compute();syTouch();save();const A=syUnits(fix(JSON.parse(JSON.stringify(S)))),B=syUnits(p),get=[],conf=[],join=[];let mine=0;
+  for(const k in p.sy.v){const c=syCmp(S.sy.v[k],p.sy.v[k]),a=A[k],b=B[k],same=JSON.stringify(a)===JSON.stringify(b);if(k==='dev'&&p.sy.lim)continue;if(same){join.push(k);continue}if(c==='b')get.push(k);else if(c==='a'||c==='=')mine++;else conf.push(k)}for(const k in S.sy.v)if(!(k in p.sy.v))mine++;
+  syIn={id,p,A,B,get,conf,join,de,extra,ph:ph.length};const nom=esc(de.n||'Collègue'),lst=l=>`<ul style="margin:6px 0 0;padding-left:18px">${l.slice(0,12).map(k=>`<li>${esc(syLab(k,B[k]||A[k]))}${B[k]===undefined?', supprimé':''}</li>`).join('')}${l.length>12?`<li>et ${l.length-12} autres</li>`:''}</ul>`;
+  openSheet('Fusionner avec '+(de.n||'un collègue'),`<p style="margin:0"><b>${esc(S.name)}</b><br><span class="sub">Envoyé par ${nom}, ${ROL[de.r].toLowerCase()}, le ${o.date&&!isNaN(new Date(o.date))?new Date(o.date).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'(date inconnue)'}</span></p>
+    <div class="card" style="margin-top:12px"><b>${get.length} changement${get.length>1?'s':''} à recevoir</b>${get.length?lst(get):''}${ph.length?`<p class="note">${ph.length} photo${ph.length>1?'s':''} dans le fichier.</p>`:''}${mine?'<p class="note">Vos propres changements sont gardés.</p>':''}</div>
+    ${conf.length?`<h3 style="margin-top:14px">À départager : ${conf.length}</h3><p class="note">Vous avez tous les deux changé ces parties. Choisissez la version à garder.</p><div class="fgrid">${conf.map((k,i)=>sel('sy'+i,esc(syLab(k,A[k]||B[k])),'',[['','Choisir…'],['a',A[k]===undefined?'La mienne : supprimé':`La mienne${syDet(k,A[k])}`],['b',B[k]===undefined?`Celle de ${nom} : supprimé`:`Celle de ${nom}${syDet(k,B[k])}`]],'full')).join('')}</div>`:''}${!get.length&&!conf.length&&!ph.length?'<p class="note" style="margin-top:10px">Votre projet contient déjà tout ce fichier.</p>':''}`,`<span class="sp"></span><button type="button" data-sh="cancel">Annuler</button><button type="button" class="primary" data-sh="save">Fusionner</button>`,{kind:'y'})}
+function syDet(k,v){let t='';if(k==='etu')t=`${v.circuits.length} circuits, ${v.rooms.length} pièces`;else if(k==='dev')t=`marge ${fr(v.mg)} %, main-d'œuvre ${fr(v.mo)} %`;else if(k==='adm')t=`${v.name}, ${PHASES[v.phase][0]}`;else if(k.startsWith('ch.f.'))t=`reçu ${fr(v.r)}, utilisé ${fr(v.u)}`;else if(v&&v.p!=null&&k.includes('tasks'))t=fr(v.p)+' %';else if(v&&v.m!=null&&typeof v.m==='number')t=fr(v.m,2);else if(v&&v.L)t=`${BCS[v.s][1]}, ${fr(bcT(v),2)}`;else if(v&&(v.date||v.d))t='du '+dFr(v.date||v.d);return t?' : '+esc(t):''}
+function syApply(){const q=syIn;if(!q||!DB.list[q.id])return true;const ch=q.conf.map((k,i)=>$('sy'+i).value);if(ch.includes('')){toast('Choisissez une version pour chaque ligne');return false}S=DB.list[q.id];DB.cur=q.id;const bak=JSON.stringify(S),n=fix(JSON.parse(bak)),y=n.sy,V=q.p.sy.v;if(!q.p.sy.lim)y.lim=0;
+  const take=k=>{sySet(n,k,q.B[k]===undefined?undefined:JSON.parse(JSON.stringify(q.B[k])));y.h[k]=q.B[k]===undefined?0:syHash(JSON.stringify(q.B[k]));y.v[k]=syJoin(y.v[k],V[k])};q.join.forEach(k=>{y.v[k]=syJoin(y.v[k],V[k]);if(!(k in y.h))y.h[k]=q.B[k]===undefined?0:syHash(JSON.stringify(q.B[k]))});q.get.forEach(take);
+  q.conf.forEach((k,i)=>{if(ch[i]==='b')take(k);else y.v[k]=syJoin(y.v[k],V[k]);y.v[k][DB.dev]=(y.v[k][DB.dev]||0)+1});
+  const J=new Map();[...y.j,...q.p.sy.j].forEach(x=>J.set([x.t,x.w,x.a].join('|'),x));y.j=[...J.values()].sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0).slice(-299);syLog(y,`Fusion avec ${q.de.n||'un collègue'} : ${q.get.length} reçu${q.get.length>1?'s':''}, ${q.conf.length} départagé${q.conf.length>1?'s':''}`);
+  S=DB.list[q.id]=fix(JSON.parse(JSON.stringify(n)));DB.und=bak.length<1.5e6?{id:q.id,p:bak}:null;cad.undo=[];cad.redo=[];crq.undo=[];const d=q.extra();syIn=null;toast(`Projet fusionné${d?`. ${d} prix diffèrent des vôtres, les vôtres sont gardés`:''}`);return true}
+function syUndo(){const u=DB.und;if(!u||!DB.list[u.id])return;const now=DB.list[u.id].sy,p=fix(JSON.parse(u.p));/* la version rétablie suit la fusion : ses compteurs passent devant */const U=syUnits(p),y=p.sy;for(const k in now.v){const h=U[k]===undefined?0:syHash(JSON.stringify(U[k]));if(h!==now.h[k]){y.v[k]=syJoin(y.v[k],now.v[k]);y.v[k][DB.dev]=(y.v[k][DB.dev]||0)+1}else y.v[k]=now.v[k];y.h[k]=h}y.j=now.j;DB.list[u.id]=p;DB.cur=u.id;S=p;DB.und=null;syLog(y,'Dernière fusion annulée');render();toast('Fusion annulée')}
+function syPh(l){const p=DB.cur;phAll(p).then(h=>{const s=new Set(h.map(x=>x.id)),L=l.map(x=>Object.assign(phClean(x,p),/^f[a-z0-9]{6,30}$/.test(x.id)?{id:x.id}:{})).filter(x=>!s.has(x.id)).slice(0,Math.max(0,200-h.length));return L.length?phTx('readwrite',t=>{L.forEach(x=>t.add(x))}):0}).then(()=>{PH.id=null;phPaint()}).catch(()=>toast('Photos non enregistrées'))}
+/* ---- écran ---- */
+const jrRow=x=>`${dFr(x.t.slice(0,10))} ${x.t.slice(11)}`;
+function jrList(){const L=S.sy?[...S.sy.j].reverse():[];return L.length?`<div>${L.slice(0,80).map(x=>`<p style="margin:0;padding:9px 0;border-top:1px solid var(--line)"><b style="font-weight:600">${esc(x.a)}</b><br><span class="sub" style="margin:0">${esc(x.w)}, ${ROL[x.r].toLowerCase()} · ${jrRow(x)}</span></p>`).join('')}</div>`:'<p class="note" style="margin:0">Aucune activité enregistrée.</p>'}
+function vEq(){const m=DB.me,li=S.sy&&S.sy.lim;return `<div class="card"><h2>Moi</h2><p class="sub" style="margin-bottom:12px">Votre nom signe vos changements dans le journal du projet.</p><div class="fgrid">${fld('eq_n','Nom',m.n,'text')}${sel('eq_r','Fonction',m.r,ROL.map((r,i)=>[i,r]))}</div></div>
+  <div class="card"><div class="row"><h2>Envoyer ce projet</h2>${li?pl('warn','Copie de chantier'):''}</div><p class="sub" style="margin-bottom:12px">${li?'Vous avez une copie sans les prix du bureau. Renvoyez vos changements au bureau.':'Par WhatsApp, e-mail ou tout autre moyen. Votre collègue l\'ouvre avec « Recevoir un fichier ».'}</p><label style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="eq_ph" style="width:22px;height:22px;min-height:0"><span>Joindre les photos du chantier</span></label><div class="btns grow">${li?'<button type="button" class="primary" data-eq="chantier">Envoyer mes changements</button>':'<button type="button" class="primary" data-eq="chantier">Copie de chantier, sans prix</button><button type="button" data-eq="complet">Projet complet, avec prix</button>'}</div>${li?'':'<p class="note" style="margin-top:10px">La copie de chantier ne contient ni devis, ni marge, ni dépenses, ni bons de commande, ni travaux supplémentaires.</p>'}</div>
+  <div class="card"><h2>Recevoir un fichier</h2><p class="sub" style="margin-bottom:12px">Enregistrez d'abord le fichier reçu, puis choisissez-le ici. Vous voyez les changements avant de les accepter.</p><div class="btns grow"><button type="button" class="primary" data-eq="in">Choisir le fichier</button>${DB.und&&DB.list[DB.und.id]?'<button type="button" data-eq="undo">Annuler la dernière fusion</button>':''}</div></div>
+  <div class="card"><h2 style="margin-bottom:10px">Journal du projet</h2><div id="jrBox">${jrList()}</div>${S.sy&&S.sy.j.length?'<button type="button" data-act="jr" style="width:100%;margin-top:10px">Journal (PDF)</button>':''}</div>
+  <p class="note">Le fichier n'est pas chiffré : envoyez-le seulement à des personnes de confiance. Le nom affiché est celui que chacun a saisi, il ne prouve pas son identité.</p>`}
+function jrHTML(){return docHead('Journal du projet','JP')+tb(['Date','Nom','Fonction','Changement'],(S.sy?S.sy.j:[]).map(x=>[jrRow(x),esc(x.w),ROL[x.r],esc(x.a)]),'Aucune activité enregistrée.')+`<p class="pr-mut">Les 300 dernières lignes sont gardées. Les noms sont ceux saisis sur chaque appareil.</p>`}
+function eqAct(a,b){if(a==='in')return $('fileIn').click();if(a==='undo')return arm(b,'Confirmer : annuler la fusion',syUndo);return sySend(a)}
+
 function printDoc(kind,arg){
   if(kind==='ch'&&PH.id!==DB.cur){phLoad().then(()=>printDoc('ch'));return}
   R=compute();
@@ -3231,8 +3307,8 @@ function printDoc(kind,arg){
   if(['note','tech','conf','fiches','etu'].includes(kind)&&R.horsDomaine.length){toast('Étude hors du domaine du logiciel : ce document n\'est pas imprimé');return}
   if(['conf','fiches','etu'].includes(kind)&&!R.cs.length){toast('Ajoutez d\'abord des circuits');return}
   let el=$('print');if(!el){el=document.createElement('div');el.id='print';document.body.appendChild(el)}
-  el.innerHTML=kind==='bc'?bcHTML(arg):kind==='bud'?budHTML():kind==='etu'?etuHTML():kind==='tech'?techHTML():kind==='conf'?confHTML():kind==='fiches'?fichesHTML(arg):kind==='devis'?devisHTML():kind==='plan'?planHTML():kind==='dos'||kind==='cote'?dosHTML(kind==='cote'):kind==='pv'?pvHTML():kind==='ch'?chHTML():kind==='mt'?mtHTML():kind==='etq'?etqHTML():kind==='tab'?tabHTML():noteHTML();
-  const old=document.title;document.title=(kind==='bc'?'Bon de commande '+S.ch.bc[arg].no+' ':kind==='bud'?'Budget ':kind==='etu'?'Études avancées ':kind==='tech'?'Dossier technique ':kind==='conf'?'Rapport de conformité ':kind==='fiches'?'Fiches circuits ':kind==='devis'?'Devis ':kind==='plan'?'Plan électrique ':kind==='dos'?'Dossier électrique A3 ':kind==='cote'?'Plan coté ':kind==='pv'?'PV de réception ':kind==='ch'?'Rapport de chantier ':kind==='mt'?'Carnet de maintenance ':kind==='etq'?'Étiquettes ':kind==='tab'?'Dossier tableau ':'Note de calcul ')+S.name;
+  el.innerHTML=kind==='jr'?jrHTML():kind==='bc'?bcHTML(arg):kind==='bud'?budHTML():kind==='etu'?etuHTML():kind==='tech'?techHTML():kind==='conf'?confHTML():kind==='fiches'?fichesHTML(arg):kind==='devis'?devisHTML():kind==='plan'?planHTML():kind==='dos'||kind==='cote'?dosHTML(kind==='cote'):kind==='pv'?pvHTML():kind==='ch'?chHTML():kind==='mt'?mtHTML():kind==='etq'?etqHTML():kind==='tab'?tabHTML():noteHTML();
+  const old=document.title;document.title=(kind==='jr'?'Journal ':kind==='bc'?'Bon de commande '+S.ch.bc[arg].no+' ':kind==='bud'?'Budget ':kind==='etu'?'Études avancées ':kind==='tech'?'Dossier technique ':kind==='conf'?'Rapport de conformité ':kind==='fiches'?'Fiches circuits ':kind==='devis'?'Devis ':kind==='plan'?'Plan électrique ':kind==='dos'?'Dossier électrique A3 ':kind==='cote'?'Plan coté ':kind==='pv'?'PV de réception ':kind==='ch'?'Rapport de chantier ':kind==='mt'?'Carnet de maintenance ':kind==='etq'?'Étiquettes ':kind==='tab'?'Dossier tableau ':'Note de calcul ')+S.name;
   Promise.all([...el.querySelectorAll('.ph-g img')].map(i=>i.decode().catch(()=>0))).then(()=>setTimeout(()=>{try{window.print()}catch(e){toast('Impression indisponible sur cet appareil')}document.title=old},80));
 }
 
