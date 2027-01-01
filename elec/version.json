@@ -1,9 +1,9 @@
 {
- "build": "202701020130",
+ "build": "202701020230",
  "ver": "2.3",
  "notes": [
-  "Études avancées : énergie réactive, qualité, transformateur, défauts TN et IT, fusibles",
-  "Courbes de déclenchement, schémas des moteurs et schéma multifilaire",
-  "Dossier technique complet de 18 documents, fiches de circuit et rapport de conformité"
+  "Bibliothèque de matériel : vos marques, références, fournisseurs et prix d'achat",
+  "Marge, bons de commande par fournisseur et budget du chantier",
+  "Photos de chantier ajoutées au rapport"
  ]
 }

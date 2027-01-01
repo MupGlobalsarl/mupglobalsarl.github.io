@@ -135,7 +135,7 @@ input[type=number]{font-family:var(--f-mono);font-size:15px}
 /* Schémas */
 .schwrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);max-height:70vh;-webkit-overflow-scrolling:touch}
 .sch{display:block;max-width:none}
-.et-t{border-collapse:collapse;width:100%;font-size:13.5px}.et-t th,.et-t td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}.et-t td:nth-child(2){white-space:normal;min-width:130px}.et-t th{color:var(--muted);font-weight:600}
+.et-t{border-collapse:collapse;width:100%;font-size:13.5px}.et-t th,.et-t td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}.et-t td:nth-child(2){white-space:normal;min-width:130px}.et-t th{color:var(--muted);font-weight:600}.bud-t td,.bud-t th{padding:7px 4px!important;min-width:0!important;white-space:normal!important}.bud-t td:not(:first-child),.bud-t th:not(:first-child){text-align:right}
 .sch text{font-family:var(--f-body);fill:var(--ink);font-size:11px}
 .sch .m{fill:var(--muted)}.sch .mono{font-family:var(--f-mono)}
 .sch .ln{stroke:var(--ink);stroke-width:1.6;fill:none}
@@ -279,6 +279,7 @@ textarea#fb{width:100%;height:200px;font:12px var(--f-mono);background:var(--bg)
   #print h2.dt-t{font-size:15pt;color:#15202A;border-bottom:1.5pt solid #A9532A;padding-bottom:3pt;margin:16pt 0 8pt;display:flex;gap:8pt}.dt-t span{color:#A9532A}.dt-n>h2.dt-t,.dt-l>h2.dt-t{margin-top:0!important}#print h3{font:700 11pt "Archivo",Arial,sans-serif;margin:10pt 0 4pt;break-after:avoid;text-transform:none;letter-spacing:0;color:#15202A}
   .dt-co{font:800 20pt "Archivo",Arial,sans-serif}.dt-ti{margin:48mm 0 16mm;font:800 30pt/1.15 "Archivo",Arial,sans-serif}.dt-ti small{display:block;font:700 12pt "Archivo",Arial,sans-serif;color:#A9532A!important;margin-bottom:6pt}.dt-ti div{font-size:17pt;font-weight:600;margin-top:8pt}.dt-w{margin-top:auto!important;border-top:1pt solid #C9D2DA;padding-top:6pt}
   .et-k{break-inside:avoid}.et-k>svg{max-height:128mm}.et-2{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.et-2 svg{max-height:118mm}#print .et-k .legend{display:flex;gap:10pt;font-size:9pt}
+  .ph-g{display:grid;grid-template-columns:1fr 1fr;gap:5mm}.ph-g figure{margin:0;break-inside:avoid}.ph-g img{width:100%;height:62mm;object-fit:contain;background:#F3F6F8}.ph-g figcaption{font-size:9pt;margin-top:1mm}
   .dt-f{break-inside:avoid;margin-bottom:5pt}#print .dt-f td,#print .dt-f th{padding:1.3pt 4pt!important;font-size:8.9pt;line-height:1.22}#print .dt-f p{font-size:8.6pt;margin:3pt 0}#print .dt-f h3{margin:0 0 3pt;padding-top:6pt}#print .dt-l svg{max-height:152mm!important}.dt-c{border:1.5pt solid #A86A10;padding:7pt 9pt;margin:8pt 0;break-inside:avoid;font-size:10.5pt}.dt-bad{border-color:#B23636}.dt-ok{border-color:#2C7A4B}.dt-v{border:1pt dashed #A86A10;padding:8pt}.dt-g td{background:#F3F6F8}thead{display:table-header-group}
   .a3-u svg{max-height:150mm!important}.a3-2{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
 }
@@ -373,7 +374,7 @@ const PROFILS={
 };
 const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
 const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
-const BUILD='202701020130';
+const BUILD='202701020230';
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -1381,6 +1382,8 @@ const FORMS={
   jour:['ch','jour','Journée de travail',[['d','Date','d'],['e','Personnes présentes','n',500],['h','Heures totales travaillées','n',10000],['s','Travaux réalisés','t',400,1],['o','Difficultés ou besoins','t',300]]],
   ano:['ch','ano','Anomalie',[['s','Anomalie constatée','t',240,1],['g','Gravité','s',{1:'Bloquante',2:'Importante',3:'Mineure'}],['q','Responsable','t',60],['e','À corriger avant le','d'],['l','État','s',{0:'Ouverte',1:'Corrigée'}]]],
   sup:['ch','sup','Travail supplémentaire',[['s','Travail demandé','t',240,1],['d','Date de la demande','d'],['m','Montant hors taxes','n',1e8],['l','Accord du client','s',{0:'En attente',1:'Accepté',2:'Refusé'}]]],
+  dep:['ch','dep','Dépense',[['s','Dépense','t',160,1],['d','Date','d'],['m','Montant payé','n',1e9],['g','Poste','s',{0:'Matériel',1:'Main-d\'œuvre',2:'Transport et petites fournitures',3:'Autres'}],['q','Payé à','t',80],['r','Facture ou reçu n°','t',60]]],
+  enc:['ch','enc','Paiement du client',[['s','Objet (acompte, solde…)','t',160,1],['d','Date','d'],['m','Montant reçu','n',1e9],['q','Moyen de paiement','t',60],['r','Reçu n°','t',60]]],
   vis:['mt','vis','Visite d\'entretien',[['s','Objet de la visite','t',160,1],['d','Prochaine date','d'],['p','Répéter tous les (mois, 0 = une fois)','n',120],['f','Dernière visite faite le','d'],['q','Technicien','t',60]]],
   pan:['mt','pan','Panne ou intervention',[['s','Panne signalée','t',240,1],['d','Date','d'],['l','État','s',{0:'À traiter',1:'Résolue'}],['c','Cause trouvée','t',240,1],['a','Intervention réalisée','t',300,1],['r','Pièces remplacées','t',240,1],['q','Technicien','t',60],['m','Coût','n',1e8]]]
 };
@@ -1390,9 +1393,9 @@ const today=()=>new Date().toLocaleDateString('sv-SE');
 function addM(iso,m){if(!isoOk(iso))return '';const [y,k,d]=iso.split('-').map(Number),t=y*12+k-1+Math.round(m),Y=Math.floor(t/12),M=t%12,D=Math.min(d,new Date(Date.UTC(Y,M+1,0)).getUTCDate());return `${String(Y).padStart(4,'0')}-${pad2(M+1)}-${pad2(D)}`}
 const dayD=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 function cleanRow(k,x){x=x&&typeof x==='object'?x:{};const o={};FORMS[k][3].forEach(([f,,t,m])=>{o[f]=t==='t'?str(x[f],m):t==='d'?isoOk(String(x[f]||'')):t==='n'?clampN(x[f],0,m,0):+oneOf(x[f],Object.keys(m),Object.keys(m)[k==='ano'&&f==='g'?1:0])});return o}
-const mainF={task:'n',jour:'s',ano:'s',sup:'s',vis:'s',pan:'s'};
+const mainF={task:'n',jour:'s',ano:'s',sup:'s',dep:'s',enc:'s',vis:'s',pan:'s'};
 function cleanWork(o,g){const q=o&&typeof o==='object'?o:{},z={};Object.keys(FORMS).filter(k=>FORMS[k][0]===g).forEach(k=>{const l=FORMS[k][1];z[l]=(Array.isArray(q[l])?q[l]:[]).slice(0,300).map(x=>cleanRow(k,x)).filter(x=>x[mainF[k]].trim())});
-  if(g==='ch'){z.chef=str(q.chef,60);z.deb=isoOk(String(q.deb||''));z.fin=isoOk(String(q.fin||''));z.f={};if(q.f&&typeof q.f==='object')Object.keys(q.f).slice(0,200).forEach(k=>{const v=q.f[k];if(k==='__proto__'||k.length>120||!v||typeof v!=='object')return;const r=clampN(v.r,0,1e6,0),u=clampN(v.u,0,1e6,0);if(r||u)z.f[str(k,120)]={r,u}})}
+  if(g==='ch'){z.bc=cleanBc(q.bc);z.chef=str(q.chef,60);z.deb=isoOk(String(q.deb||''));z.fin=isoOk(String(q.fin||''));z.f={};if(q.f&&typeof q.f==='object')Object.keys(q.f).slice(0,200).forEach(k=>{const v=q.f[k];if(k==='__proto__'||k.length>120||!v||typeof v!=='object')return;const r=clampN(v.r,0,1e6,0),u=clampN(v.u,0,1e6,0);if(r||u)z.f[str(k,120)]={r,u}})}
   else{z.ms=isoOk(String(q.ms||''));z.gar=clampN(q.gar,0,600,0);z.ct=str(q.ct,80);z.tel=String(q.tel||'').replace(/[^0-9+ ]/g,'').slice(0,20)}return z}
 const WORK0=g=>cleanWork({},g);
 /* ---- calculs ---- */
@@ -1419,6 +1422,8 @@ function vChantier(){
   <div class="card"><h2>Fournitures</h2><p class="sub">Quantités prévues au devis, reçues et utilisées. Touchez une ligne pour la mettre à jour.</p>
     ${F.map((f,i)=>`<button type="button" data-fo="${i}" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 0;background:transparent;font-weight:400"><b style="font-weight:600">${esc(f.n)}</b><br><span class="sub" style="margin:0;display:inline">${f.old?'Absent du devis actuel · ':`Prévu ${fr(f.q)} ${f.un} · `}reçu ${fr(f.r)} · utilisé ${fr(f.u)}</span>${f.u>f.r?' '+pl('bad','Utilisé > reçu'):!f.old&&f.u>f.q?' '+pl('warn','Dépassement'):''}</button>`).join('')}
     <button type="button" data-act="chdem" style="width:100%;margin-top:10px">Copier la demande de fournitures (reste à recevoir)</button></div>
+  <div class="btns grow"><button type="button" data-dgo="achats:bc">Bons de commande</button><button type="button" data-dgo="achats:bud">Budget et dépenses</button></div>
+  ${phCard()}
   ${secX('ano','Anomalies',c.ano.map((a,i)=>rowB('ano',i,a.s,[FORMS.ano[3][1][3][a.g],a.q,a.e?'avant le '+dFr(a.e):''].filter(Boolean).join(' · '),a.l?pl('ok','Corrigée'):pl(a.g===1?'bad':'warn','Ouverte'))),'Aucune anomalie.')}
   ${secX('sup','Travaux supplémentaires',c.sup.map((a,i)=>rowB('sup',i,a.s,[a.d?dFr(a.d):'',fr(a.m,2)+' '+S.devis.dev].filter(Boolean).join(' · '),pl(['warn','ok','bad'][a.l],['En attente','Accepté','Refusé'][a.l]))),'Aucun travail supplémentaire.')}
   ${s.sup?`<p class="note">Travaux acceptés : <b>${fr(s.sup,2)}${dv}</b> hors taxes. Ils ne sont pas ajoutés au devis : facturez-les à part.</p>`:''}
@@ -1459,7 +1464,7 @@ function chHTML(){const c=S.ch,s=chSum(c),d=today(),F=supply().filter(f=>f.r||f.
   <h2>2. Journal</h2>${tb(['Date','Personnes','Heures','Travaux réalisés','Difficultés ou besoins'],[...c.jour].sort((a,b)=>a.d<b.d?-1:1).map(j=>[dFr(j.d),j.e?fr(j.e):'—',j.h?fr(j.h):'—',esc(j.s),esc(j.o)||'—']),'Aucune journée enregistrée.')}
   <h2>3. Anomalies</h2>${tb(['Anomalie','Gravité','Responsable','Délai','État'],c.ano.map(a=>[esc(a.s),FORMS.ano[3][1][3][a.g],esc(a.q)||'—',dFr(a.e),a.l?'Corrigée':'<b>Ouverte</b>']),'Aucune anomalie enregistrée.')}
   <h2>4. Travaux supplémentaires</h2>${tb(['Travail','Date','Montant HT','Accord du client'],c.sup.map(a=>[esc(a.s),dFr(a.d),fr(a.m,2)+' '+esc(S.devis.dev),['En attente','Accepté','Refusé'][a.l]]),'Aucun travail supplémentaire.')}
-  <h2>5. Fournitures</h2>${tb(['Désignation','Prévu','Reçu','Utilisé','Reste à recevoir'],F.map(f=>[esc(f.n)+(f.old?' <small>(absent du devis actuel)</small>':''),f.old?'—':`${fr(f.q)} ${f.un}`,fr(f.r),fr(f.u)+(f.u>f.r?' <b>(supérieur au reçu)</b>':''),fr(f.rest)]),'Aucune fourniture.')}
+  <h2>5. Fournitures</h2>${tb(['Désignation','Prévu','Reçu','Utilisé','Reste à recevoir'],F.map(f=>[esc(f.n)+(f.old?' <small>(absent du devis actuel)</small>':''),f.old?'—':`${fr(f.q)} ${f.un}`,fr(f.r),fr(f.u)+(f.u>f.r?' <b>(supérieur au reçu)</b>':''),fr(f.rest)]),'Aucune fourniture.')}${phPr()}
   <p class="pr-mut">${respMention()}</p><section class="pr-sign"><div>Chef de chantier${c.chef?' : '+esc(c.chef):''}<br><br>Date et signature</div><div>Pour ${esc(issuerName())}<br><br>Date et signature</div></section>`}
 function mtHTML(){const m=S.mt,s=mtSum(m),d=today();
   return docHead('Carnet de maintenance','CM')+`${prDl([['Mise en service',dFr(m.ms)],['Garantie',m.gar?`${fr(m.gar)} mois, jusqu'au ${dFr(s.g)} (${s.st[1].toLowerCase()})`:'Non renseignée'],['Contact du client',esc([m.ct,m.tel].filter(Boolean).join(' · '))||'—'],['Réception',esc(ctlDec(ctlSum()).txt)]])}
@@ -1506,7 +1511,7 @@ function fix(p){
     grp:oneOf(p.grp,Object.keys(KG),'1'),agc:oneOf(p.agc,['B','C','D'],'C'),
     src:{mode:oneOf(sr.mode,['inconnu','icc','transfo'],'inconnu'),ik:z(sr.ik,0.05,100),sn:z(sr.sn,5,2500),ucc:z(sr.ucc,1,12),lt:clampN(sr.lt,0,3000,0),st:z(sr.st,1.5,400),mat:oneOf(sr.mat,['cu','al'],'al')},
     terre:{rho:clampN(t.rho,1,10000,300),idn:oneOf(t.idn,['0.5','0.3','0.03'],0.5),ul:oneOf(t.ul,['50','25'],50),perim:clampN(t.perim,0,2000,0),npiq:clampI(t.npiq,0,20,1),lpiq:clampN(t.lpiq,0,20,2)},
-    devis:{dev:String(dv.dev||'USD').replace(/[^A-Za-z$€]/g,'').slice(0,6)||'USD',mo:clampN(dv.mo,0,300,35),fr:clampN(dv.fr,0,100,5),tva:oneOf(dv.tva,['16','0'],16)}};
+    devis:{dev:String(dv.dev||'USD').replace(/[^A-Za-z$€]/g,'').slice(0,6)||'USD',mo:clampN(dv.mo,0,300,35),fr:clampN(dv.fr,0,100,5),tva:oneOf(dv.tva,['16','0'],16),mg:clampN(dv.mg,0,300,0),fx:cleanFx(dv.fx)}};
 }
 function cleanPR(o){const r={};if(o&&typeof o==='object')for(const k in o){const v=parseFloat(o[k]);if(isFinite(v)&&v>=0&&v<1e7&&k.length<200)r[k]=v}return r}
 for(const k of Object.keys(DB.list))DB.list[k]=fix(DB.list[k]);
@@ -1514,6 +1519,7 @@ PR=cleanPR(PR);
 function cleanProfs(o){const r={};if(o&&typeof o==='object')for(const k of Object.keys(o).slice(0,30)){const v=isPid(k)&&cleanProf(o[k]);if(v)r[k]=v}return r}
 DB.profils=cleanProfs(DB.profils);
 DB.clients=cleanClis(DB.clients);
+DB.lib=cleanLib(DB.lib);DB.bcn=DB.bcn&&/^\d{4}$/.test(DB.bcn.y)?{y:DB.bcn.y,n:clampI(DB.bcn.n,0,99999,0)}:null;
 DB.issuer=Object.assign({name:'',adr:'',tel:'',rccm:''},DB.issuer&&typeof DB.issuer==='object'?DB.issuer:{});
 for(const k of ['name','adr','tel','rccm'])DB.issuer[k]=str(DB.issuer[k],120);
 let S=DB.list[DB.cur];
@@ -1875,9 +1881,9 @@ function defaultPrice(d){
 }
 const priceOf=d=>PR[d]!=null?PR[d]:defaultPrice(d);
 function totals(bom){
-  const D=S.devis;let mat=0;bom.forEach(b=>mat+=b[1]*priceOf(b[0]));
-  const mo=mat*(+D.mo||0)/100,frs=mat*(+D.fr||0)/100,ht=mat+mo+frs,tva=ht*(+D.tva||0)/100;
-  return {mat,mo,frs,ht,tva,ttc:ht+tva};
+  const D=S.devis;let mat=0,cost=0;bom.forEach(b=>{mat+=b[1]*sellOf(b[0]);cost+=b[1]*priceOf(b[0])});
+  const mo=cost*(+D.mo||0)/100,frs=cost*(+D.fr||0)/100,ht=mat+mo+frs,tva=ht*(+D.tva||0)/100;
+  return {mat,cost,mo,frs,ht,tva,ttc:ht+tva};
 }
 
 /* ================= Navigation ================= */
@@ -1890,13 +1896,13 @@ const ICON={
   devis:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>'
 };
 const TABS=[['accueil','Accueil'],['circuits','Circuits'],['pieces','Pièces'],['calculs','Calculs'],['schemas','Schémas'],['devis','Devis']];
-const ROUTES=['docs','etudes','accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint','bord','projets','clients'];
+const ROUTES=['achats','docs','etudes','accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint','bord','projets','clients'];
 $('tabs').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</a>`).join('');
 let route='accueil',calcSeg='circuits',schSeg='unif',cxSel=0;
 const zoom={crq:1,cad:1,unif:1,face:1,plan:1,cx:1};
 function go(){
   const h=(location.hash||'').slice(1);route=ROUTES.includes(h)?h:PC.matches?'bord':'accueil';
-  const tab=['docs','projet','essais','chantier','maint','bord','projets','clients'].includes(route)?'accueil':route==='etudes'?'calculs':route;
+  const tab=['docs','projet','essais','chantier','maint','bord','projets','clients'].includes(route)?'accueil':route==='achats'?'devis':route==='etudes'?'calculs':route;
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   render();window.scrollTo(0,0);
 }
@@ -2002,14 +2008,14 @@ const MENU=[['Général',[['bord','Tableau de bord','bord'],['clients','Clients'
   ['Calculs',[['calculs:branchement','Bilan de puissance','cal'],['calculs:phases','Équilibrage des phases','uni'],['calculs:circuits','Câbles et chutes de tension','cab'],['calculs:sel','Protections et sélectivité','sh'],['calculs:cc','Court-circuit','cir'],['calculs:mot','Moteurs','mot'],['calculs:ecl','Éclairage','lum'],['calculs:ter','Mise à la terre','ter'],['calculs:tableau','Tableau électrique','bord'],['calculs:ge','Groupe électrogène','mot'],['calculs:ref','Référentiel','ref']]],
   ['Études avancées',[['etudes:pfc','Énergie réactive','cal'],['etudes:qual','Qualité de l\'énergie','lum'],['etudes:tra','Transformateur','mot'],['etudes:def','Défauts, TN et IT','cir'],['etudes:fus','Fusibles','sh'],['etudes:crb','Courbes','uni'],['etudes:mot','Schémas des moteurs','mot'],['etudes:mul','Schéma multifilaire','cab']]],
   ['Plans et schémas',[['schemas:crq','Croquis, 3D et meubles','pla'],['schemas:cad','Plan CAO 2D','pla'],['schemas:unif','Schéma unifilaire','uni'],['schemas:face','Face avant et étiquettes','bord'],['schemas:plan','Schéma de position','bat'],['schemas:cx','Schéma de connexion','cab']]],
-  ['Réalisation',[['docs','Dossier technique','dev'],['devis','Devis et métrés','dev'],['chantier','Chantier','cha'],['essais','Contrôle et réception','ess'],['maint','Maintenance','mai']]]];
-const segKey=()=>route==='etudes'?'etudes:'+etSeg:route==='calculs'?'calculs:'+(calcSeg==='terre'?'ter':calcSeg):route==='schemas'?'schemas:'+schSeg:route;
+  ['Réalisation',[['docs','Dossier technique','dev'],['devis','Devis et métrés','dev'],['achats:bib','Matériel et marques','cab'],['achats:bc','Bons de commande','dev'],['achats:bud','Budget','cal'],['chantier','Chantier','cha'],['essais','Contrôle et réception','ess'],['maint','Maintenance','mai']]]];
+const segKey=()=>route==='achats'?'achats:'+acSeg:route==='etudes'?'etudes:'+etSeg:route==='calculs'?'calculs:'+(calcSeg==='terre'?'ter':calcSeg):route==='schemas'?'schemas:'+schSeg:route;
 function sidePaint(){
   const k=segKey();$('side').innerHTML=`<div class="lg"><img src="icon-192.758a94be.png" alt="Logo MupELEC"><div><b>MupELEC™</b><small>MupGlobal SARL</small></div></div>${MENU.map(g=>`<h4>${g[0]}</h4>${g[1].map(m=>`<a href="#${m[0].split(':')[0]}" data-nav="${m[0]}"${m[0]===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${NI[m[2]]}"/></svg>${m[1]}</a>`).join('')}`).join('')}<div class="ft">${esc(licLabel())}<br>MupELEC™ ${APPV}</div>`;
   if(PC.matches){const m=MENU.flatMap(g=>g[1]).find(m=>m[0]===k),q=$('side').querySelector('[aria-current]');if(m)$('hdTitle').textContent=m[1];$('hdEb').textContent=['bord','clients','projets'].includes(route)?'MupGlobal SARL':S.name;if(q){const a=$('side'),t=q.offsetTop;if(t<a.scrollTop+90||t>a.scrollTop+a.clientHeight-50)a.scrollTop=t-a.clientHeight/2}}
   $('pcProj').innerHTML=Object.entries(DB.list).map(([id,p])=>`<option value="${id}"${id===DB.cur?' selected':''}>${esc(p.name)}</option>`).join('');
 }
-$('side').addEventListener('click',e=>{const a=e.target.closest('[data-nav]');if(!a||e.ctrlKey||e.metaKey)return;const [r,s]=a.dataset.nav.split(':');if(s){if(r==='calculs')calcSeg=s==='ter'?'terre':s;else if(r==='etudes')etSeg=s;else schSeg=s}if(route===r){e.preventDefault();render();scrollTo(0,0)}});
+$('side').addEventListener('click',e=>{const a=e.target.closest('[data-nav]');if(!a||e.ctrlKey||e.metaKey)return;const [r,s]=a.dataset.nav.split(':');if(s){if(r==='calculs')calcSeg=s==='ter'?'terre':s;else if(r==='etudes')etSeg=s;else if(r==='achats')acSeg=s;else schSeg=s}if(route===r){e.preventDefault();render();scrollTo(0,0)}});
 $('pcProj').addEventListener('change',e=>{if(DB.list[e.target.value]){DB.cur=e.target.value;S=DB.list[DB.cur];if(['bord','clients','projets'].includes(route))location.hash='#accueil';else render();toast('Projet ouvert')}});
 PC.addEventListener('change',()=>{if($('sheet').hidden)render()});
 
@@ -2020,11 +2026,12 @@ function render(){
   const v=$('view');
   const gen={bord:'Tableau de bord',projets:'Projets',clients:'Clients'}[route];
   $('hdTitle').textContent=gen||S.name||'Projet sans nom';
-  $('hdEb').textContent=gen?'MupELEC™ · '+licLabel():{docs:'Dossier et rapports',etudes:'Études avancées',accueil:'Projet ouvert',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception',chantier:'Chantier',maint:'Maintenance'}[route]+' · '+licLabel();
+  $('hdEb').textContent=gen?'MupELEC™ · '+licLabel():{achats:'Achats et budget',docs:'Dossier et rapports',etudes:'Études avancées',accueil:'Projet ouvert',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception',chantier:'Chantier',maint:'Maintenance'}[route]+' · '+licLabel();
   const fab=$('fab');fab.hidden=!(route==='circuits'||route==='pieces');
   $('fabTxt').textContent=route==='circuits'?'Circuit':'Pièce';
   v.className='view v-'+route;sidePaint();
-  v.innerHTML=({bord:vBord,projets:vProjets,clients:vClients,docs:vDocs,etudes:vEtu,accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
+  v.innerHTML=({bord:vBord,projets:vProjets,clients:vClients,achats:vAch,docs:vDocs,etudes:vEtu,accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
+  if(route==='chantier')phPaint();
   if(route==='schemas'){if(schSeg==='cad')cadPaint();else if(schSeg==='crq')crqMount();else drawSchema()}
   const sg=v.querySelector('.seg [aria-pressed="true"]');if(sg){const p=sg.parentElement;p.scrollLeft=sg.offsetLeft-p.offsetLeft-(p.clientWidth-sg.offsetWidth)/2}
   trialTrack();
@@ -2266,9 +2273,10 @@ function vDevis(){
   const bom=buildBom(R),D=S.devis;
   return `<div class="card"><h2>Réglages du devis</h2><div class="fgrid" style="margin-top:12px">
       ${fld('d_dev','Devise',D.dev)}${sel('d_tva','TVA',D.tva,[[16,'16 % (RDC)'],[0,'Non applicable']])}
-      ${fld('d_mo','Main-d\'œuvre (%)',D.mo,'number')}${fld('d_fr','Transport, fournitures (%)',D.fr,'number')}</div></div>
-    <div class="card"><div class="row"><h2>Matériel</h2><span class="sub" style="margin:0">Prix unitaires en ${esc(D.dev)}</span></div>
-    ${bom.map((b,j)=>`<div class="dv"><div><div class="d">${esc(b[0])}</div><div class="q">${fr(b[1])} ${b[2]}</div></div><input id="pr${j}" type="number" inputmode="decimal" step="any" min="0" data-d="${esc(b[0])}" value="${priceOf(b[0])}" aria-label="Prix unitaire ${esc(b[0])}"><div class="t" id="dt${j}">${fr(b[1]*priceOf(b[0]),2)}</div></div>`).join('')}</div>
+      ${fld('d_mo','Main-d\'œuvre (%)',D.mo,'number')}${fld('d_fr','Transport, fournitures (%)',D.fr,'number')}${fld('d_mg','Marge ajoutée au prix d\'achat (%)',D.mg||0,'number','full')}</div><p class="note" style="margin-top:10px">La marge n\'apparaît sur aucun document du client. La main-d\'œuvre et le transport se calculent sur le prix d\'achat.</p></div>
+    <div class="btns grow"><button type="button" data-dgo="achats:bib">Matériel et marques</button><button type="button" data-dgo="achats:bc">Commandes</button><button type="button" data-dgo="achats:bud">Budget</button></div>
+    <div class="card"><div class="row"><h2>Matériel</h2><span class="sub" style="margin:0">Prix d\'achat en ${esc(D.dev)}</span></div>
+    ${bom.map((b,j)=>`<div class="dv"><div><div class="d">${esc(b[0])}${libS(b[0])}</div><div class="q">${fr(b[1])} ${b[2]}</div></div><input id="pr${j}" type="number" inputmode="decimal" step="any" min="0" data-d="${esc(b[0])}" value="${priceOf(b[0])}" aria-label="Prix unitaire ${esc(b[0])}"><div class="t" id="dt${j}">${fr(b[1]*sellOf(b[0]),2)}</div></div>`).join('')}</div>
     ${noPrix(bom)}<div class="card"><dl class="dl" id="devTot">${devTot(bom)}</dl></div>
     <div class="btns grow"><button type="button" class="primary" data-act="devispdf">Devis (PDF)</button><button type="button" data-act="csv">Copier le devis (CSV)</button><button type="button" data-act="prixreset">Prix indicatifs</button></div>
     <p class="note">Prix de départ indicatifs : remplacez-les par vos prix fournisseurs. Ils sont gardés pour tous vos projets.</p>`;
@@ -2276,7 +2284,7 @@ function vDevis(){
 const noPx=bom=>bom.filter(b=>!(priceOf(b[0])>0)).map(b=>b[0]);
 const noPrix=bom=>(l=>l.length?`<ul class="alerts"><li class="warn">Prix à saisir, sinon le total est trop bas : ${esc(l.join(' ; '))}.</li></ul>`:'')(noPx(bom));
 function devTot(bom){const t=totals(bom),D=S.devis,u=' '+esc(D.dev);
-  return [['Matériel',t.mat],[`Main-d'œuvre (${fr(+D.mo||0)} %)`,t.mo],[`Transport (${fr(+D.fr||0)} %)`,t.frs],['Total hors taxes',t.ht],[`TVA (${fr(+D.tva||0)} %)`,t.tva]].map(r=>`<dt>${r[0]}</dt><dd>${fr(r[1],2)}${u}</dd>`).join('')+`<dt class="big">Total TTC</dt><dd class="big">${fr(t.ttc,2)}${u}</dd>`}
+  return [['Matériel',t.mat],[pcL(`Main-d'œuvre`,D.mo),t.mo],[pcL('Transport',D.fr),t.frs],['Total hors taxes',t.ht],[`TVA (${fr(+D.tva||0)} %)`,t.tva]].map(r=>`<dt>${r[0]}</dt><dd>${fr(r[1],2)}${u}</dd>`).join('')+`<dt class="big">Total TTC</dt><dd class="big">${fr(t.ttc,2)}${u}</dd>`+(+D.mg>0?`<dt>Interne : matériel acheté</dt><dd>${fr(t.cost,2)}${u}</dd><dt>Interne : marge sur le matériel</dt><dd>${fr(t.mat-t.cost,2)}${u}</dd>`:'')}
 
 /* ================= Schémas ================= */
 function brk(x,y,cross=true){return `<line class="ln" x1="${x}" y1="${y}" x2="${x}" y2="${y+6}"/>`+(cross?`<path class="ln" d="M${x-4} ${y+2}l8 8M${x+4} ${y+2}l-8 8"/>`:'')+`<line class="ln" x1="${x}" y1="${y+26}" x2="${x-11}" y2="${y+7}"/><line class="ln" x1="${x}" y1="${y+26}" x2="${x}" y2="${y+30}"/>`}
@@ -2460,6 +2468,9 @@ function saveSheet(){
   else if(c.kind==='p')saveProf(c.i);
   else if(c.kind==='m')ctlSave(c.k,c.i);
   else if(c.kind==='x')xSave(c);
+  else if(c.kind==='a'){if(!libSave(c.i))return}
+  else if(c.kind==='b')bcSave(c.i);
+  else if(c.kind==='f')phSave(c.i);
   else if(c.kind==='l')cliSave(c.i);
   else if(c.kind==='e')etgSave(c.i);
   else if(c.kind==='t'){if(!tdSave(c.i))return}
@@ -2471,6 +2482,7 @@ function delSheet(btn){
     if(c.kind==='l'){delete DB.clients[c.i];cliSel=null;Object.values(DB.list).forEach(p=>{if(p.cli===c.i)p.cli=''});closeSheet();render();toast('Client supprimé. Ses projets sont gardés.');return}
     if(c.kind==='e'){etgDel(c.i);closeSheet();render();return}
     if(c.kind==='t'){S.tds.splice(c.i,1);if(S.ge.sur===c.i+1){S.ge.sur=0;S.ge.on=0}else if(S.ge.sur>c.i+1)S.ge.sur--;S.circuits.forEach(q=>{if(q.td===c.i+1)q.td=0;else if(q.td>c.i+1)q.td--});schTd=0;closeSheet();render();toast('Tableau supprimé. Ses circuits reviennent au tableau général.');return}
+    if(c.kind==='a'){delete DB.lib[c.i];closeSheet();render();toast('Article supprimé');return}if(c.kind==='b'){const q=S.ch.bc[c.i];if(q.s||q.L.some(x=>x.r))return toast('Annulez ce bon au lieu de le supprimer');S.ch.bc.splice(c.i,1);closeSheet();render();toast('Supprimé');return}if(c.kind==='f'){phDel(c.i);closeSheet();return}
     if(c.kind==='x'){if(c.k!=='fo')S[FORMS[c.k][0]][FORMS[c.k][1]].splice(c.i,1);closeSheet();render();toast('Supprimé');return}
     if(c.kind==='m'){ctlDel(c.k,c.i);closeSheet();render();toast('Supprimé');return}
     cad.undo=[];cad.redo=[];if(c.kind==='c'){S.circuits.splice(c.i,1);const z={};Object.keys(S.ctl.c).forEach(k=>{k=+k;if(k<c.i)z[k]=S.ctl.c[k];else if(k>c.i)z[k-1]=S.ctl.c[k]});S.ctl.c=z;S.cad.e.forEach(e=>{if(e.c===c.i)e.c=-1;else if(e.c>c.i)e.c--})}
@@ -2479,6 +2491,7 @@ function delSheet(btn){
 }
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh;
   if(a==='ge'){closeSheet();calcSeg='ge';location.hash='#calculs';return}
+  if(a.startsWith('bcp:')){const i=+a.slice(4),n=S.ch.bc[i].no;saveSheet();const j=S.ch.bc.findIndex(x=>x.no===n);if(j>=0)printDoc('bc',j);return}
   if(a.startsWith('fi:')){closeSheet();return printDoc('fiches',+a.slice(3))}
   if(a.startsWith('go')){const [k,i]=a.slice(2).split(':');closeSheet();if(locked())return openLic(LOCKMSG);return k==='c'?editCircuit(+i):tdEdit(+i)}
   if(a==='save')saveSheet();else if(a==='cancel')closeSheet();else if(a==='del')delSheet(b);else if(a==='copy'){const ta=$('fb');ta.focus();ta.select()}});
@@ -2612,7 +2625,12 @@ $('view').addEventListener('click',e=>{
   if(e.target.closest('[data-tdo]')){calcSeg='tableau';location.hash='#calculs';return}
   if((b=e.target.closest('[data-tdv]'))){schTd=+b.dataset.tdv;schSeg='face';location.hash='#schemas';return}
   if((b=e.target.closest('[data-proj]'))){if(b.dataset.proj!==DB.cur){DB.cur=b.dataset.proj;S=DB.list[DB.cur];render();toast('Projet ouvert')}return}
-  if((b=e.target.closest('[data-dgo]'))){const [r1,s1]=b.dataset.dgo.split(':');if(s1){if(r1==='calculs')calcSeg=s1==='ter'?'terre':s1;else schSeg=s1}location.hash='#'+r1;return}
+  if((b=e.target.closest('[data-lib]')))return libEdit(b.dataset.lib);
+  if((b=e.target.closest('[data-bcn]')))return bcNew(b.dataset.bcn);
+  if((b=e.target.closest('[data-bc]')))return bcEdit(+b.dataset.bc);
+  if((b=e.target.closest('[data-ph]')))return phEdit(+b.dataset.ph);
+  if((b=e.target.closest('[data-ac]')))return acAct(b.dataset.ac,b);
+  if((b=e.target.closest('[data-dgo]'))){const [r1,s1]=b.dataset.dgo.split(':');if(s1){if(r1==='calculs')calcSeg=s1==='ter'?'terre':s1;else if(r1==='achats')acSeg=s1;else schSeg=s1}location.hash='#'+r1;return}
   if((b=e.target.closest('[data-goto]'))){location.hash='#'+b.dataset.goto;return}
   if((b=e.target.closest('[data-cli]'))){cliSel=b.dataset.cli;render();if(!PC.matches&&$('cliDet'))$('cliDet').scrollIntoView({block:'center'});return}
   if((b=e.target.closest('[data-add]'))){if(locked())return openLic(LOCKMSG);const [k,f]=b.dataset.add.split(':');return k==='c'?editCircuit(null):editRoom(null,+f)}
@@ -2629,7 +2647,7 @@ $('view').addEventListener('click',e=>{
   if((b=e.target.closest('[data-v3]')))return v3Act(b.dataset.v3,b);
   if((b=e.target.closest('[data-crs]'))){crq.st=+b.dataset.crs;crq.sel=crq.op=-1;if(crq.st>2&&!placed().length)crq.st=2;if(crq.st===2){cad.v=null;if(!placed().length)crq.tool='rm'}render();scrollTo(0,0);return}
   if((b=e.target.closest('[data-crt]'))){if(locked())return openLic(LOCKMSG);crq.sel=crq.op=-1;crqTool(b.dataset.crt);return crqPaint()}
-  if((b=e.target.closest('[data-seg]'))){const [g,k]=b.dataset.seg.split(':');if(g==='calc')calcSeg=k;else if(g==='etu')etSeg=k;else schSeg=k;render();return}
+  if((b=e.target.closest('[data-seg]'))){const [g,k]=b.dataset.seg.split(':');if(g==='calc')calcSeg=k;else if(g==='etu')etSeg=k;else if(g==='ach')acSeg=k;else schSeg=k;render();return}
   if((b=e.target.closest('[data-zoom]'))){const d=+b.dataset.zoom,box=$('schBox');
     if(d===0)zoom[schSeg]=Math.max(0.2,Math.min(2,(box.clientWidth-4)/(+box.dataset.w||1)));
     else zoom[schSeg]=Math.max(0.2,Math.min(3,zoom[schSeg]*(d>0?1.25:0.8)));drawSchema();return}
@@ -2638,10 +2656,10 @@ $('view').addEventListener('click',e=>{
     else if(a==='clinew')cliEdit();
     else if(a==='cliedit')cliEdit(cliSel);
     else if(a==='cliprj'){if(!canCreate())return;const id='p'+Date.now().toString(36),k=DB.clients[cliSel];DB.list[id]=fix(BLANK());DB.list[id].cli=cliSel;DB.list[id].name=str('Projet '+k.n,120);DB.cur=id;S=DB.list[id];location.hash='#projet';toast('Projet créé')}
-    else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';c.phase=0;c.ctl=CTL0();c.ch=WORK0('ch');c.mt=WORK0('mt');DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
+    else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';c.phase=0;c.ctl=CTL0();c.ch=WORK0('ch');c.mt=WORK0('mt');c.devis.fx=null;DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
     else if(a==='ex'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(clone(EXAMPLE));DB.cur=id;S=DB.list[id];render();toast('Exemple ajouté')}
     else if(a==='del'){if(Object.keys(DB.list).length<2){toast('Gardez au moins un projet : créez-en un autre avant de supprimer celui-ci');return}
-      arm(b,'Confirmer : supprimer « '+short(S.name,18)+' »',()=>{delete DB.list[DB.cur];DB.cur=Object.keys(DB.list)[0];S=DB.list[DB.cur];render();toast('Projet supprimé')})}
+      arm(b,'Confirmer : supprimer « '+short(S.name,18)+' »',()=>{phDelAll(DB.cur);delete DB.list[DB.cur];DB.cur=Object.keys(DB.list)[0];S=DB.list[DB.cur];render();toast('Projet supprimé')})}
     else if(a==='copycode')copy(fmtCode(DEVICE),'Code de l\'appareil copié');
     else if(a==='activate')activate();
     else if(a==='csv')copy(devisCsv(),'Devis copié au format CSV');
@@ -2661,11 +2679,11 @@ $('view').addEventListener('click',e=>{
     else if(a==='etqpdf')printDoc('etq');
     else if(a==='tabpdf')printDoc('tab');
     else if(a==='note')printDoc('note');
-    else if(['tech','conf','fiches','etu'].includes(a))printDoc(a);
+    else if(['tech','conf','fiches','etu','bud'].includes(a))printDoc(a);
     else if(a==='devispdf')printDoc('devis');
     else if(a==='share')shareReport();
     else if(a==='export')download(`MupELEC-${slug(S.name)}.json`,JSON.stringify({app:'mupglobal-elec',type:'projet',ver:1,date:new Date().toISOString(),project:S,client:cliOf(S)||undefined},null,1));
-    else if(a==='backup')download(`MupELEC-sauvegarde-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'mupglobal-elec',type:'sauvegarde',ver:1,date:new Date().toISOString(),list:DB.list,prices:PR,profils:DB.profils,clients:DB.clients},null,1));
+    else if(a==='backup')download(`MupELEC-sauvegarde-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'mupglobal-elec',type:'sauvegarde',ver:1,date:new Date().toISOString(),list:DB.list,prices:PR,profils:DB.profils,clients:DB.clients,lib:DB.lib},null,1));
     else if(a==='import')$('fileIn').click();
     else if(a==='install')doInstall();
     else if(a==='prixreset')arm(b,'Confirmer : effacer mes prix',()=>{PR={};render();toast('Prix indicatifs rétablis')});
@@ -2674,6 +2692,7 @@ $('view').addEventListener('click',e=>{
 $('view').addEventListener('input',e=>{
   const t=e.target,id=t.id;
   if(id==='lr_n'||id==='lr_w'){if(id==='lr_n')LRQ.n=str(t.value,40);else LRQ.w=t.value.replace(/[^0-9+ ]/g,'').slice(0,20);licReqSync();return}
+  if(id==='q_lib'){libQ=t.value;$('libList').innerHTML=libList();return}
   if(id==='q_cli'){cliQ=t.value;$('cliList').innerHTML=cliList();return}
   if(id==='q_prj'){prjQ=t.value;$('prjList').innerHTML=prjList();return}
   if(!id||(locked()&&id!=='licKey'))return;
@@ -2688,8 +2707,8 @@ $('view').addEventListener('input',e=>{
   else if(id.startsWith('h_')&&route==='chantier'){const k=id.slice(2);S.ch[k]=k==='chef'?str(t.value,60):isoOk(t.value);save()}
   else if(id.startsWith('m_')&&route==='maint'){const k=id.slice(2);S.mt[k]=k==='ms'?isoOk(t.value):k==='gar'?clampN(t.value,0,600,0):k==='tel'?t.value.replace(/[^0-9+ ]/g,'').slice(0,20):str(t.value,80);const q=mtSum(S.mt);$('mtG').innerHTML=q.g?`Fin de garantie : <b>${dFr(q.g)}</b>. ${q.st[1]}.`:'Indiquez la date et la durée prévues à votre contrat.';save()}
   else if(id.startsWith('c_')&&route==='essais'){S.ctl[id.slice(2)]=t.value;const d=ctlDec(ctlSum());$('ctlDec').innerHTML=`<b>${esc(d.txt)}.</b>${d.why.length?` Pour une réception sans réserve : ${esc(d.why.join(', '))}.`:''}`;save()}
-  else if(id.startsWith('d_')){S.devis[id.slice(2)]=nv();$('devTot').innerHTML=devTot(buildBom(R));save()}
-  else if(id.startsWith('pr')){const d=t.dataset.d;if(t.value==='')delete PR[d];else PR[d]=nv();const bom=buildBom(R),j=+id.slice(2);$('dt'+j).textContent=fr(bom[j][1]*priceOf(bom[j][0]),2);$('devTot').innerHTML=devTot(bom);save()}
+  else if(id.startsWith('d_')){S.devis[id.slice(2)]=nv();if(id==='d_mg'){S.devis.mg=clampN(S.devis.mg,0,300,0);buildBom(R).forEach((b,j)=>{if($('dt'+j))$('dt'+j).textContent=fr(b[1]*sellOf(b[0]),2)})}$('devTot').innerHTML=devTot(buildBom(R));save()}
+  else if(id.startsWith('pr')){const d=t.dataset.d;if(t.value==='')delete PR[d];else PR[d]=nv();const bom=buildBom(R),j=+id.slice(2);$('dt'+j).textContent=fr(bom[j][1]*sellOf(bom[j][0]),2);$('devTot').innerHTML=devTot(bom);save()}
 });
 $('view').addEventListener('change',e=>{
   const t=e.target,id=t.id;if(t.dataset.gc){if(locked())return;const c=S.circuits[+t.dataset.gc];if(t.checked)delete c.nge;else c.nge=1;R=compute();$('geRes').innerHTML=geRes();save();return}
@@ -2760,7 +2779,7 @@ function reportText(){
   else L.push(`Non vérifiés, donnée manquante : ${R.cc.miss}`);
   L.push('');L.push('RÉSEAU DE TERRE');L.push(`ρ ${fr(+S.terre.rho)} Ω·m · résistance obtenue ${isFinite(t.Rt)?fr(t.Rt,1)+' Ω':'—'} pour ${fr(t.Rvis)} Ω maxi → ${t.ok?'suffisante par le calcul, à mesurer':'insuffisante'}`);
   L.push(`PE ${fsec(t.pe)} mm² · conducteur de terre ${t.ct} mm² · LEP ${t.lep} mm²`);L.push('');
-  L.push('DEVIS ESTIMATIF');bom.forEach(b=>L.push(`- ${b[0]} : ${fr(b[1])} ${b[2]} × ${fr(priceOf(b[0]),2)} = ${fr(b[1]*priceOf(b[0]),2)} ${dv}`));
+  L.push('DEVIS ESTIMATIF');bom.forEach(b=>L.push(`- ${b[0]} : ${fr(b[1])} ${b[2]} × ${fr(sellOf(b[0]),2)} = ${fr(b[1]*sellOf(b[0]),2)} ${dv}`));
   L.push(`Matériel ${fr(T.mat,2)} · Main-d'œuvre ${fr(T.mo,2)} · Transport ${fr(T.frs,2)} · HT ${fr(T.ht,2)} · TVA ${fr(T.tva,2)}`);L.push(`TOTAL TTC : ${fr(T.ttc,2)} ${dv}`);
   if(R.alerts.length){L.push('');L.push('POINTS DE CONTRÔLE');R.alerts.forEach(a=>L.push('- '+a[1]))}
   L.push('');L.push(`ÉTAT DE L'ÉTUDE : ${R.etat[1]}${R.missing.length?' ('+R.missing.join(' ; ')+')':''}`);
@@ -2770,8 +2789,8 @@ function reportText(){
 function devisCsv(){
   const bom=buildBom(R),t=totals(bom),D=S.devis,n=v=>v.toFixed(2).replace('.',','),q=v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[[`Devis estimatif — ${S.name}`],[`Lieu : ${S.lieu}`],[`Établi par : ${S.auteur}`],[],['Désignation','Qté','Unité',`PU (${D.dev})`,`Total (${D.dev})`]];
-  bom.forEach(b=>{const p=priceOf(b[0]);rows.push([b[0],b[1],b[2],n(p),n(b[1]*p)])});
-  rows.push([],['Matériel','','','',n(t.mat)],[`Main-d'œuvre ${D.mo} %`,'','','',n(t.mo)],[`Transport ${D.fr} %`,'','','',n(t.frs)],['Total HT','','','',n(t.ht)],[`TVA ${D.tva} %`,'','','',n(t.tva)],['Total TTC','','','',n(t.ttc)]);
+  bom.forEach(b=>{const p=sellOf(b[0]);rows.push([b[0]+(libT(libOn(b[0]))?', '+libT(libOn(b[0])):''),b[1],b[2],n(p),n(b[1]*p)])});
+  rows.push([],['Matériel','','','',n(t.mat)],[+D.mg>0?`Main-d'œuvre`:`Main-d'œuvre ${D.mo} %`,'','','',n(t.mo)],[+D.mg>0?'Transport':`Transport ${D.fr} %`,'','','',n(t.frs)],['Total HT','','','',n(t.ht)],[`TVA ${D.tva} %`,'','','',n(t.tva)],['Total TTC','','','',n(t.ttc)]);
   return rows.map(r=>r.map(q).join(';')).join('\n');
 }
 
@@ -2790,13 +2809,13 @@ function download(name,text,type='application/json'){
     const f=fi.files&&fi.files[0];if(!f)return;const rd=new FileReader();
     rd.onload=()=>{
       try{
-        const o=JSON.parse(rd.result);let n=0,last=null;
+        const o=JSON.parse(rd.result);let n=0,last=null;if(o&&o.type==='photos'){phImport(o);fi.value='';return}
         const addP=p=>{if(!p||!Array.isArray(p.circuits))return;const id='p'+Date.now().toString(36)+(n++);DB.list[id]=fix(p);last=id};
         const arr=o&&o.type==='sauvegarde'&&o.list&&typeof o.list==='object'?Object.values(o.list):o&&o.project?[o.project]:o&&Array.isArray(o.circuits)?[o]:[];
         if(!arr.length)throw new Error('vide');
         if(!canCreate(arr.length)){fi.value='';return}
         const cl=cleanClis(o.type==='sauvegarde'?o.clients:o.project&&o.client?{[o.project.cli]:o.client}:{});for(const k in cl)if(!DB.clients[k])DB.clients[k]=cl[k];
-        arr.forEach(addP);if(o.type==='sauvegarde'&&o.prices)Object.assign(PR,cleanPR(o.prices));if(o.type==='sauvegarde'&&o.profils){const q=cleanProfs(o.profils);for(const k in q)if(!DB.profils[k]||DB.profils[k].rev<q[k].rev)DB.profils[k]=q[k]}
+        arr.forEach(addP);if(o.type==='sauvegarde'&&o.prices)Object.assign(PR,cleanPR(o.prices));if(o.type==='sauvegarde'&&o.lib){const q=cleanLib(o.lib);for(const k in q)if(!DB.lib[k])DB.lib[k]=q[k]}if(o.type==='sauvegarde'&&o.profils){const q=cleanProfs(o.profils);for(const k in q)if(!DB.profils[k]||DB.profils[k].rev<q[k].rev)DB.profils[k]=q[k]}
         if(!last)throw new Error('vide');
         DB.cur=last;S=DB.list[last];render();toast(n>1?`${n} projets importés`:'Projet importé');
       }catch(e){toast('Fichier non reconnu : choisissez un fichier exporté par MupELEC™')}
@@ -2867,9 +2886,9 @@ function devisHTML(){
   const bom=buildBom(R),tt=totals(bom),D=S.devis,dv=esc(D.dev);
   return docHead('Devis estimatif','DV')+`
   <table class="pr-t"><thead><tr><th>Désignation</th><th class="r">Qté</th><th>Unité</th><th class="r">PU (${dv})</th><th class="r">Total (${dv})</th></tr></thead><tbody>
-  ${bom.map(b=>`<tr><td>${esc(b[0])}</td><td class="r">${fr(b[1])}</td><td>${b[2]}</td><td class="r">${fr(priceOf(b[0]),2)}</td><td class="r">${fr(b[1]*priceOf(b[0]),2)}</td></tr>`).join('')}
+  ${bom.map(b=>`<tr><td>${esc(b[0])}${libS(b[0])}</td><td class="r">${fr(b[1])}</td><td>${b[2]}</td><td class="r">${fr(sellOf(b[0]),2)}</td><td class="r">${fr(b[1]*sellOf(b[0]),2)}</td></tr>`).join('')}
   </tbody></table>
-  <table class="pr-t pr-tot">${[['Matériel',tt.mat],[`Main-d'œuvre (${fr(+D.mo||0)} %)`,tt.mo],[`Transport et petites fournitures (${fr(+D.fr||0)} %)`,tt.frs],['Total hors taxes',tt.ht],[`TVA (${fr(+D.tva||0)} %)`,tt.tva]].map(r=>`<tr><th>${r[0]}</th><td class="r">${fr(r[1],2)} ${dv}</td></tr>`).join('')}<tr class="pr-grand"><th>Total TTC</th><td class="r">${fr(tt.ttc,2)} ${dv}</td></tr></table>
+  <table class="pr-t pr-tot">${[['Matériel',tt.mat],[pcL(`Main-d'œuvre`,D.mo),tt.mo],[pcL('Transport et petites fournitures',D.fr),tt.frs],['Total hors taxes',tt.ht],[`TVA (${fr(+D.tva||0)} %)`,tt.tva]].map(r=>`<tr><th>${r[0]}</th><td class="r">${fr(r[1],2)} ${dv}</td></tr>`).join('')}<tr class="pr-grand"><th>Total TTC</th><td class="r">${fr(tt.ttc,2)} ${dv}</td></tr></table>
   ${(l=>l.length?`<p><b>Prix non renseignés, non compris dans le total :</b> ${esc(l.join(' ; '))}.</p>`:'')(noPx(bom))}
   <p>Quantités issues de l'étude électrique du projet. Prix unitaires à confirmer au moment de la commande.</p>
   <p class="pr-mut">${respMention()}</p>
@@ -2961,7 +2980,7 @@ function techHTML(){
     11:()=>{const l=S.rooms.map(r=>[r,eclOf(r)]).filter(a=>!a[1].miss),m=S.rooms.length-l.length;return tb(['Pièce','>A (m²)','>E visé (lux)','>F (lm)','>CU','>FM','>N calculé','>N prévu','>E obtenu','État'],l.map(([r,e])=>[esc(rName(r)),fr(e.A,1),fr(+r.E),fr(+r.F),fr(+r.cu,2),fr(+r.fm,2),e.N,e.n,fr(e.Eo)+' lux',e.ok?'Suffisant':'Insuffisant']))+`<p>N = (E × A) / (F × CU × FM). Calcul moyen, à confirmer par une étude photométrique.${m?` <b>${m} pièce${m>1?'s':''} non calculée${m>1?'s':''}</b>, faute de données.`:''}</p>`},
     13:()=>boards().map((b,j)=>`<section${j?' style="break-before:page"':''}><h3>${esc(tdName(b.T))}</h3>${facePr(b)}${boardList(b)}</section>`).join(''),
     15:()=>tb(['Désignation','>Quantité','Unité'],bom.map(b=>[esc(b[0]),fr(b[1]),b[2]]))+'<p>Longueurs de câbles et de conduits avec 10 % de chutes, arrondies aux 5 m.</p>',
-    16:()=>{const tt=totals(bom),D=S.devis,dv=esc(D.dev);return tb(['Désignation','>Qté','Unité',`>PU (${dv})`,`>Total (${dv})`],bom.map(b=>[esc(b[0]),fr(b[1]),b[2],fr(priceOf(b[0]),2),fr(b[1]*priceOf(b[0]),2)]))+`<table class="pr-t pr-tot">${[['Matériel',tt.mat],[`Main-d'œuvre (${fr(+D.mo||0)} %)`,tt.mo],[`Transport et petites fournitures (${fr(+D.fr||0)} %)`,tt.frs],['Total hors taxes',tt.ht],[`TVA (${fr(+D.tva||0)} %)`,tt.tva]].map(r=>`<tr><th>${r[0]}</th><td class="r">${fr(r[1],2)} ${dv}</td></tr>`).join('')}<tr class="pr-grand"><th>Total TTC</th><td class="r">${fr(tt.ttc,2)} ${dv}</td></tr></table>${(l=>l.length?`<p><b>Prix non renseignés, non compris dans le total :</b> ${esc(l.join(' ; '))}.</p>`:'')(noPx(bom))}<p>Prix unitaires à confirmer au moment de la commande.</p>`},
+    16:()=>{const tt=totals(bom),D=S.devis,dv=esc(D.dev);return tb(['Désignation','>Qté','Unité',`>PU (${dv})`,`>Total (${dv})`],bom.map(b=>[esc(b[0])+libS(b[0]),fr(b[1]),b[2],fr(sellOf(b[0]),2),fr(b[1]*sellOf(b[0]),2)]))+`<table class="pr-t pr-tot">${[['Matériel',tt.mat],[pcL(`Main-d'œuvre`,D.mo),tt.mo],[pcL('Transport et petites fournitures',D.fr),tt.frs],['Total hors taxes',tt.ht],[`TVA (${fr(+D.tva||0)} %)`,tt.tva]].map(r=>`<tr><th>${r[0]}</th><td class="r">${fr(r[1],2)} ${dv}</td></tr>`).join('')}<tr class="pr-grand"><th>Total TTC</th><td class="r">${fr(tt.ttc,2)} ${dv}</td></tr></table>${(l=>l.length?`<p><b>Prix non renseignés, non compris dans le total :</b> ${esc(l.join(' ; '))}.</p>`:'')(noPx(bom))}<p>Prix unitaires à confirmer au moment de la commande.</p>`},
     17:confBody,
     18:()=>{const k=confConcl(confL()),bd=R.alerts.filter(a=>a[0]==='bad'),A=[...bd.map(a=>a[1]),...R.missing.map(m=>'Renseigner : '+m+'.'),...(ctlSum().miss.length?[`Réaliser les ${ctlSum().miss.length} contrôles et mesures sur site restants.`]:[]),...(noPx(bom).length&&dtOn(16)?['Compléter les prix manquants du devis.']:[]),'Faire confirmer la puissance souscrite et le branchement par la SNEL.','Confirmer l\'énergie I²t et la sélectivité avec les tableaux du fabricant retenu.'];return prDl([['Puissance installée',fr(R.Pinst)+' W'],['Puissance de pointe',`${fr(R.Pd)} W, ${fr(R.Skva,1)} kVA`],['Appareil général',`${f.In} A, différentiel ${idnL()}`],['Câble d\'arrivée',`${R.triSupply?'5G':'3G'}${fsec(f.sec)} mm² cuivre`],['Circuits',`${R.cs.length}, sous ${R.diffs.length} différentiels 30 mA`],['Tableaux',String(1+R.tds.length)],['Chute de tension la plus forte',fr(Math.max(...R.cs.map(x=>x.duTot)),2)+' %'],['Prise de terre calculée',om(t.Rt)]])+`<div class="dt-c dt-${k[0]}"><b>${k[1]}</b><br>${k[2]}</div><h3>À faire avant la mise en service</h3><ol>${A.slice(0,14).map(a=>`<li>${esc(a)}</li>`).join('')}</ol><p class="pr-mut">${respMention()}</p>`+sign3}};
   const pg=(i,b,cl='')=>`<section class="dt ${cl}"><h2 class="dt-t"><span>${On.indexOf(i)+1}</span>${DTN[i-1]}</h2>${b}</section>`,out=[];
@@ -3121,15 +3140,100 @@ function etuParts(){const q=S.ea,L=[],ad=(k,r)=>L.push([ETT[k],ePr(r),0]);if(!R.
 function etuSec(pre){let n=0;return etuParts().map(p=>{if(p[0])n++;return `<section class="dt ${p[2]?'dt-l':p[0]&&n>1?'dt-n':!p[0]?'dt-n':''}">${p[0]?`<h2 class="dt-t"><span>${pre}${n}</span>${p[0]}</h2>`:''}${p[1]}</section>`}).join('')}
 const etuHTML=()=>'<section class="dt">'+docHead('Études avancées','EA')+'<p>Études d\'aide au choix, établies à partir du calcul principal du projet. Elles ne modifient ni la note de calcul, ni le devis.</p></section>'+etuSec('')+`<section class="dt"><p class="pr-mut">${respMention()}</p>${sign3}</section>`;
 
+
+/* ================= Achats : bibliothèque de matériel, bons de commande, budget, photos =================
+   Le prix saisi est un prix d'achat. La marge s'ajoute à la vente et n'apparaît jamais sur un document remis au client. */
+const mgK=()=>1+(+S.devis.mg||0)/100;
+function sellOf(d){const p=priceOf(d),k=mgK();return k===1?p:Math.round(p*k*100)/100}
+const pcL=(t,v)=>+S.devis.mg>0?t:`${t} (${fr(+v||0)} %)`;
+function cleanLib(o){const r={};if(o&&typeof o==='object')Object.keys(o).slice(0,2000).forEach(k=>{const a=o[k];if(!/^a[a-z0-9]{3,24}$/.test(k)||!a||typeof a!=='object')return;const d=str(a.d,120).trim();if(!d)return;r[k]={d,m:str(a.m,60),r:str(a.r,60),f:str(a.f,80),p:clampN(a.p,0,1e7,0),u:str(a.u,12),t:isoOk(String(a.t||'')),n:str(a.n,200),on:a.on?1:0}});return r}
+function cleanFx(o){if(!o||typeof o!=='object')return null;const r={d:isoOk(String(o.d||''))};['ht','ttc','tva','cost','mo','frs'].forEach(k=>r[k]=clampN(o[k],0,1e12,0));return r.ht>0?r:null}
+function cleanBc(l){return (Array.isArray(l)?l:[]).slice(0,200).map(b=>{b=b&&typeof b==='object'?b:{};return {no:/^BC-\d{4}-\d{3,5}$/.test(b.no)?b.no:'',d:isoOk(String(b.d||'')),f:str(b.f,80),c:str(b.c,120),l:str(b.l,120),w:isoOk(String(b.w||'')),t:str(b.t,200),s:clampI(b.s,0,3,0),L:(Array.isArray(b.L)?b.L:[]).slice(0,200).map(x=>({n:str(x&&x.n,120),k:str(x&&x.k,130),u:str(x&&x.u,12),q:clampN(x&&x.q,0,1e6,0),p:clampN(x&&x.p,0,1e7,0),r:clampN(x&&x.r,0,1e6,0)})).filter(x=>x.n)}}).filter(b=>b.no&&b.L.length)}
+const libL=()=>Object.entries(DB.lib).sort((a,b)=>a[1].d.localeCompare(b[1].d,'fr')||a[1].m.localeCompare(b[1].m,'fr'));
+const libOn=d=>{for(const k in DB.lib)if(DB.lib[k].on&&DB.lib[k].d===d)return DB.lib[k];return null};
+const libT=a=>a?[a.m,a.r].filter(Boolean).join(' '):'';
+const libS=d=>{const t=libT(libOn(d));return t?`<br><small>${esc(t)}</small>`:''};
+let acSeg='bib',libQ='';
+/* ---- bibliothèque ---- */
+const libUnit=d=>{const b=buildBom(R).find(x=>x[0]===d);return b?b[2]:''};
+function libSet(k,a){if(a.on){Object.keys(DB.lib).forEach(j=>{if(j!==k&&DB.lib[j].d===a.d)DB.lib[j].on=0});if(a.p>0)PR[a.d]=a.p}DB.lib[k]=a}
+function libList(){const q=libQ.trim().toLowerCase(),L=libL().filter(([,a])=>!q||[a.d,a.m,a.r,a.f].join(' ').toLowerCase().includes(q));return L.length?`<div class="list">${L.slice(0,300).map(([k,a],i)=>`<button class="item" type="button" data-lib="${k}"><span class="num">${i+1}</span><span style="min-width:0"><b>${esc(libT(a)||'Sans marque')}</b><small>${esc(a.d)}<br>${esc([a.f||'Fournisseur à préciser',a.t?'prix du '+dFr(a.t):'prix non daté'].join(' · '))}</small></span><span class="side">${a.on?pl('ok','Retenu'):''}<span class="sub" style="margin:0">${a.p?fr(a.p,2):pl('warn','Prix')}</span></span></button>`).join('')}</div>`:`<div class="empty">${q?'Aucun article trouvé.':'Bibliothèque vide.<br>Ajoutez un article, ou remplissez le tableau de vos fournisseurs.'}</div>`}
+function vBib(){const bom=buildBom(R),no=bom.filter(b=>!libOn(b[0])).length;
+  return `<div class="card"><h2>Bibliothèque de matériel</h2><p class="sub" style="margin-bottom:12px">Vos marques, références, fournisseurs et prix d'achat, pour tous vos projets. L'article retenu donne son prix au devis.</p><div class="btns grow"><button type="button" class="primary" data-lib="-1">Ajouter un article</button><button type="button" data-ac="mod">Tableau à remplir (CSV)</button><button type="button" data-ac="imp">Importer le tableau</button></div>${R.cs.length?`<p class="note" style="margin-top:10px">${no?`${no} ligne${no>1?'s':''} du devis de ce projet sans article retenu.`:'Chaque ligne du devis a son article retenu.'}</p>`:''}</div>
+  ${Object.keys(DB.lib).length>5?`<label class="f">Chercher<input id="q_lib" type="search" value="${esc(libQ)}" placeholder="Marque, référence, fournisseur…"></label>`:''}<div id="libList">${libList()}</div>
+  <p class="note">Vérifiez toujours que l'article respecte la protection et la section de l'étude. Le logiciel ne connaît pas les catalogues.</p>`}
+function libEdit(k){if(locked())return openLic(LOCKMSG);const a=DB.lib[k]||{d:'',m:'',r:'',f:'',p:0,u:'',t:today(),n:'',on:1},D=[...new Set([...(a.d?[a.d]:[]),...buildBom(R).map(b=>b[0]),...libL().map(x=>x[1].d)])],fs=[...new Set(libL().map(x=>x[1].f).filter(Boolean))];
+  openSheet(DB.lib[k]?'Article':'Nouvel article',`<div class="fgrid">${sel('a_d','Ligne du devis',a.d||D[0]||'',[...D.map(d=>[esc(d),esc(short(d,60))]),['*','Autre désignation…']],'full')}${fld('a_x','Autre désignation (si « Autre »)','','text','full')}${fld('a_m','Marque',a.m)}${fld('a_r','Référence',a.r)}<label class="f full">Fournisseur<input id="a_f" type="text" list="a_fl" value="${esc(a.f)}"><datalist id="a_fl">${fs.map(f=>`<option value="${esc(f)}">`).join('')}</datalist></label>${fld('a_p',`Prix d'achat unitaire (${esc(S.devis.dev)})`,a.p||'','number')}${fld('a_t','Date du prix',a.t,'date')}${sel('a_on','Retenu pour le devis',a.on,[[1,'Oui'],[0,'Non']],'full')}${fld('a_n','Remarque',a.n,'text','full')}</div>`,ACT_EDIT(!!DB.lib[k]),{kind:'a',i:DB.lib[k]?k:null})}
+function libSave(k){const v=i=>$('a_'+i).value,d=str(v('d')==='*'||!v('d')?v('x'):v('d'),120).trim();if(!d){toast('Choisissez ou écrivez la désignation');return false}const n=Object.values(cleanLib({aaaa:{d,m:v('m'),r:v('r'),f:v('f').trim(),p:String(v('p')).replace(',','.'),u:libUnit(d)||(DB.lib[k]||{}).u||'',t:v('t'),n:v('n'),on:+v('on')}}))[0];if(!k&&Object.keys(DB.lib).length>=2000){toast('2 000 articles au plus');return false}libSet(k||'a'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),n);toast('Article enregistré');return true}
+const csvQ=v=>{v=String(v==null?'':v);if(/^[=+@\t]/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function libCsv(){const H=['Désignation','Unité','Marque','Référence','Fournisseur','Prix d\'achat','Date du prix','Retenu','Remarque'],L=libL().map(x=>x[1]),on=new Set(L.map(a=>a.d)),n=p=>p?String(p).replace('.',','):'';
+  return '\ufeff'+[H,...L.map(a=>[a.d,a.u,a.m,a.r,a.f,n(a.p),a.t?dFr(a.t):'',a.on?'oui':'non',a.n]),...buildBom(R).filter(b=>!on.has(b[0])).map(b=>[b[0],b[2],'','','','','','oui',''])].map(r=>r.map(csvQ).join(';')).join('\r\n')}
+function csvRows(t){t=String(t).replace(/^\ufeff/,'');const h=t.split(/\r?\n/)[0],c=[';','\t',','].sort((a,b)=>h.split(b).length-h.split(a).length)[0],R=[];let r=[],v='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=x}else if(x==='"'&&v==='')q=true;else if(x===c){r.push(v);v=''}else if(x==='\n'||x==='\r'){if(x==='\r'&&t[i+1]==='\n')i++;r.push(v);R.push(r);r=[];v=''}else v+=x}if(v||r.length){r.push(v);R.push(r)}return R.filter(l=>l.some(x=>x.trim()))}
+const csvN=v=>{v=String(v||'').replace(/[\s\u00a0\u202f]/g,'').replace(/[^0-9.,]/g,'');if(v.includes(',')&&v.includes('.'))v=v.lastIndexOf(',')>v.lastIndexOf('.')?v.replace(/\./g,'').replace(',','.'):v.replace(/,/g,'');else v=v.replace(',','.');const n=parseFloat(v);return isFinite(n)?n:0},csvD=v=>{const m=String(v||'').trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);return m?`${m[3]}-${pad2(+m[2])}-${pad2(+m[1])}`:isoOk(String(v||'').trim())};
+function libImport(txt){const L=csvRows(txt),N=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,''),H=(L.shift()||[]).map(N),ix=(...k)=>H.findIndex(h=>k.some(x=>h.startsWith(x))),I={d:ix('designation'),u:ix('unite'),m:ix('marque'),r:ix('reference','ref'),f:ix('fournisseur'),p:ix('prix'),t:ix('dateduprix','date'),on:ix('retenu'),n:ix('remarque','note')};
+  if(I.d<0||I.p<0)return {err:'Colonnes « Désignation » et « Prix d\'achat » introuvables'};let add=0,maj=0,vide=0;const g=(r,k)=>I[k]<0?'':String(r[I[k]]||'').replace(/^'(?=[=+@])/,'').trim();
+  L.forEach(r=>{const d=g(r,'d'),p=csvN(g(r,'p')),m=g(r,'m'),rf=g(r,'r');if(!d||(!p&&!m&&!rf)){vide++;return}const a=Object.values(cleanLib({aaaa:{d,m,r:rf,f:g(r,'f'),p,u:g(r,'u'),t:csvD(g(r,'t'))||(p?today():''),n:g(r,'n'),on:/^(o|y|1|x)/i.test(g(r,'on'))}}))[0];if(!a)return;const k=Object.keys(DB.lib).find(j=>{const b=DB.lib[j];return b.d===a.d&&b.m.toLowerCase()===a.m.toLowerCase()&&b.r.toLowerCase()===a.r.toLowerCase()});if(k)maj++;else if(Object.keys(DB.lib).length>=2000)return;else add++;libSet(k||'a'+Date.now().toString(36)+(add+maj).toString(36)+'z',a)});return {add,maj,vide}}
+/* ---- bons de commande ---- */
+const BCS=[['warn','Brouillon'],['warn','Envoyé'],['ok','Reçu'],['bad','Annulé']],bcT=b=>b.L.reduce((a,x)=>a+x.q*x.p,0);
+function bcNo(){const y=today().slice(0,4);let n=DB.bcn&&DB.bcn.y===y?DB.bcn.n:0;Object.values(DB.list).forEach(p=>(p.ch.bc||[]).forEach(b=>{if(b.no.slice(3,7)===y)n=Math.max(n,+b.no.slice(8))}));DB.bcn={y,n:n+1};return `BC-${y}-${String(n+1).padStart(3,'0')}`}
+function bcNeed(){const p={};S.ch.bc.forEach(b=>{if(b.s<2)b.L.forEach(x=>p[x.n]=(p[x.n]||0)+Math.max(0,x.q-x.r))});const G={};buildBom(R).forEach(b=>{const q=r3(b[1]-((S.ch.f[b[0]]||{}).r||0)-(p[b[0]]||0));if(q>0){const a=libOn(b[0]),f=a?a.f:'';(G[f]=G[f]||[]).push({n:b[0],k:libT(a),u:b[2],q,p:priceOf(b[0]),r:0})}});return G}
+function vBc(){const G=R.cs.length?bcNeed():{},K=Object.keys(G).sort((a,b)=>!a-!b||a.localeCompare(b,'fr')),dv=esc(S.devis.dev);
+  return `<div class="card"><h2>Reste à commander</h2><p class="sub" style="margin-bottom:10px">Quantités du devis, moins ce qui est reçu ou déjà en commande.</p>${K.length?K.map(f=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><span><b>${f?esc(f):'Sans fournisseur'}</b><br><span class="sub" style="margin:0">${G[f].length} article${G[f].length>1?'s':''} · ${fr(G[f].reduce((a,x)=>a+x.q*x.p,0),2)} ${dv}</span></span><button type="button" class="sm" data-bcn="${esc(f)}">Créer le bon</button></div>`).join(''):'<p class="note" style="margin:0">Rien à commander.</p>'}${K.includes('')?'<p class="note" style="margin-top:8px">Pour trier par fournisseur, renseignez la bibliothèque de matériel.</p>':''}</div>
+  <div class="row"><h2>Bons de commande</h2></div>${S.ch.bc.length?`<div class="list">${S.ch.bc.map((b,i)=>[b,i]).reverse().map(([b,i])=>`<button class="item" type="button" data-bc="${i}"><span class="num">${i+1}</span><span style="min-width:0"><b>${b.no}</b><small>${esc(b.f||'Fournisseur à préciser')} · ${dFr(b.d)} · ${fr(bcT(b),2)} ${dv}</small></span><span class="side">${pl(...(b.s===1&&b.w&&b.w<today()?['bad','En retard']:b.s===1&&b.L.some(x=>x.r)?['warn','Reçu en partie']:BCS[b.s]))}</span></button>`).join('')}</div>`:'<p class="note">Aucun bon de commande.</p>'}`}
+function bcNew(f){if(locked())return openLic(LOCKMSG);if(S.ch.bc.length>=200)return toast('200 bons au plus par projet');const L=bcNeed()[f];if(!L)return;const o=Object.values(DB.list).flatMap(p=>p.ch.bc||[]).filter(b=>b.f===f&&f).pop();S.ch.bc.push({no:bcNo(),d:today(),f,c:o?o.c:'',l:S.lieu,w:'',t:o?o.t:'',s:0,L});save();render();bcEdit(S.ch.bc.length-1)}
+function bcEdit(i){if(locked())return openLic(LOCKMSG);const b=S.ch.bc[i];if(!b)return;const rc=b.s===1||b.s===2;
+  openSheet(b.no,`<div class="fgrid">${fld('b_f','Fournisseur',b.f,'text','full')}${fld('b_c','Contact ou adresse',b.c,'text','full')}${fld('b_d','Date',b.d,'date')}${fld('b_w','Livraison demandée le',b.w,'date')}${fld('b_l','Lieu de livraison',b.l,'text','full')}${fld('b_t','Conditions de paiement',b.t,'text','full')}${sel('b_s','État',b.s,BCS.map((s,k)=>[k,s[1]]),'full')}</div><h3 style="margin-top:14px">Articles</h3>${b.L.map((x,j)=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${esc(x.n)}</b>${x.k?`<br><span class="sub" style="margin:0">${esc(x.k)}</span>`:''}<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px">${fld('bq'+j,`Quantité (${esc(x.u)})`,x.q,'number')}${fld('bp'+j,'Prix unitaire',x.p||'','number')}${rc?fld('br'+j,'Déjà reçu',x.r||'','number'):''}</div></div>`).join('')}<p class="note" style="margin-top:8px">${rc?'« Déjà reçu » met à jour les fournitures du chantier.':'Passez l\'état à « Envoyé » pour saisir les réceptions.'} Une quantité à 0 retire la ligne.</p>`,`${b.s===0?'<button type="button" class="danger" data-sh="del">Supprimer</button>':''}<span class="sp"></span><button type="button" data-sh="cancel">Annuler</button><button type="button" data-sh="bcp:${i}">PDF</button><button type="button" class="primary" data-sh="save">Enregistrer</button>`,{kind:'b',i})}
+function bcSave(i){const b=S.ch.bc[i],v=k=>$('b_'+k).value,n=(k,d)=>$(k)?clampN(String($(k).value).replace(',','.')||0,0,1e7,0):d;b.f=str(v('f'),80).trim();b.c=str(v('c'),120);b.l=str(v('l'),120);b.t=str(v('t'),200);b.d=isoOk(v('d'))||b.d;b.w=isoOk(v('w'));b.s=clampI(v('s'),0,3,0);
+  b.L.forEach((x,j)=>{x.q=n('bq'+j,x.q);x.p=n('bp'+j,x.p);const r=n('br'+j,x.r),d=r3(r-x.r);if(d){const f=S.ch.f[x.n]||{r:0,u:0};f.r=Math.max(0,r3(f.r+d));if(f.r||f.u)S.ch.f[x.n]=f;else delete S.ch.f[x.n];x.r=r}});b.L=b.L.filter(x=>x.q>0||x.r>0);if(!b.L.length){S.ch.bc.splice(i,1);toast('Bon vide supprimé');return}
+  if(b.s===1&&b.L.every(x=>x.r>=x.q-1e-9))b.s=2;else if(b.s===2&&b.L.some(x=>x.r<x.q-1e-9))b.s=1;toast(b.s===2?'Commande entièrement reçue':'Bon enregistré')}
+function bcHTML(i){const b=S.ch.bc[i],dv=esc(S.devis.dev),I=DB.issuer;return docHead('Bon de commande','BC').replace(/N° BC-[\d-]+/,'N° '+b.no).replace(/<tr><th>Client<\/th>.*?<\/tr>/,'')+prDl([['Fournisseur',esc(b.f)||'À préciser'],['Contact',esc(b.c)||'—'],['Date de commande',dFr(b.d)],['Livraison demandée',b.w?dFr(b.w):'À convenir'],['Lieu de livraison',esc(b.l)||'À préciser'],['Conditions de paiement',esc(b.t)||'À convenir'],['Notre contact',esc([S.ch.chef||S.auteur,I.tel].filter(Boolean).join(' · '))||'—']])+tb(['Désignation','Marque et référence','Quantité','Unité',`Prix unitaire (${dv})`,`Total (${dv})`],b.L.map(x=>[esc(x.n),esc(x.k)||'À proposer',fr(x.q),esc(x.u),x.p?fr(x.p,2):'À indiquer',x.p?fr(x.q*x.p,2):'—']),'Aucun article.')+`<p style="text-align:right;font-size:12pt"><b>Total : ${fr(bcT(b),2)} ${dv}</b>${b.L.some(x=>!x.p)?', hors articles sans prix':''}</p><p>Prix, taxes et délai à confirmer par le fournisseur avant exécution. Tout remplacement de marque ou de caractéristique demande notre accord écrit.</p>${b.s===3?'<p><b>COMMANDE ANNULÉE</b></p>':''}<section class="pr-sign"><div>Pour ${esc(issuerName())}<br><br>Nom, date et signature</div><div>Accord du fournisseur<br><br>Nom, date et cachet</div></section>${licensed()?'':`<p class="pr-mut">${respMention()}</p>`}`}
+/* ---- budget ---- */
+function budG(){const t=totals(buildBom(R)),q=S.devis.fx||t,c=S.ch,D=[0,0,0,0];c.dep.forEach(d=>D[d.g]+=d.m);const s=chSum(c),tv=1+(+S.devis.tva||0)/100,P=[q.cost,q.mo,q.frs,0],cp=q.cost+q.mo+q.frs,dp=D.reduce((a,b)=>a+b,0),en=c.enc.reduce((a,e)=>a+e.m,0),cm=c.bc.filter(b=>b.s===1||b.s===2).reduce((a,b)=>a+bcT(b),0);return {t,q,fx:!!S.devis.fx,D,P,cp,dp,en,cm,sup:s.sup,du:q.ttc+s.sup*tv-en}}
+const BPO=['Matériel','Main-d\'œuvre','Transport et petites fournitures','Autres'];
+const budR=g=>[['Devis hors taxes',fr(g.q.ht,2)],['Coûts prévus',fr(g.cp,2)],['Résultat prévu',`<b>${fr(g.q.ht-g.cp,2)}</b>`+(g.q.ht?`, soit ${fr((g.q.ht-g.cp)/g.q.ht*100,1)} % du devis`:'')],['Travaux supplémentaires acceptés',fr(g.sup,2)],['Commandes envoyées et reçues',fr(g.cm,2)],['Dépensé à ce jour',fr(g.dp,2)],['Reste avant d\'atteindre les coûts prévus',`<b>${fr(g.cp-g.dp,2)}</b>`],['Encaissé à ce jour',fr(g.en,2)],['Reste à encaisser, TTC',fr(g.du,2)],['Trésorerie du chantier',`encaissé − dépensé = <b>${fr(g.en-g.dp,2)}</b>`]];
+const budT=g=>({h:['Poste','Prévu','Dépensé','Écart'],r:BPO.map((n,i)=>[n,fr(g.P[i],2),fr(g.D[i],2),`${g.P[i]-g.D[i]<-.005?'<b>':''}${fr(g.P[i]-g.D[i],2)}${g.P[i]-g.D[i]<-.005?'</b> dépassé':''}`])});
+function vBud(){const g=budG(),dv=S.devis.dev,ov=g.cp>0&&g.dp>g.cp,chg=g.fx&&Math.abs(g.t.ht-g.q.ht)>.01;
+  return `<div class="card"><div class="row"><h2>Budget du chantier</h2>${g.fx?pl('ok','Devis figé'):pl('warn','Devis non figé')}</div><p class="sub" style="margin-bottom:10px">Montants en ${esc(dv)}. Document interne, jamais joint au devis.</p><div class="bar" style="margin-bottom:10px"><div style="width:${g.cp?Math.min(100,g.dp/g.cp*100):0}%;background:var(--${ov?'bad':'ok'})"></div></div><dl class="dl dg">${budR(g).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>
+    ${ov?'<ul class="alerts" style="margin-top:10px"><li class="bad">Les dépenses dépassent les coûts prévus.</li></ul>':''}<div class="btns grow" style="margin-top:12px"><button type="button" data-ac="fx">${g.fx?'Figer de nouveau le devis actuel':'Figer le devis accepté'}</button>${g.fx?'<button type="button" data-ac="fx0">Ne plus figer</button>':''}</div><p class="note" style="margin-top:8px">${g.fx?`Devis figé le ${dFr(g.q.d)}.${chg?` Le devis actuel est maintenant de ${fr(g.t.ht,2)} hors taxes.`:''}`:'Figez le devis quand le client l\'accepte : le budget ne bougera plus si l\'étude change.'}</p></div>
+  <div class="card bud-t">${eTb(budT(g))}</div>
+  ${secX('dep','Dépenses',S.ch.dep.map((d,i)=>rowB('dep',i,d.s,[dFr(d.d),BPO[d.g],d.q].filter(Boolean).join(' · '),`<b>${fr(d.m,2)}</b>`)),'Aucune dépense.')}
+  ${secX('enc','Paiements du client',S.ch.enc.map((d,i)=>rowB('enc',i,d.s,[dFr(d.d),d.q].filter(Boolean).join(' · '),`<b>${fr(d.m,2)}</b>`)),'Aucun paiement.')}
+  <button type="button" class="primary" data-act="bud" style="width:100%">Budget (PDF interne)</button><p class="note">Ce suivi aide à gérer le chantier. Il ne remplace pas la comptabilité : demandez à votre comptable s'il faut saisir les dépenses avec ou sans TVA.</p>`}
+function budHTML(){const g=budG(),dv=esc(S.devis.dev),by=l=>[...l].sort((a,b)=>a.d<b.d?-1:1);return docHead('Budget du chantier','BU')+`<div class="dt-c"><b>Document interne, à ne pas remettre au client.</b><br>Montants en ${dv}. ${g.fx?'Devis figé le '+dFr(g.q.d):'Devis actuel, non figé'}.</div>`+prDl(budR(g))+eTb(budT(g),1)+'<h2>Dépenses</h2>'+tb(['Date','Dépense','Poste','Payé à','Pièce','Montant'],by(S.ch.dep).map(d=>[dFr(d.d),esc(d.s),BPO[d.g],esc(d.q)||'—',esc(d.r)||'—',fr(d.m,2)]),'Aucune dépense.')+'<h2>Paiements du client</h2>'+tb(['Date','Objet','Moyen','Reçu','Montant'],by(S.ch.enc).map(d=>[dFr(d.d),esc(d.s),esc(d.q)||'—',esc(d.r)||'—',fr(d.m,2)]),'Aucun paiement.')+'<h2>Bons de commande</h2>'+tb(['N°','Date','Fournisseur','État','Montant'],S.ch.bc.map(b=>[b.no,dFr(b.d),esc(b.f)||'—',BCS[b.s][1],fr(bcT(b),2)]),'Aucun bon.')}
+function vAch(){return segBar('ach',acSeg,[['bib','Matériel'],['bc','Commandes'],['bud','Budget']])+(acSeg==='bc'?vBc():acSeg==='bud'?vBud():vBib())}
+/* ---- photos : gardées dans la base de l'appareil, à part des projets ---- */
+const PHK=['Avant','Pendant','Après','Anomalie'],PH={id:null,l:[]};
+const phDb=()=>phDb.p||(phDb.p=new Promise((ok,ko)=>{let q;try{q=indexedDB.open('mupelec-photos',1)}catch(e){return ko(e)}q.onupgradeneeded=()=>{q.result.createObjectStore('ph',{keyPath:'id'}).createIndex('p','p')};q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error);q.onblocked=()=>ko(new Error('bloqué'))}).catch(e=>{phDb.p=null;throw e}));
+const phTx=(m,f)=>phDb().then(db=>new Promise((ok,ko)=>{const t=db.transaction('ph',m),r=f(t.objectStore('ph'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>ko(t.error||new Error('photo'))}));
+const phAll=p=>phTx('readonly',s=>s.index('p').getAll(p)).then(l=>(l||[]).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id<b.id?-1:1));
+const phOk=x=>x&&typeof x==='object'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.u)&&x.u.length<4e6;
+const phClean=(x,p)=>({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),p,d:isoOk(String(x.d||''))||today(),k:clampI(x.k,0,3,1),t:str(x.t,160),u:x.u});
+function phLoad(){const id=DB.cur;return phAll(id).then(l=>{PH.id=id;PH.l=l}).catch(()=>{PH.id=id;PH.l=[];PH.e=1})}
+function phPaint(){const el=$('phBox');if(!el)return;if(PH.id!==DB.cur){phLoad().then(phPaint);return}el.innerHTML=PH.e?'<p class="note">Cet appareil ne permet pas de garder des photos dans l\'application.</p>':PH.l.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px">${PH.l.map((x,i)=>`<button type="button" data-ph="${i}" style="padding:0;overflow:hidden;min-height:0;display:block;text-align:left"><img src="${x.u}" alt="${esc(x.t||PHK[x.k])}" style="width:100%;height:96px;object-fit:cover;display:block"><span style="display:block;padding:5px 7px;font-size:12.5px;font-weight:600">${PHK[x.k]} · ${dFr(x.d).slice(0,5)}</span></button>`).join('')}</div>`:'<p class="note">Aucune photo.</p>'}
+const phCard=()=>`<div class="card"><h2>Photos du chantier</h2><p class="sub" style="margin-bottom:10px">Elles s'ajoutent au rapport de chantier.</p><div id="phBox"></div><div class="btns grow" style="margin-top:10px"><button type="button" class="primary" data-ac="ph">Ajouter des photos</button><button type="button" data-ac="phx">Sauvegarder les photos</button></div><p class="note" style="margin-top:8px">Les photos restent sur cet appareil et ne sont pas dans la sauvegarde des projets : sauvegardez-les à part.</p></div>`;
+function phShrink(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.74);d.length>100?ok(d):ko(new Error('image'))};i.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('image'))};i.src=u})}
+async function phAdd(fs){if(locked())return openLic(LOCKMSG);const p=DB.cur;let n=0,ko=0;toast('Ajout des photos…');for(const f of [...fs].slice(0,30)){if(PH.id===p&&PH.l.length+n>=200){ko++;continue}try{const x=phClean({u:await phShrink(f),d:f.lastModified?new Date(f.lastModified).toLocaleDateString('sv-SE'):'',k:1},p);await phTx('readwrite',s=>s.put(x));n++}catch(e){ko++}}if(n&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>0);PH.id=null;phPaint();toast(`${n} photo${n>1?'s':''} ajoutée${n>1?'s':''}${ko?`, ${ko} refusée${ko>1?'s':''}`:''}`)}
+function phEdit(i){const x=PH.l[i];if(!x)return;openSheet('Photo',`<img src="${x.u}" alt="" style="width:100%;max-height:50vh;object-fit:contain;border-radius:8px;background:var(--sunk)"><div class="fgrid" style="margin-top:12px">${sel('f_k','Moment',x.k,PHK.map((k,j)=>[j,k]))}${fld('f_d','Date',x.d,'date')}${fld('f_t','Légende',x.t,'text','full')}</div>`,ACT_EDIT(true),{kind:'f',i:x.id})}
+function phSave(id){const x=PH.l.find(a=>a.id===id);if(!x||locked())return;x.k=clampI($('f_k').value,0,3,1);x.d=isoOk($('f_d').value)||x.d;x.t=str($('f_t').value,160);phTx('readwrite',s=>s.put(x)).then(()=>toast('Photo enregistrée')).catch(()=>toast('Photo non enregistrée'))}
+function phDel(id){phTx('readwrite',s=>s.delete(id)).then(()=>{PH.id=null;phPaint();toast('Photo supprimée')}).catch(()=>toast('Suppression impossible'))}
+function phDelAll(p){phAll(p).then(l=>phTx('readwrite',s=>{l.forEach(x=>s.delete(x.id))})).catch(()=>0)}
+function phImport(o){const p=DB.cur,L=(Array.isArray(o.photos)?o.photos:[]).filter(phOk).slice(0,200).map(x=>phClean(x,p));if(!L.length)return toast('Aucune photo valable dans ce fichier');phTx('readwrite',s=>{L.forEach(x=>s.put(x))}).then(()=>{PH.id=null;phPaint();toast(`${L.length} photos ajoutées au projet ouvert`)}).catch(()=>toast('Photos non enregistrées'))}
+const phPr=()=>PH.id===DB.cur&&PH.l.length?`<h2>6. Photos</h2><div class="ph-g">${PH.l.map(x=>`<figure><img src="${x.u}" alt=""><figcaption><b>${PHK[x.k]}</b>, ${dFr(x.d)}${x.t?' : '+esc(x.t):''}</figcaption></figure>`).join('')}</div>`:'';
+(function(){const a=document.createElement('input');a.type='file';a.accept='image/*';a.multiple=true;a.hidden=true;a.id='phIn';document.body.appendChild(a);a.addEventListener('change',()=>{const f=[...(a.files||[])];a.value='';if(f.length)phAdd(f)});
+  const c=document.createElement('input');c.type='file';c.accept='.csv,.txt,text/csv,text/plain';c.hidden=true;c.id='libIn';document.body.appendChild(c);c.addEventListener('change',()=>{const f=c.files&&c.files[0];c.value='';if(!f)return;f.arrayBuffer().then(b=>{let t=new TextDecoder('utf-8').decode(b);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(b);const r=libImport(t);render();toast(r.err||`${r.add} ajouté${r.add>1?'s':''}, ${r.maj} mis à jour${r.vide?`, ${r.vide} ligne${r.vide>1?'s':''} vide${r.vide>1?'s':''} ignorée${r.vide>1?'s':''}`:''}`)}).catch(()=>toast('Fichier illisible'))})})();
+function acAct(a,b){if(a==='mod')return download(`MupELEC-materiel-${today()}.csv`,libCsv(),'text/csv;charset=utf-8');if(a==='phx')return PH.l.length?download(`MupELEC-photos-${slug(S.name)}.json`,JSON.stringify({app:'mupglobal-elec',type:'photos',projet:S.name,photos:PH.l.map(x=>({d:x.d,k:x.k,t:x.t,u:x.u}))})):toast('Aucune photo à sauvegarder');
+  if(locked())return openLic(LOCKMSG);if(a==='imp')$('libIn').click();else if(a==='ph')$('phIn').click();else if(a==='fx0')arm(b,'Confirmer : suivre le devis actuel',()=>{S.devis.fx=null;render()});else if(a==='fx'){const go=()=>{const t=totals(buildBom(R));if(!(t.ht>0))return toast('Devis vide');S.devis.fx=cleanFx(Object.assign({d:today()},t));render();toast('Devis figé comme budget')};if(S.devis.fx)arm(b,'Confirmer : remplacer le budget',go);else go()}}
+
 function printDoc(kind,arg){
+  if(kind==='ch'&&PH.id!==DB.cur){phLoad().then(()=>printDoc('ch'));return}
   R=compute();
   if(!String(issuerName()||'').trim()){toast('Renseignez d\'abord l\'entreprise émettrice des documents');location.hash='#projet';return}
   if(['note','tech','conf','fiches','etu'].includes(kind)&&R.horsDomaine.length){toast('Étude hors du domaine du logiciel : ce document n\'est pas imprimé');return}
   if(['conf','fiches','etu'].includes(kind)&&!R.cs.length){toast('Ajoutez d\'abord des circuits');return}
   let el=$('print');if(!el){el=document.createElement('div');el.id='print';document.body.appendChild(el)}
-  el.innerHTML=kind==='etu'?etuHTML():kind==='tech'?techHTML():kind==='conf'?confHTML():kind==='fiches'?fichesHTML(arg):kind==='devis'?devisHTML():kind==='plan'?planHTML():kind==='dos'||kind==='cote'?dosHTML(kind==='cote'):kind==='pv'?pvHTML():kind==='ch'?chHTML():kind==='mt'?mtHTML():kind==='etq'?etqHTML():kind==='tab'?tabHTML():noteHTML();
-  const old=document.title;document.title=(kind==='etu'?'Études avancées ':kind==='tech'?'Dossier technique ':kind==='conf'?'Rapport de conformité ':kind==='fiches'?'Fiches circuits ':kind==='devis'?'Devis ':kind==='plan'?'Plan électrique ':kind==='dos'?'Dossier électrique A3 ':kind==='cote'?'Plan coté ':kind==='pv'?'PV de réception ':kind==='ch'?'Rapport de chantier ':kind==='mt'?'Carnet de maintenance ':kind==='etq'?'Étiquettes ':kind==='tab'?'Dossier tableau ':'Note de calcul ')+S.name;
-  setTimeout(()=>{try{window.print()}catch(e){toast('Impression indisponible sur cet appareil')}document.title=old},80);
+  el.innerHTML=kind==='bc'?bcHTML(arg):kind==='bud'?budHTML():kind==='etu'?etuHTML():kind==='tech'?techHTML():kind==='conf'?confHTML():kind==='fiches'?fichesHTML(arg):kind==='devis'?devisHTML():kind==='plan'?planHTML():kind==='dos'||kind==='cote'?dosHTML(kind==='cote'):kind==='pv'?pvHTML():kind==='ch'?chHTML():kind==='mt'?mtHTML():kind==='etq'?etqHTML():kind==='tab'?tabHTML():noteHTML();
+  const old=document.title;document.title=(kind==='bc'?'Bon de commande '+S.ch.bc[arg].no+' ':kind==='bud'?'Budget ':kind==='etu'?'Études avancées ':kind==='tech'?'Dossier technique ':kind==='conf'?'Rapport de conformité ':kind==='fiches'?'Fiches circuits ':kind==='devis'?'Devis ':kind==='plan'?'Plan électrique ':kind==='dos'?'Dossier électrique A3 ':kind==='cote'?'Plan coté ':kind==='pv'?'PV de réception ':kind==='ch'?'Rapport de chantier ':kind==='mt'?'Carnet de maintenance ':kind==='etq'?'Étiquettes ':kind==='tab'?'Dossier tableau ':'Note de calcul ')+S.name;
+  Promise.all([...el.querySelectorAll('.ph-g img')].map(i=>i.decode().catch(()=>0))).then(()=>setTimeout(()=>{try{window.print()}catch(e){toast('Impression indisponible sur cet appareil')}document.title=old},80));
 }
 
 /* ================= Installation ================= */
