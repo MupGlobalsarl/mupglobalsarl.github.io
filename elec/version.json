@@ -1,1 +1,9 @@
-{"build": "202701020030", "ver": "2.3", "notes": ["Nouveau : dossier technique complet (18 documents en un seul PDF), fiche de calcul par circuit et rapport de conformité."]}
+{
+ "build": "202701020130",
+ "ver": "2.3",
+ "notes": [
+  "Études avancées : énergie réactive, qualité, transformateur, défauts TN et IT, fusibles",
+  "Courbes de déclenchement, schémas des moteurs et schéma multifilaire",
+  "Dossier technique complet de 18 documents, fiches de circuit et rapport de conformité"
+ ]
+}
