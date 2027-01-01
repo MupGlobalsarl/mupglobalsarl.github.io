@@ -1,9 +1,8 @@
 {
- "build": "202701020430",
+ "build": "202701020530",
  "ver": "2.3",
  "notes": [
-  "Classeur Excel de l'étude et du devis, avec formules",
-  "Carte d'éclairement des pièces, en lux",
-  "Plusieurs bâtiments sur un même site : puissances, devis et matériel additionnés"
+  "Étapes du projet : la prochaine chose à faire, dès l'accueil",
+  "Aide intégrée : 21 fiches « comment faire », avec recherche, même sans Internet"
  ]
 }

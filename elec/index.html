@@ -375,7 +375,7 @@ const PROFILS={
 };
 const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
 const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
-const BUILD='202701020430';
+const BUILD='202701020530';
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -1897,13 +1897,13 @@ const ICON={
   devis:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>'
 };
 const TABS=[['accueil','Accueil'],['circuits','Circuits'],['pieces','Pièces'],['calculs','Calculs'],['schemas','Schémas'],['devis','Devis']];
-const ROUTES=['site','equipe','achats','docs','etudes','accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint','bord','projets','clients'];
+const ROUTES=['aide','site','equipe','achats','docs','etudes','accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint','bord','projets','clients'];
 $('tabs').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</a>`).join('');
 let route='accueil',calcSeg='circuits',schSeg='unif',cxSel=0;
 const zoom={crq:1,cad:1,unif:1,face:1,plan:1,cx:1};
 function go(){
   const h=(location.hash||'').slice(1);route=ROUTES.includes(h)?h:PC.matches?'bord':'accueil';
-  const tab=['site','equipe','docs','projet','essais','chantier','maint','bord','projets','clients'].includes(route)?'accueil':route==='achats'?'devis':route==='etudes'?'calculs':route;
+  const tab=['aide','site','equipe','docs','projet','essais','chantier','maint','bord','projets','clients'].includes(route)?'accueil':route==='achats'?'devis':route==='etudes'?'calculs':route;
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   render();window.scrollTo(0,0);
 }
@@ -2004,7 +2004,7 @@ function cirPC(){const n=k=>R.cs.filter(x=>x.status===k).length;
   return `<div class="tiles"><div class="tile a"><span>Circuits</span><b>${R.cs.length}</b></div><div class="tile b"><span>Puissance installée</span><b>${fr(R.Pinst/1000,1)} kW</b></div><div class="tile c"><span>À revoir</span><b>${n('warn')}</b></div><div class="tile d"><span>Non conformes</span><b>${n('bad')}</b></div></div><div><button type="button" class="primary" data-add="c">Ajouter un circuit</button> <button type="button" data-tdo="1">Tableaux divisionnaires</button></div>${R.cs.length?cirTable():'<div class="empty">Aucun circuit.</div>'}`}
 /* ---- menu PC ---- */
 const NI={bord:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',cli:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 7M19 14c2 1 3 4 3 7',prj:'M3 6h7l2 3h9v11H3z',bat:'M5 21V3h10v18M15 9h5v12M3 21h18M8 7h1M11 7h1M8 11h1M11 11h1M8 15h1M11 15h1',cir:'M13 2 5 14h6l-1 8 9-13h-6z',cal:'M5 2h14v20H5zM8 6h8M8 11h1M12 11h1M16 11h.1M8 15h1M12 15h1M16 15v4M8 19h1M12 19h1',cab:'M3 8c5 0 5 8 10 8h8M3 12c4 0 4 8 9 8M3 4c6 0 7 8 12 8h6',sh:'M12 2 4 5v6c0 5 3 9 8 11 5-2 8-6 8-11V5zM8 12l3 3 5-6',mot:'M4 7h11v10H4zM15 10h5v4h-5M7 17v3M12 17v3M7 7V4h5v3',lum:'M9 18h6M10 21h4M7 13a6 6 0 1 1 10 0c-1 1-2 2-2 4H9c0-2-1-3-2-4z',ter:'M12 2v10M4 12h16M7 16h10M10 20h4',ref:'M4 4h7v16H4zM13 4h7v16h-7',pla:'M3 3h18v18H3zM3 11h8V3M11 21v-6M15 11h6',uni:'M12 2v6M5 8h14M5 8v5M12 8v5M19 8v5M3 13h4v5H3zM10 13h4v5h-4zM17 13h4v5h-4z',dev:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5',cha:'M3 18h18M5 18v-3a7 7 0 0 1 14 0v3M10 8V5h4v3',ess:'M9 3h6v3H9zM5 5h14v17H5zM8 14l3 3 5-6',mai:'M14 6a4 4 0 0 1 6-1l-3 3 1 2 3-1a4 4 0 0 1-6 4l-8 8-3-3 8-8a4 4 0 0 1 2-4z',par:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6'};
-const MENU=[['Général',[['bord','Tableau de bord','bord'],['clients','Clients','cli'],['projets','Projets','prj']]],
+const MENU=[['Général',[['bord','Tableau de bord','bord'],['clients','Clients','cli'],['projets','Projets','prj'],['aide','Aide','ref']]],
   ['Projet ouvert',[['accueil','Synthèse','cal'],['projet','Paramètres','par'],['pieces','Bâtiment et pièces','bat'],['circuits','Circuits','cir'],['site','Plusieurs bâtiments','bat']]],
   ['Calculs',[['calculs:branchement','Bilan de puissance','cal'],['calculs:phases','Équilibrage des phases','uni'],['calculs:circuits','Câbles et chutes de tension','cab'],['calculs:sel','Protections et sélectivité','sh'],['calculs:cc','Court-circuit','cir'],['calculs:mot','Moteurs','mot'],['calculs:ecl','Éclairage','lum'],['calculs:ter','Mise à la terre','ter'],['calculs:tableau','Tableau électrique','bord'],['calculs:ge','Groupe électrogène','mot'],['calculs:ref','Référentiel','ref']]],
   ['Études avancées',[['etudes:pfc','Énergie réactive','cal'],['etudes:qual','Qualité de l\'énergie','lum'],['etudes:tra','Transformateur','mot'],['etudes:def','Défauts, TN et IT','cir'],['etudes:fus','Fusibles','sh'],['etudes:crb','Courbes','uni'],['etudes:mot','Schémas des moteurs','mot'],['etudes:mul','Schéma multifilaire','cab'],['etudes:iso','Carte d\'éclairement','lum']]],
@@ -2027,11 +2027,11 @@ function render(){
   const v=$('view');
   const gen={bord:'Tableau de bord',projets:'Projets',clients:'Clients'}[route];
   $('hdTitle').textContent=gen||S.name||'Projet sans nom';
-  $('hdEb').textContent=gen?'MupELEC™ · '+licLabel():{site:'Plusieurs bâtiments',equipe:'Travail en équipe',achats:'Achats et budget',docs:'Dossier et rapports',etudes:'Études avancées',accueil:'Projet ouvert',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception',chantier:'Chantier',maint:'Maintenance'}[route]+' · '+licLabel();
+  $('hdEb').textContent=gen?'MupELEC™ · '+licLabel():{aide:'Aide',site:'Plusieurs bâtiments',equipe:'Travail en équipe',achats:'Achats et budget',docs:'Dossier et rapports',etudes:'Études avancées',accueil:'Projet ouvert',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception',chantier:'Chantier',maint:'Maintenance'}[route]+' · '+licLabel();
   const fab=$('fab');fab.hidden=!(route==='circuits'||route==='pieces');
   $('fabTxt').textContent=route==='circuits'?'Circuit':'Pièce';
   v.className='view v-'+route;sidePaint();
-  v.innerHTML=({bord:vBord,projets:vProjets,clients:vClients,site:vSite,equipe:vEq,achats:vAch,docs:vDocs,etudes:vEtu,accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
+  v.innerHTML=({bord:vBord,projets:vProjets,clients:vClients,aide:vAide,site:vSite,equipe:vEq,achats:vAch,docs:vDocs,etudes:vEtu,accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
   if(route==='chantier')phPaint();
   if(route==='schemas'){if(schSeg==='cad')cadPaint();else if(schSeg==='crq')crqMount();else drawSchema()}
   const sg=v.querySelector('.seg [aria-pressed="true"]');if(sg){const p=sg.parentElement;p.scrollLeft=sg.offsetLeft-p.offsetLeft-(p.clientWidth-sg.offsetWidth)/2}
@@ -2056,6 +2056,7 @@ function vAccueil(){
     ${kpi('Câble arrivée',(R.triSupply?'5G':'3G')+fsec(f.sec),'mm²',`ΔU ${fr(f.du,2)} %`)}
     ${kpi('Devis TTC',fr(t.ttc),esc(S.devis.dev),`dont matériel ${fr(t.mat)}`)}
   </div>
+  ${etapCard()}
   <div class="card"><div class="row"><h2>État de l'étude</h2><span class="pill ${R.etat[0]}">${R.etat[1]}</span></div>
     ${R.missing.length?`<p class="note" style="margin-top:8px">À renseigner : ${esc(R.missing.join(' ; '))}.</p>`:''}
     <p class="note" style="margin-top:8px">Une étude n'est validée qu'après contrôle par un ingénieur et mesures sur site.</p></div>
@@ -2634,7 +2635,7 @@ $('view').addEventListener('click',e=>{
   if((b=e.target.closest('[data-bc]')))return bcEdit(+b.dataset.bc);
   if((b=e.target.closest('[data-ph]')))return phEdit(+b.dataset.ph);
   if((b=e.target.closest('[data-ac]')))return acAct(b.dataset.ac,b);
-  if((b=e.target.closest('[data-dgo]'))){const [r1,s1]=b.dataset.dgo.split(':');if(s1){if(r1==='calculs')calcSeg=s1==='ter'?'terre':s1;else if(r1==='achats')acSeg=s1;else schSeg=s1}location.hash='#'+r1;return}
+  if((b=e.target.closest('[data-dgo]'))){const [r1,s1]=b.dataset.dgo.split(':');if(s1){if(r1==='calculs')calcSeg=s1==='ter'?'terre':s1;else if(r1==='achats')acSeg=s1;else if(r1==='etudes')etSeg=s1;else schSeg=s1}location.hash='#'+r1;return}
   if((b=e.target.closest('[data-goto]'))){location.hash='#'+b.dataset.goto;return}
   if((b=e.target.closest('[data-cli]'))){cliSel=b.dataset.cli;render();if(!PC.matches&&$('cliDet'))$('cliDet').scrollIntoView({block:'center'});return}
   if((b=e.target.closest('[data-add]'))){if(locked())return openLic(LOCKMSG);const [k,f]=b.dataset.add.split(':');return k==='c'?editCircuit(null):editRoom(null,+f)}
@@ -2696,7 +2697,7 @@ $('view').addEventListener('click',e=>{
 $('view').addEventListener('input',e=>{
   const t=e.target,id=t.id;
   if(id==='lr_n'||id==='lr_w'){if(id==='lr_n')LRQ.n=str(t.value,40);else LRQ.w=t.value.replace(/[^0-9+ ]/g,'').slice(0,20);licReqSync();return}
-  if(id==='st_n')return;if(id==='st_k'){const v=parseFloat(String(t.value).replace(',','.'));if(v>=.1&&v<=1){DB.sites[siteK(S.site)]={k:v};save();$('stRes').innerHTML=`<dl class="dl dg">${siteR(siteCalc()).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`}return}
+  if(id==='q_aid'){aidQ=t.value;$('aidList').innerHTML=aidList();return}if(id==='st_n')return;if(id==='st_k'){const v=parseFloat(String(t.value).replace(',','.'));if(v>=.1&&v<=1){DB.sites[siteK(S.site)]={k:v};save();$('stRes').innerHTML=`<dl class="dl dg">${siteR(siteCalc()).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`}return}
   if(id==='eq_n'){DB.me.n=str(t.value,40).trimStart();save();return}
   if(id==='q_lib'){libQ=t.value;$('libList').innerHTML=libList();return}
   if(id==='q_cli'){cliQ=t.value;$('cliList').innerHTML=cliList();return}
@@ -3361,6 +3362,37 @@ function siteHTML(){const g=siteCalc();return docHead('Synthèse du site','SI').
 function xlsSite(){const g=siteCalc(),n=v=>Math.round(v*100)/100,e=g.L.length+1;return [{n:'Site',w:[36,14,12,16,11,16,10,22],h:1,r:[['Bâtiment','Pointe (kW)','kVA','Appareil général','Circuits','Devis TTC','Devise','État'],...g.L.map(x=>[x.n,n(x.Pd/1000),n(x.Sk),`${x.tri?'4P':'2P'} ${x.In} A`,x.nc,xS(n(x.ttc),2),x.dev,x.et[1]]),[],[xS('Simultanéité entre bâtiments',4),g.k],[xS('Pointe du site (kW)',4),{f:`SUM(B2:B${e})*B${e+2}`,v:n(g.P),s:5}],[xS('Puissance apparente du site (kVA)',4),xS(n(g.Sk),5)],[],[siteN(g).map(x=>x[1]).join(' ')]]},{n:'Matériel',w:[54,12,10,...g.L.map(()=>16)],h:1,r:[['Désignation','Quantité','Unité',...g.L.map(x=>x.n)],...Object.entries(g.B).map(([d,q],i)=>[d,{f:`SUM(D${i+2}:${xC(2+g.L.length)}${i+2})`,v:q[0],s:4},q[1],...g.L.map(x=>{const b=x.b.find(y=>y[0]===d);return b?b[1]:0})])]}]}
 function l5Act(a){if(a==='xls')return xlsGo(xlsProj(),S.name);if(a==='xsite')return xlsGo(xlsSite(),S.site);if(locked())return openLic(LOCKMSG);if(a==='site'){const n=str($('st_n').value,80).trim();if(!n)return toast('Donnez un nom au site');S.site=n;return render()}if(a==='out'){delete S.site;return render()}
   if(!canCreate())return;const id='p'+Date.now().toString(36),s=S.site,c=a==='dup'?clone(S):fix(Object.assign(BLANK(),{lieu:S.lieu,cli:S.cli,auteur:S.auteur,alim:S.alim,ref:S.ref,refc:S.refc}));if(a==='dup'){c.phase=0;c.ctl=CTL0();c.ch=WORK0('ch');c.mt=WORK0('mt');c.devis.fx=null}delete c.sy;c.site=s;c.name='Bâtiment '+(siteL().length+1);DB.list[id]=c;DB.cur=id;S=c;render();toast(c.name+' ajouté : changez son nom dans Paramètres')}
+
+
+/* ================= Étapes du projet et aide intégrée ================= */
+function etapes(){const c=ctlSum(),b=buildBom(R),n=R.cs.length;return [['Client et lieu',!!cliOf(S)&&!!S.lieu.trim(),'projet'],['Pièces ou plan',!!S.rooms.length,'schemas:crq'],['Circuits',!!n,'circuits'],['Court-circuit au compteur',R.cc.ok,'calculs:cc'],['Étude sans point bloquant',!!n&&R.etat[0]!=='bad'&&!R.missing.length,'docs'],['Prix du devis',!!n&&!noPx(b).length&&b.some(x=>PR[x[0]]!=null),'devis'],['Devis accepté et figé',!!S.devis.fx,'achats:bud'],['Commandes envoyées',S.ch.bc.some(x=>x.s===1||x.s===2),'achats:bc'],['Essais sur site',c.full&&!c.ko.length,'essais']]}
+function etapCard(){const L=etapes(),k=L.filter(x=>x[1]).length,s=L.find(x=>!x[1]);return `<div class="card"><div class="row"><h2>Étapes du projet</h2><b>${k} sur ${L.length}</b></div><div class="bar" style="margin:10px 0"><div style="width:${k/L.length*100}%;background:var(--ok)"></div></div>${s?`<button type="button" class="primary" data-dgo="${s[2]}" style="width:100%">Étape suivante : ${s[0].toLowerCase()}</button>`:'<p class="note" style="margin:0">Toutes les étapes sont faites.</p>'}<details style="margin-top:10px"><summary style="cursor:pointer;padding:8px 0;font-weight:600">Voir toutes les étapes</summary>${L.map((x,i)=>`<div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><span class="num">${i+1}</span><span>${x[0]}</span>${x[1]?pl('ok','Fait'):`<button type="button" class="sm" data-dgo="${x[2]}">Ouvrir</button>`}</div>`).join('')}</details><a class="btnlink" href="#aide" style="width:100%;margin-top:8px">Aide : comment faire ?</a></div>`}
+/* [thème, question, étapes, écran, mots pour la recherche] */
+const AID=[
+['Commencer','Créer un projet',['Sur l\'accueil, touchez « Nouveau projet ».','Donnez un nom, choisissez le client et le lieu.','Choisissez l\'alimentation : monophasé ou triphasé.'],'projet','nouveau client lieu'],
+['Commencer','Partir d\'un croquis ou d\'un plan',['Ouvrez Schémas, puis « Croquis et 3D ».','Choisissez une photo, une image, un PDF ou un DXF.','Contrôlez les pièces et les dimensions trouvées, puis nommez chaque pièce.','Passez à l\'étape Électricité : MupELEC place lampes, interrupteurs, prises et tableau.'],'schemas:crq','photo dessin architecte pdf dxf 3d meubles implantation'],
+['Commencer','Ajouter des circuits à la main',['Ouvrez Circuits et touchez « Circuit ».','Choisissez le type, le nombre, la puissance et la longueur du câble.','Le calibre, la section et la chute de tension se calculent tout seuls.'],'circuits','prise lampe moteur pompe câble section disjoncteur'],
+['Étude','Corriger « Données manquantes »',['L\'accueil liste ce qu\'il faut renseigner.','Le plus souvent, c\'est le court-circuit au compteur : demandez à la SNEL la puissance et l\'Ucc du transformateur, ou relevez la plaque.','Pour un moteur, relevez cos φ, rendement et Id/In sur sa plaque.'],'calculs:cc','icc transformateur snel plaque ucc'],
+['Étude','Corriger une chute de tension trop forte',['Vérifiez d\'abord la longueur saisie.','Partagez la charge en deux circuits, ou rapprochez un tableau divisionnaire.','MupELEC augmente déjà la section quand c\'est possible.'],'calculs:circuits','tension câble long'],
+['Étude','Ajouter un tableau divisionnaire',['Dans Circuits, touchez « Tableaux ».','Donnez un nom et la longueur du câble depuis le tableau général.','Cochez les circuits de ce tableau.'],'calculs:tableau','étage annexe atelier td'],
+['Étude','Prévoir un groupe électrogène',['Ouvrez Calculs, puis « Groupe ».','Choisissez ce qu\'il faut secourir et le type d\'inverseur.','Saisissez les valeurs données par le fournisseur.'],'calculs:ge','secours inverseur snel coupure'],
+['Étude','Voir les courbes et les schémas de moteurs',['Ouvrez Calculs, puis « Études avancées ».','Choisissez « Courbes », « Moteurs » ou « Multifilaire ».','Faites glisser le schéma avec le doigt pour tout voir.'],'etudes:mot','étoile triangle contacteur commande puissance multifilaire fusible tn it condensateur'],
+['Étude','Contrôler l\'éclairage d\'une pièce',['Dans la fiche de la pièce, saisissez l\'éclairement visé, le flux de la lampe et le facteur de maintenance.','Ouvrez Études avancées, puis « Éclairement ».'],'etudes:iso','lux lumière lampe carte flux'],
+['Documents','Sortir le dossier technique',['Ouvrez Accueil, puis « Dossier technique et rapports ».','Décochez les parties inutiles et complétez celles qui le demandent.','Touchez « Dossier technique (PDF) » et enregistrez en PDF.'],'docs','pdf imprimer conformité fiche note unifilaire'],
+['Documents','Envoyer l\'étude en Excel',['Dans Devis, touchez « Excel ».','Le classeur contient l\'étude et le devis avec ses formules. La marge n\'y figure pas.'],'devis','xlsx classeur tableur'],
+['Devis et achats','Mettre mes prix et ma marge',['Dans Devis, remplacez les prix de départ par vos prix d\'achat.','Saisissez votre marge en pourcentage : le client ne la voit pas.','Si votre bénéfice est déjà dans vos prix, laissez la marge à 0.'],'devis','bénéfice prix vente tva'],
+['Devis et achats','Remplir la bibliothèque de matériel',['Ouvrez Devis, puis « Matériel et marques ».','Ajoutez un article, ou touchez « Tableau à remplir (CSV) » pour le faire dans Excel.','Enregistrez le tableau en CSV, puis touchez « Importer le tableau ».'],'achats:bib','marque référence fournisseur csv'],
+['Devis et achats','Passer une commande',['Ouvrez Devis, puis « Commandes ».','Touchez « Créer le bon » en face du fournisseur.','Contrôlez quantités et prix, sortez le PDF, puis passez l\'état à « Envoyé ».','À la livraison, saisissez les quantités reçues dans le bon.'],'achats:bc','bon fournisseur livraison reçu'],
+['Devis et achats','Suivre le budget du chantier',['Quand le client accepte, ouvrez Budget et touchez « Figer le devis accepté ».','Ajoutez chaque dépense et chaque paiement du client.'],'achats:bud','dépense paiement acompte trésorerie'],
+['Chantier','Suivre les travaux et ajouter des photos',['Ouvrez Accueil, puis « Chantier ».','Ajoutez les tâches, le journal du jour et les photos.','Sortez le rapport de chantier en PDF.'],'chantier','photo tâche journal anomalie planning'],
+['Chantier','Faire les essais et la réception',['Ouvrez Accueil, puis « Ouvrir les essais ».','Saisissez les mesures : terre, isolement, continuité, différentiels.','Sortez le procès-verbal de réception.'],'essais','mesure terre isolement pv'],
+['Équipe','Travailler avec un collègue',['Ouvrez Accueil, puis « Équipe », et saisissez votre nom.','Envoyez une « Copie de chantier, sans prix » ou un « Projet complet, avec prix ».','Votre collègue enregistre le fichier reçu, puis touche « Choisir le fichier ».','À son retour, choisissez son fichier de la même façon pour fusionner.'],'equipe','whatsapp partager fusion collaborateur'],
+['Équipe','Regrouper plusieurs bâtiments',['Sur l\'accueil, touchez « Plusieurs bâtiments ».','Donnez un nom au site, puis ajoutez ou copiez des bâtiments.'],'site','concession école hôpital site'],
+['Sécurité des données','Sauvegarder mes projets',['Sur l\'accueil, touchez « Sauvegarde complète » et gardez le fichier dans Google Drive ou WhatsApp.','Dans Chantier, touchez « Sauvegarder les photos » : elles ne sont pas dans la sauvegarde des projets.','Sur un autre téléphone, utilisez « Importer un fichier ».'],'accueil','perdu téléphone restaurer import export'],
+['Sécurité des données','Mettre l\'application à jour',['Ouvrez MupELEC avec Internet.','En bas de l\'accueil, touchez « Vérifier les mises à jour ».','Vos projets, prix et licence sont gardés.'],'accueil','version nouvelle']];
+let aidQ='';const aidN=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function aidList(){const q=aidN(aidQ).split(/\s+/).filter(Boolean),L=AID.filter(a=>q.every(w=>aidN([a[0],a[1],a[2].join(' '),a[4]].join(' ')).includes(w)));return L.length?[...new Set(L.map(a=>a[0]))].map(t=>`<div class="card"><h2 style="margin-bottom:6px">${t}</h2>${L.filter(a=>a[0]===t).map(a=>`<details style="border-top:1px solid var(--line)"${L.length<3?' open':''}><summary style="cursor:pointer;padding:12px 0;font-weight:600">${a[1]}</summary><ol style="margin:0 0 10px;padding-left:22px;display:grid;gap:6px">${a[2].map(x=>`<li>${x}</li>`).join('')}</ol><button type="button" class="sm" data-dgo="${a[3]}" style="margin-bottom:12px">Ouvrir cet écran</button></details>`).join('')}</div>`).join(''):'<div class="empty">Rien trouvé.<br>Essayez un autre mot, comme « commande » ou « photo ».</div>'}
+function vAide(){return `<label class="f">Que voulez-vous faire ?<input id="q_aid" type="search" value="${esc(aidQ)}" placeholder="croquis, prix, commande, photo…"></label><div id="aidList" style="display:grid;gap:12px">${aidList()}</div><p class="note">Une question sans réponse ici ? MUPGLOBAL SARL, WhatsApp +243 995 679 353.</p>`}
 
 function printDoc(kind,arg){
   if(kind==='ch'&&PH.id!==DB.cur){phLoad().then(()=>printDoc('ch'));return}
