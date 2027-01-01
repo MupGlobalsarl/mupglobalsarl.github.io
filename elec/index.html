@@ -375,7 +375,7 @@ const PROFILS={
 };
 const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
 const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
-const BUILD='202701020530';
+const BUILD='202701020630';
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -401,7 +401,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ================= Stockage ================= */
 const KEY='mupglobal-elec-mobile-v1';
-let DB=null,PR={};
+let DB=null,PR={};const HAD=(()=>{try{return !!localStorage.getItem('mupglobal-elec-mobile-v1')}catch(e){return false}})();
 try{DB=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){DB=null}
 try{PR=JSON.parse(localStorage.getItem(KEY+'-prix')||'{}')||{}}catch(e){PR={}}
 if(!DB||!DB.list||!Object.keys(DB.list).length){const id='p'+Date.now().toString(36);DB={cur:id,list:{[id]:clone(EXAMPLE)}}}
@@ -1915,6 +1915,10 @@ const PC=matchMedia('(min-width:1000px)');
 const cliOf=p=>Object.prototype.hasOwnProperty.call(DB.clients,p.cli)?DB.clients[p.cli]:null;
 const cliOpts=()=>[['','Aucun client choisi'],...Object.entries(DB.clients).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')).map(([k,c])=>[k,esc(c.n)])];
 const rName=r=>(S.etg.length>1?(S.etg[r.e]||S.etg[0])+' · ':'')+r.name;
+const BTXT=()=>`mise à jour du ${BUILD.slice(6,8)}/${BUILD.slice(4,6)}/${BUILD.slice(0,4)}, n° ${BUILD.slice(8)}`;
+const NOUV=[['Aide intégrée','aide'],['Dossier technique complet en un PDF','docs'],['Études avancées : moteurs, courbes, fusibles','etudes:mot'],['Carte d\'éclairement des pièces','etudes:iso'],['Matériel, marques et marge','achats:bib'],['Bons de commande','achats:bc'],['Budget du chantier','achats:bud'],['Photos de chantier','chantier'],['Travail en équipe','equipe'],['Plusieurs bâtiments','site'],['Croquis, plans PDF et vue 3D','schemas:crq']];
+let nouvOn=(()=>{try{const v=localStorage.getItem('mupelec-vu');if(!HAD){localStorage.setItem('mupelec-vu',BUILD);return false}return v!==BUILD}catch(e){return false}})();
+const nouvCard=()=>nouvOn?`<div class="card" style="border-color:var(--ok)"><div class="row"><h2>MupELEC est à jour</h2><span class="pill ok">Nouveau</span></div><p class="sub" style="margin-bottom:8px">Touchez une nouveauté pour l\'ouvrir.</p>${NOUV.map(x=>`<button type="button" data-dgo="${x[1]}" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;background:transparent">${x[0]} ›</button>`).join('')}<button type="button" class="primary" data-nv="1" style="width:100%;margin-top:10px">J\'ai vu, masquer</button><p class="note" style="margin-top:8px">${APPV}, ${BTXT()}</p></div>`:'';
 const LOCKMSG='Essai gratuit terminé : activez votre licence pour modifier vos projets.';
 let cliSel=null,cliQ='',prjQ='',prjF='';
 /* Chaque projet est recalculé avec ses propres données ; le projet ouvert n'est pas modifié */
@@ -2045,7 +2049,7 @@ function vAccueil(){
   const nb=R.alerts.filter(a=>a[0]==='bad').length,nw=R.alerts.filter(a=>a[0]==='warn').length;
   const al=R.alerts.length?R.alerts:[['ok','Aucune alerte sur les contrôles réalisés par le logiciel.']];
   const ids=Object.keys(DB.list);
-  return `${subNav('accueil')}${installCard()}${licensed()?'':licCard()}
+  return `${subNav('accueil')}${nouvCard()}${installCard()}${licensed()?'':licCard()}
   <div class="card"><div class="row"><div style="min-width:0"><h2>${esc(S.name)}</h2><p class="sub">${cliOf(S)?esc(cliOf(S).n)+' · ':''}${esc(S.lieu)} · ${S.alim==='tri'?'Triphasé 400 V':'Monophasé 230 V'} · ${R.cs.length} circuits<br>${esc(profTag())}</p></div>
     <a class="btnlink sm" href="#projet">Paramètres</a></div><a class="btnlink sm" href="#site" style="margin-top:10px">${S.site?'Site : '+esc(S.site):'Plusieurs bâtiments'}</a></div>
   <div class="kpis">
@@ -2084,7 +2088,7 @@ function vAccueil(){
     </div>
     <p class="note" style="margin-top:10px">Les projets restent sur cet appareil. Faites régulièrement une « Sauvegarde complète » et gardez le fichier dans Google Drive ou WhatsApp : il permet de tout retrouver sur un autre appareil avec « Importer un fichier ».</p></div>
   ${licensed()?licCard():''}
-  <p class="note" style="text-align:center">MupELEC™ ${APPV} · édité par MUPGLOBAL SARL, Lubumbashi</p>
+  <p class="note" style="text-align:center">MupELEC™ ${APPV}, ${BTXT()}<br>Édité par MUPGLOBAL SARL, Lubumbashi</p>
   <div style="text-align:center"><button type="button" class="ghost sm" data-act="upd">Vérifier les mises à jour</button></div>`;
 }
 function fld(id,label,val,type='text',extra=''){return `<label class="f${extra.includes('full')?' full':''}">${label}<input id="${id}" type="${type}" value="${esc(val)}" ${type==='number'?'inputmode="decimal" step="any"':''}></label>`}
@@ -2628,6 +2632,7 @@ $('view').addEventListener('click',e=>{
   if(e.target.closest('[data-tdo]')){calcSeg='tableau';location.hash='#calculs';return}
   if((b=e.target.closest('[data-tdv]'))){schTd=+b.dataset.tdv;schSeg='face';location.hash='#schemas';return}
   if((b=e.target.closest('[data-proj]'))){if(b.dataset.proj!==DB.cur){DB.cur=b.dataset.proj;S=DB.list[DB.cur];render();toast('Projet ouvert')}return}
+  if(e.target.closest('[data-nv]')){nouvOn=false;try{localStorage.setItem('mupelec-vu',BUILD)}catch(x){}render();return scrollTo(0,0)}
   if((b=e.target.closest('[data-l5]')))return l5Act(b.dataset.l5);
   if((b=e.target.closest('[data-eq]')))return eqAct(b.dataset.eq,b);
   if((b=e.target.closest('[data-lib]')))return libEdit(b.dataset.lib);
@@ -3507,14 +3512,14 @@ async function updCheck(manual){
   updCheck.t=Date.now();
   try{const r=await fetch('./version.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json();
     if(String(v.build)>BUILD){UPD={ver:str(v.ver,12),notes:(Array.isArray(v.notes)?v.notes:[]).slice(0,6).map(n=>str(n,200))};updBar();if(manual)updGo()}
-    else{UPD=null;updBar();if(manual)toast('MupELEC est à jour : '+APPV)}
+    else{UPD=null;updBar();if(manual)toast('MupELEC est à jour : '+APPV+', '+BTXT())}
   }catch(e){if(manual)toast('Contrôle impossible : réessayez plus tard')}
 }
 let UPD=null;
 function updBar(){let b=$('updBar');if(!UPD){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='updBar';b.className='card';b.setAttribute('role','status');b.style.cssText='margin:12px 16px 0;border-color:var(--ok)';$('view').before(b)}
   b.innerHTML=`<div class="row"><div style="min-width:0"><b>Mise à jour disponible${'V'+UPD.ver===APPV?'':' : version '+esc(UPD.ver)}</b><p class="note" style="margin:2px 0 0">Vos projets et votre licence sont conservés.</p></div><button type="button" class="primary sm" id="updGo">Mettre à jour</button></div>`;$('updGo').onclick=updGo}
 async function updGo(){save();try{const g=await navigator.serviceWorker.getRegistration();if(g)await Promise.race([g.update(),new Promise(r=>setTimeout(r,4000))])}catch(e){}location.reload()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(updCheck.t||0)>18e5)updCheck()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(updCheck.t||0)>3e5)updCheck()});
 setTimeout(updCheck,3000);
 
 /* Interface */

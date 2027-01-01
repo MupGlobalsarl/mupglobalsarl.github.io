@@ -1,8 +1,8 @@
 {
- "build": "202701020530",
+ "build": "202701020630",
  "ver": "2.3",
  "notes": [
-  "Étapes du projet : la prochaine chose à faire, dès l'accueil",
-  "Aide intégrée : 21 fiches « comment faire », avec recherche, même sans Internet"
+  "Les nouveautés s'affichent en haut de l'accueil après chaque mise à jour",
+  "Date et numéro de la mise à jour visibles en bas de l'accueil"
  ]
 }
