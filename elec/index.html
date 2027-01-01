@@ -265,6 +265,14 @@ textarea#fb{width:100%;height:200px;font:12px var(--f-mono);background:var(--bg)
   .pr-sch svg{width:100%;height:auto;max-height:175mm}
   .pr-t td.r{white-space:nowrap}
   #print small{color:#566573}
+  @page a3p{size:297mm 420mm;margin:0}@page a3l{size:420mm 297mm;margin:0}
+  .a3{box-sizing:border-box;padding:12mm;display:flex;flex-direction:column;gap:4mm;position:relative;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.a3:last-child{break-after:auto}
+  .a3p{page:a3p;width:297mm;min-height:419mm}.a3l{page:a3l;width:420mm;min-height:296mm}
+  .a3-h{display:flex;justify-content:space-between;align-items:baseline;gap:8mm}.a3-h h1{font:800 20pt "Archivo",Arial,sans-serif;margin:0}.a3-h span{font-size:11pt;text-align:right}
+  .a3-b{flex:1;min-height:0}.a3-b p{margin:3mm 0 0}.a3-leg{display:flex;flex-wrap:wrap;gap:1mm 7mm;font-size:10pt;margin-top:3mm}.a3-leg span{display:inline-flex;align-items:center;gap:2mm}
+  .a3-c{display:flex;border:1.2pt solid #15202A;font-size:10pt;line-height:1.45;break-inside:avoid}.a3-c>div{padding:3mm 4mm;border-right:.6pt solid #15202A}.a3-c>div:last-child{border-right:0}
+  .a3-t{text-align:center;margin:-3mm 0 -2mm;color:#B23636;font-weight:800;font-size:11pt}
+  .a3-u svg{max-height:150mm!important}.a3-2{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
 }
 </style>
 </head>
@@ -357,7 +365,7 @@ const PROFILS={
 };
 const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
 const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
-const BUILD='202612300045';
+const BUILD='202701012250';
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -414,18 +422,18 @@ const SYM={
   df:['Détecteur de fumée','SECURITE',[['c',0,0,.17],['t',0,.05,'DF',.15]]]
 };
 const LIN={fil:['Câble','CABLAGE'],mur:['Mur','ARCHITECTURE'],cote:['Cote','COTATIONS']};
-const CAD0=()=>({e:[],off:[],bg:null,desc:0});
+const CAD0=()=>({e:[],off:[],bg:null,desc:0,o:[],opt:cleanOpt(),pas:0});
 const r3=v=>Math.round(v*1000)/1000;
 function cleanCad(o,nc){
   const q=o&&typeof o==='object'?o:{},n=v=>r3(clampN(v,-2000,2000,0)),c=v=>clampI(v,-1,nc-1,-1),b=q.bg&&typeof q.bg==='object'?q.bg:null;let bg=null;
   if(b&&b.k==='img'&&typeof b.d==='string'&&b.d.length<900000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(b.d))bg={k:'img',d:b.d,ra:clampN(b.ra,.02,50,1),w:clampN(b.w,.5,2000,10)};
   else if(b&&b.k==='dxf'&&Array.isArray(b.l))bg={k:'dxf',l:b.l.slice(0,32000).map(v=>clampI(v,-2e6,2e6,0)),bw:clampN(b.bw,.001,4000,10),w:clampN(b.w,.01,4000,10)};
   if(bg&&bg.k==='dxf')bg.l.length-=bg.l.length%4;
-  return {bg,desc:clampN(q.desc,0,100,0),off:(Array.isArray(q.off)?q.off:[]).filter(k=>Object.prototype.hasOwnProperty.call(LAY,k)),
+  return {bg,o:cleanOuv(q.o),opt:cleanOpt(q.opt),pas:clampN(q.pas,0,5,0),desc:clampN(q.desc,0,100,0),off:(Array.isArray(q.off)?q.off:[]).filter(k=>Object.prototype.hasOwnProperty.call(LAY,k)),
     e:(Array.isArray(q.e)?q.e:[]).slice(0,2000).map(x=>{if(!x||typeof x!=='object')return null;
       if(x.t==='txt')return {t:'txt',x:n(x.x),y:n(x.y),s:str(x.s,80)||'Texte'};
       if(Object.prototype.hasOwnProperty.call(LIN,x.t)){const p=(Array.isArray(x.p)?x.p:[]).slice(0,200).filter(Array.isArray).map(a=>[n(a[0]),n(a[1])]);return p.length>1?{t:x.t,p,c:c(x.c)}:null}
-      if(Object.prototype.hasOwnProperty.call(SYM,x.t))return {t:x.t,x:n(x.x),y:n(x.y),r:clampI(x.r,0,359,0),c:c(x.c),s:str(x.s,30)};return null}).filter(Boolean)};
+      if(Object.prototype.hasOwnProperty.call(SYM,x.t))return {t:x.t,x:n(x.x),y:n(x.y),r:clampI(x.r,0,359,0),c:c(x.c),s:str(x.s,30),...(x.g?{g:clampI(x.g,1,999,1)}:{})};return null}).filter(Boolean)};
 }
 const lenOf=p=>p.reduce((a,q,i)=>i?a+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0);
 const layOf=e=>e.t==='txt'?'ANNOTATIONS':(SYM[e.t]||LIN[e.t])[1];
@@ -469,6 +477,7 @@ function cadDraw(ed){
   if(g&&layOn('ARCHITECTURE')){if(g.k==='img')bg=`<image href="${g.d}" x="0" y="0" width="${g.w}" height="${r3(g.w*g.ra)}" opacity=".65" preserveAspectRatio="none"/>`;
     else{const k=g.w/g.bw/1000;let d='';for(let i=0;i<g.l.length;i+=4)d+=`M${g.l[i]} ${g.l[i+1]}L${g.l[i+2]} ${g.l[i+3]}`;bg=`<path transform="scale(${k})" d="${d}" fill="none" stroke="var(--muted)" stroke-width="${sw/k*.7}"/>`}}
   S.rooms.forEach((r,i)=>{if(r.px==null)return;const s=ed&&cad.room===i;L.ARCHITECTURE+=`<rect x="${r.px}" y="${r.py}" width="${+r.L}" height="${+r.W}" fill="${s?'var(--accent-soft)':'none'}" stroke-width="${sw*2.2}"${/ext|clôt|jardin|cour/i.test(r.name)?' stroke-dasharray=".25 .15"':''}/>`;L.ANNOTATIONS+=T(r.px+ +r.L/2,r.py+.32,short(r.name,Math.max(6,Math.floor(r.L*7))),.2,'middle',700)});
+  L.ARCHITECTURE+=ouvDraw(sw*1.2,-1);
   C.e.forEach((e,i)=>{const s=ed&&cad.sel===i,k=layOf(e),hl=s?` style="color:var(--bad)" stroke="var(--bad)"`:'';
     if(e.t==='txt')L[k]+=`<g${hl}>${T(e.x,e.y,e.s,.22,'start')}</g>`;
     else if(e.p){const w=e.t==='mur'?sw*3:sw*1.3;L[k]+=`<path${hl} d="M${e.p.map(p=>p.join(' ')).join('L')}" stroke-width="${s?w*1.8:w}"${e.t==='fil'?' stroke-dasharray=".18 .07"':''}/>`;
@@ -479,6 +488,7 @@ function cadDraw(ed){
   return bg+Object.keys(LAY).filter(layOn).map(k=>`<g data-l="${k}" fill="none" stroke="${LAY[k][1]}" color="${LAY[k][1]}" stroke-width="${r3(sw)}" stroke-linecap="round">${L[k]}</g>`).join('');
 }
 function cadPaint(){
+  if(schSeg==='crq')return crqPaint();
   const el=$('cadSvg');if(!el)return;if(cad.pid!==DB.cur){Object.assign(cad,{pid:DB.cur,v:null,sel:-1,room:-1,pts:[],undo:[],redo:[]})}if(!cad.v)cadFit();
   const v=cad.v,h=v.w*el.clientHeight/el.clientWidth;el.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${h}`);
   const st=v.w>30?5:1;let g='';if(cad.grid&&v.w<150){for(let x=Math.floor(v.x/st)*st;x<v.x+v.w;x+=st)g+=`M${x} ${v.y}V${v.y+h}`;for(let y=Math.floor(v.y/st)*st;y<v.y+h;y+=st)g+=`M${v.x} ${y}H${v.x+v.w}`}
@@ -501,7 +511,7 @@ function cadPanel(){
 function vCad(){
   const C=S.cad,has=C.e.length||S.rooms.some(r=>r.px!=null)||C.bg,k=cadCount(),T=[['sel','Sélection'],['room','Pièces'],['add','+ Symbole'],['fil','Câble'],['mur','Mur'],['cote','Cote']];
   if(!has)return `<div class="card"><h2>Plan électrique 2D</h2><p class="sub" style="margin-bottom:12px">Placez les appareils sur un plan à l'échelle, reliez-les à leurs circuits, puis exportez en DXF, SVG ou PDF.</p>
-    <div class="btns grow">${S.rooms.length?'<button type="button" class="primary" data-cad="auto">Partir des pièces du projet</button>':''}<button type="button" data-cad="imp">Importer un plan (image, SVG, DXF)</button><button type="button" data-cad="blank">Plan vide</button></div>
+    <div class="btns grow">${S.rooms.length?'<button type="button" class="primary" data-cad="auto">Partir des pièces du projet</button>':''}<button type="button" data-cad="imp">Importer un plan (image, SVG, DXF)</button><button type="button" data-seg="sch:crq">Partir d'un croquis à la main</button><button type="button" data-cad="blank">Plan vide</button></div>
     ${S.rooms.length?'<p class="note" style="margin-top:10px">Les pièces sont posées côte à côte. Vous les déplacez ensuite à leur place réelle.</p>':''}</div>`;
   return `<div class="seg cadt" role="group" aria-label="Outils">${T.map(([a,b])=>`<button type="button" data-tool="${a}" aria-pressed="${cad.tool===a}">${b}</button>`).join('')}</div>
   <div class="cadw"><svg id="cadSvg" role="img" aria-label="Plan électrique 2D"></svg></div>
@@ -578,7 +588,7 @@ function cadAct(a,btn){
     else if(a==='useLen'){S.circuits[e.c].L=Math.ceil(lenOf(e.p)+C.desc);R0();toast(`Longueur du circuit ${pad2(e.c+1)} mise à jour`)}}
 }
 /* ---- fichiers ---- */
-const plain=s=>s.replace(/var\(--ink\)/g,'#15202A').replace(/var\(--muted\)/g,'#566573').replace(/var\(--[a-z-]+\)/g,'#15202A').replace(/currentColor/g,'currentColor');
+const plain=s=>s.replace(/var\(--surface\)/g,'#FFFFFF').replace(/var\(--ink\)/g,'#15202A').replace(/var\(--muted\)/g,'#566573').replace(/var\(--[a-z-]+\)/g,'#15202A').replace(/currentColor/g,'currentColor');
 function cadSheet(){const b=cadBox(),m=.5,sel=cad.sel,ro=cad.room;cad.sel=cad.room=-1;const o=cadDraw(false);cad.sel=sel;cad.room=ro;return {b:[r3(b[0]-m),r3(b[1]-m),r3(b[2]-b[0]+2*m),r3(b[3]-b[1]+2*m)],o}}
 function cadSvgFile(){const s=cadSheet(),b=s.b;return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.join(' ')}" width="${b[2]*20}mm" height="${b[3]*20}mm" font-family="Arial,sans-serif"><title>${esc(S.name)}</title>${plain(s.o)}${licensed()?'':`<text x="${b[0]+.1}" y="${b[1]+b[3]-.1}" font-size=".25" fill="#B23636">VERSION D'ESSAI – sans valeur contractuelle</text>`}</svg>`}
 const dxT=s=>String(s).replace(/[\r\n]/g,' ').replace(/[^\x20-\x7e\u00a0-\u00ff]/g,c=>'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'));
@@ -594,6 +604,7 @@ function cadDxf(){
   P(0,'ENDSEC',0,'SECTION',2,'ENTITIES');
   const g=S.cad.bg;if(g&&g.k==='dxf'){const k=g.w/g.bw/1000;for(let i=0;i<g.l.length;i+=4)L('ARCHITECTURE',g.l[i]*k,g.l[i+1]*k,g.l[i+2]*k,g.l[i+3]*k)}
   S.rooms.forEach(r=>{if(r.px==null)return;const a=r.px,c=r.py,d=a+ +r.L,e=c+ +r.W;L('ARCHITECTURE',a,c,d,c);L('ARCHITECTURE',d,c,d,e);L('ARCHITECTURE',d,e,a,e);L('ARCHITECTURE',a,e,a,c);TX('ANNOTATIONS',(a+d)/2,c+.32,r.name,.2,1)});
+  {const Z=placed();(S.cad.o||[]).forEach(o=>ouvPrim(Z,o,.14).forEach(q=>{if(q[0]==='l')L('ARCHITECTURE',q[1],q[2],q[3],q[4]);else if(q[0]==='k'){const g=p=>(Math.atan2(-(p[1]-q[1][1]),p[0]-q[1][0])*180/Math.PI+360)%360;let a=g(q[2]),b=g(q[3]);if((b-a+360)%360>180)[a,b]=[b,a];P(0,'ARC',8,'ARCHITECTURE',10,n(q[1][0]),20,n(-q[1][1]),30,0,40,n(q[4]),50,n(a),51,n(b))}else for(let i=0;i<4;i++){const a=q[1][i],b=q[1][(i+1)%4];L('ARCHITECTURE',a[0],a[1],b[0],b[1])}}))}
   S.cad.e.forEach(e=>{const k=layOf(e);if(e.t==='txt')return TX(k,e.x,e.y,e.s,.22);
     if(e.p){for(let i=1;i<e.p.length;i++)L(k,e.p[i-1][0],e.p[i-1][1],e.p[i][0],e.p[i][1]);const a=e.p[0],z=e.p[e.p.length-1];if(e.t==='cote')TX(k,(a[0]+z[0])/2,(a[1]+z[1])/2-.08,lenOf(e.p).toFixed(2)+' m',.18,1);if(e.t==='fil'&&e.c>=0)TX('ANNOTATIONS',(a[0]+e.p[1][0])/2,(a[1]+e.p[1][1])/2-.06,'C'+pad2(e.c+1),.14);return}
     P(0,'INSERT',8,k,2,'MUP_'+e.t.toUpperCase(),10,n(e.x),20,n(-e.y),30,0,50,(360-e.r)%360);const tag=[e.c>=0?'C'+pad2(e.c+1):'',e.s].filter(Boolean).join(' ');if(tag)TX('ANNOTATIONS',e.x+.24,e.y-.2,tag,.14)});
@@ -640,6 +651,334 @@ function planHTML(){const s=cadSheet(),b=s.b,k=cadCount(),q=[1,2,5,10,20].find(v
   <h2>Légende et quantités</h2><table class="pr-t"><thead><tr><th>Symbole</th><th>Désignation</th><th class="r">Quantité</th></tr></thead><tbody>${Object.keys(n).map(t=>`<tr><td><svg width="26" height="26" viewBox="-.45 -.45 .9 .9" fill="none" stroke="#15202A" color="#15202A" stroke-width=".03">${SYM[t][2].map(q=>prim(q)).join('')}</svg></td><td>${SYM[t][0]}</td><td class="r">${n[t]}</td></tr>`).join('')}</tbody></table>
   <p>Longueur des câbles dessinés : ${fr(S.cad.e.filter(e=>e.t==='fil').reduce((a,e)=>a+lenOf(e.p),0),1)} m, hors descentes.${k.free?` <b>${k.free} appareil${k.free>1?'s':''} sans circuit.</b>`:''} Les repères C01, C02… renvoient aux circuits de la note de calcul.</p><p class="pr-mut">${respMention()}</p>
   <section class="pr-sign"><div>Établi par<br><br>Nom et signature</div><div>Vérifié par<br><br>Nom et signature</div></section>`}
+
+/* ================= Du croquis au dossier électrique =================
+   1 photo redressée et mise à l'échelle, 2 pièces et ouvertures, 3 implantation et circuits, 4 planches A3.
+   Tout se fait sur l'appareil, sans Internet. Ouverture : {k:'p'|'f', ax:'h'|'v', c: position du mur, a, b: début et fin, h: côté des gonds, s: sens} en mètres. */
+const WT=.15;
+let crq={st:1,pid:null,src:null,q:null,u:'car',nx:'',ny:'',v:'0.30',tool:'sel',sel:-1,op:-1,undo:[],rc:null};
+function cleanOuv(o){return (Array.isArray(o)?o:[]).slice(0,400).map(x=>{if(!x||typeof x!=='object')return null;const n=v=>r3(clampN(v,-2000,2000,0)),a=n(x.a),b=n(x.b);return b-a<.2?null:{k:x.k==='f'?'f':'p',ax:x.ax==='h'?'h':'v',c:n(x.c),a,b,h:clampI(x.h,-1,1,-1),s:clampI(x.s,-1,1,0)}}).filter(Boolean)}
+const OPT0={ce:1,cu:1,ll:1,cl:0};
+const cleanOpt=o=>{const r={};for(const k in OPT0)r[k]=o&&typeof o==='object'&&k in o?(+o[k]?1:0):OPT0[k];return r};
+/* Nature d'une pièce d'après son nom. rang : la porte s'ouvre vers la pièce de rang le plus élevé */
+const KINDS=[['ver',/v[ée]randa|terrasse|balcon|barza/i,-1],['ext',/ext[ée]rieur|cl[ôo]ture|jardin|cour\b|parking/i,-2],['eau',/toilet|wc|w\.c|bain|douche|sdb|sanitaire|pi[èe]ce d.eau/i,4],['cou',/couloir|hall|d[ée]gagement|entr[ée]e|escalier/i,0],['cha',/chambre|suite/i,5],['cui',/cuisine|kitchen/i,2],['sal',/salon|s[ée]jour|living/i,1],['dre',/dressing|placard|penderie/i,3],['dep',/d[ée]p[ôo]t|magasin|stock|r[ée]serve|rangement|buanderie|cellier/i,3],['gar',/garage/i,2]];
+const kindOf=r=>(KINDS.find(k=>k[1].test(r.name))||['aut',null,2]);
+const CNAMES=['Salon','Petit salon','Salle à manger','Cuisine','Office','Couloir','Chambre parents','Chambre enfant 1','Chambre enfant 2','Chambre visiteurs','Toilette','Toilette parents','Salle de bains','Douche','Dressing','Dépôt','Bureau','Garage','Véranda','Véranda de service'];
+const placed=()=>S.rooms.map((r,i)=>({r,i,x0:+r.px,y0:+r.py,x1:r3(+r.px+ +r.L),y1:r3(+r.py+ +r.W),k:kindOf(r)[0],rk:kindOf(r)[2]})).filter(z=>z.r.px!=null&&+z.r.L>0&&+z.r.W>0);
+const inZ=(z,x,y)=>x>z.x0&&x<z.x1&&y>z.y0&&y<z.y1,zA=z=>(z.x1-z.x0)*(z.y1-z.y0);
+const zoneAt=(Z,x,y)=>Z.filter(z=>inZ(z,x,y)).sort((a,b)=>zA(a)-zA(b))[0]||null;
+const inside=(Z,z)=>Z.filter(q=>q!==z&&zA(q)<zA(z)-.01&&q.x0>=z.x0-.02&&q.x1<=z.x1+.02&&q.y0>=z.y0-.02&&q.y1<=z.y1+.02);
+/* Surface intérieure : murs de 15 cm déduits, pièces enclavées retirées */
+function netA(Z,z){const e=['ver','ext'].includes(z.k)?0:WT;return Math.max(0,(z.x1-z.x0-e)*(z.y1-z.y0-e)-inside(Z,z).reduce((a,q)=>a+zA(q),0))}
+const sides=(Z,o)=>{const m=(o.a+o.b)/2,d=.12;return o.ax==='h'?[zoneAt(Z,m,o.c-d),zoneAt(Z,m,o.c+d)]:[zoneAt(Z,o.c-d,m),zoneAt(Z,o.c+d,m)]};
+function ori(Z,o){const [a,b]=sides(Z,o);let s=o.s;if(!s)s=!a&&!b?1:!a?1:!b?-1:a.rk===b.rk?(zA(a)>zA(b)?-1:1):a.rk>b.rk?-1:1;let h=o.h;
+  if(h<0){const z=s<0?a:b;if(!z)h=0;else{const [p,q]=o.ax==='h'?[z.x0,z.x1]:[z.y0,z.y1];h=o.a-p<=q-o.b?0:1}}return {s,h,db:o.b-o.a>=1.15}}
+/* ---- dessin des ouvertures, partagé par l'écran, le PDF, le SVG et le DXF ---- */
+function ouvPrim(Z,o,t){const P=o.ax==='h'?(u,v)=>[r3(u),r3(o.c+v)]:(u,v)=>[r3(o.c+v),r3(u)],r=[];
+  const g=[P(o.a,-t/2),P(o.b,-t/2),P(o.b,t/2),P(o.a,t/2)];
+  if(o.k==='f'){r.push(['z',g],['l',...P(o.a,0),...P(o.b,0)]);return r}
+  r.push(['g',g]);const k=ori(Z,o),m=(o.a+o.b)/2;
+  (k.db?[[o.a,m],[o.b,m]]:[k.h?[o.b,o.a]:[o.a,o.b]]).forEach(([h,e])=>{const R=Math.abs(e-h),A=P(h,0),B=P(h,k.s*R),C=P(e,0);r.push(['l',...A,...B],['k',A,B,C,r3(R)])});return r}
+function ouvSvg(Z,o,t,sw,hl){return ouvPrim(Z,o,t).map(q=>q[0]==='l'?`<path d="M${q[1]} ${q[2]}L${q[3]} ${q[4]}"/>`:q[0]==='k'?`<path d="M${q[2].join(' ')}A${q[4]} ${q[4]} 0 0 ${(q[2][0]-q[1][0])*(q[3][1]-q[1][1])-(q[2][1]-q[1][1])*(q[3][0]-q[1][0])>0?1:0} ${q[3].join(' ')}" stroke-width="${r3(sw*.6)}"/>`:`<path d="M${q[1].map(p=>p.join(' ')).join('L')}Z" fill="${hl?'var(--accent-soft)':'var(--surface)'}"${q[0]==='g'?' stroke="none"':''}/>`).join('')}
+function ouvDraw(sw,sel){const Z=placed();return (S.cad.o||[]).map((o,i)=>`<g${i===sel?' stroke="var(--bad)"':''}>${ouvSvg(Z,o,.14,sw,i===sel)}</g>`).join('')}
+/* ---- étape 1 : photo ---- */
+function crqPhoto(f){if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp)$/i.test(f.name))return toast('Choisissez une photo (JPG, PNG ou WebP)');if(f.size>40e6)return toast('Photo trop lourde (40 Mo au plus)');
+  const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,2200/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    const a=c.width,b=c.height;Object.assign(crq,{src:c,q:[[a*.08,b*.08],[a*.92,b*.08],[a*.92,b*.92],[a*.08,b*.92]],st:1});render()};im.onerror=()=>{URL.revokeObjectURL(u);toast('Photo illisible')};im.src=u}
+function crqQuad(){const s=$('crqQ');if(!s||!crq.src)return;const q=crq.q,r=crq.src.width/22;s.innerHTML=`<path d="M${q.map(p=>p.join(' ')).join('L')}Z" fill="rgba(21,101,216,.10)" stroke="#1565D8" stroke-width="${r/6}"/>${q.map((p,i)=>`<g data-h="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="${r*1.7}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${r*.8}" fill="rgba(255,255,255,.35)" stroke="#1565D8" stroke-width="${r/5}"/><path d="M${p[0]-r*.5} ${p[1]}h${r}M${p[0]} ${p[1]-r*.5}v${r}" stroke="#B23636" stroke-width="${r/12}"/></g>`).join('')}`}
+const crqNum=v=>parseFloat(String(v).replace(',','.'))||0;
+/* Image redressée enregistrée comme fond du plan, avec 2 carreaux (ou 0,50 m) de marge */
+function crqApply(det){
+  const car=crq.u==='car',a=crqNum(crq.nx),b=crqNum(crq.ny),v=crqNum(crq.v);if(!crq.src)return toast('Ajoutez d\'abord la photo du croquis');
+  if(!(a>0&&b>0)||(car&&!(v>0)))return toast(car?'Indiquez le nombre de carreaux et la valeur d\'un carreau':'Indiquez la largeur et la longueur réelles');
+  const nx=car?Math.round(a):a/.25,ny=car?Math.round(b):b/.25,step=car?v:.25;if(car&&(nx<4||ny<4||nx>160||ny>160))return toast('Entre 4 et 160 carreaux de chaque côté');if(nx*step>200||ny*step>200||nx*step<1||ny*step<1)return toast('Dimensions hors limites : vérifiez les valeurs saisies');
+  const p=Math.max(8,Math.min(30,Math.floor(1400/(Math.max(nx,ny)+4)))),mg=2*p,w=Math.round(nx*p),h=Math.round(ny*p),c=crq.src,raw=c.getContext('2d').getImageData(0,0,c.width,c.height);
+  let I=crqWarp(raw,crq.q,w,h,mg);if(!I)return toast('Les 4 coins sont mal placés : écartez-les');let best=null;
+  if(det&&car){const k=crqInk(I,p,.74),n=crqTune(k.k,I.width,I.height,nx,ny,p,mg),H=crqHom(crq.q,w,h),I2=crqWarp(raw,n.map(t=>H(t[0]-mg,t[1]-mg)),w,h,mg);if(I2)I=I2;
+    for(const th of [.74,.78,.7,.82]){const d=crqDetect(I,nx,ny,p,mg,th),s=d.rooms.reduce((t,r)=>t+r.n/(nx*ny)*10+(r.n<nx*ny*.01||Math.min(r.w,r.h)<3?-1:.5),0);if(!best||s>best.s+.01)best={s,d}}}
+  const o=document.createElement('canvas');o.width=I.width;o.height=I.height;o.getContext('2d').putImageData(new ImageData(I.data,I.width,I.height),0,0);let q=.72,d=o.toDataURL('image/jpeg',q);while(d.length>420000&&q>.25)d=o.toDataURL('image/jpeg',q-=.1);
+  crqPush();const bg=cleanCad({bg:{k:'img',d,ra:I.height/I.width,w:r3(I.width/p*step)}},0).bg;if(!bg)return toast('Photo refusée : image trop lourde');const old=S.cad.bg;S.cad.bg=bg;S.cad.pas=step;
+  if(best){S.rooms=S.rooms.filter(r=>r.px==null);const m=2*step;best.d.rooms.forEach((r,i)=>{if(S.rooms.length<200)S.rooms.push({name:'Pièce '+(i+1),e:0,L:r3(r.w*step),W:r3(r.h*step),lum:0,int:0,pc:0,spe:'',px:r3(m+r.x*step),py:r3(m+r.y*step)})});
+    S.cad.e=S.cad.e.filter(e=>!SYM[e.t]);S.cad.o=crqOps(best.d).map(x=>({k:x.k,ax:x.ax,c:r3(m+x.pos*step),a:r3(m+x.a*step),b:r3(m+x.b*step),h:-1,s:0}));S.tabRoom=0}
+  if(!save()){S.cad.bg=old;save();toast('Mémoire de l\'appareil pleine : le fond de plan n\'est pas gardé')}
+  cad.v=null;crq.st=2;crq.sel=crq.op=-1;crq.tool=best&&best.d.rooms.length?'sel':'rm';render();scrollTo(0,0);
+  toast(best?(best.d.rooms.length?`${best.d.rooms.length} pièces et ${S.cad.o.length} ouvertures trouvées : vérifiez-les`:'Aucune pièce fermée reconnue : tracez-les au doigt'):'Croquis à l\'échelle : tracez les pièces')}
+/* Porte ou fenêtre : teinte du trait, et place du mur (façade ou cloison) */
+function crqOps(d){const at=(x,y)=>d.rooms.some(r=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h);const L=[];
+  d.ops.forEach(o=>{const m=(o.a+o.b)/2,e=o.ax==='h'?!(at(m,o.pos-.5)&&at(m,o.pos+.5)):!(at(o.pos-.5,m)&&at(o.pos+.5,m)),w=o.b-o.a,k=e?(o.fill>.4?'f':'p'):(o.fill>.46&&w>=4.5?'f':'p'),z=L[L.length-1];
+    if(z&&z.k==='f'&&k==='f'&&z.ax===o.ax&&z.pos===o.pos&&o.a-z.b>0&&o.a-z.b<=1)z.b=o.b;else L.push({ax:o.ax,pos:o.pos,a:o.a,b:o.b,k})});return L.filter(o=>o.b-o.a>=1.8)}
+/* ---- annulation ---- */
+const crqSnap=()=>JSON.stringify({r:S.rooms,o:S.cad.o||[],e:S.cad.e,c:S.circuits,t:S.tabRoom});
+function crqPush(s){crq.undo.push(s||crqSnap());if(crq.undo.length>30)crq.undo.shift()}
+function crqBack(){if(!crq.undo.length)return toast('Rien à annuler');const q=JSON.parse(crq.undo.pop());S.rooms=q.r;S.circuits=q.c;S.tabRoom=q.t;S.cad.o=cleanOuv(q.o);S.cad.e=cleanCad({e:q.e},S.circuits.length).e;crq.sel=crq.op=-1;cad.undo=[];cad.redo=[];save();render()}
+/* ---- étape 2 : pièces et ouvertures ---- */
+function crqPaint(){
+  const el=$('cadSvg');if(!el||crq.st!==2)return;if(!cad.v)cadFit();const v=cad.v,h=v.w*el.clientHeight/el.clientWidth;el.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${h}`);
+  const sw=Math.max(.015,v.w/el.clientWidth*1.6),Z=placed(),g=S.cad.bg,fs=Math.max(.16,Math.min(.34,v.w/45));let o='';
+  if(g&&g.k==='img'&&crq.bg!==0)o+=`<image href="${g.d}" x="0" y="0" width="${g.w}" height="${r3(g.w*g.ra)}" opacity=".55" preserveAspectRatio="none"/>`;
+  [...Z].sort((a,b)=>zA(b)-zA(a)).forEach(z=>{const s=crq.sel===z.i,u=/^Pièce \d+$/.test(z.r.name);o+=`<rect x="${z.x0}" y="${z.y0}" width="${r3(z.x1-z.x0)}" height="${r3(z.y1-z.y0)}" fill="${s?'var(--accent)':u?'#E2A11B':'#1F9D55'}" fill-opacity="${s?.3:.13}" stroke="${s?'var(--accent)':'var(--ink)'}" stroke-width="${sw*(s?2.6:1.9)}"/>`});
+  o+=`<g fill="none" stroke="var(--ink)" stroke-width="${sw*1.2}">${ouvDraw(sw*1.2,crq.op)}</g>`;
+  Z.forEach(z=>{const w=z.x1-z.x0,hh=z.y1-z.y0,In=inside(Z,z);let cx=(z.x0+z.x1)/2,cy=(z.y0+z.y1)/2;if(In.some(q=>inZ(q,cx,cy)||(Math.abs(cy-q.y1)<fs*1.6&&cx<q.x1&&cx>q.x0)))cy=z.y1-hh*.25;const f=Math.min(fs,w/Math.max(6,short(z.r.name,18).length)*1.65,hh/3.2);
+    o+=`<g stroke="var(--surface)" stroke-width="${f*.22}" paint-order="stroke" fill="var(--ink)" text-anchor="middle"><text x="${cx}" y="${r3(cy)}" font-size="${r3(f)}" font-weight="700">${esc(short(z.r.name,18))}</text><text x="${cx}" y="${r3(cy+f*1.15)}" font-size="${r3(f*.85)}">${fr(w,2)} × ${fr(hh,2)}</text></g>`});
+  if(crq.rc){const [a,b]=crq.rc;o+=`<rect x="${Math.min(a[0],b[0])}" y="${Math.min(a[1],b[1])}" width="${Math.abs(a[0]-b[0])}" height="${Math.abs(a[1]-b[1])}" fill="var(--bad)" fill-opacity=".15" stroke="var(--bad)" stroke-width="${sw*2}"/><text x="${(a[0]+b[0])/2}" y="${Math.min(a[1],b[1])-fs*.4}" font-size="${fs*1.2}" text-anchor="middle" fill="var(--bad)" font-weight="700">${fr(Math.abs(a[0]-b[0]),2)} × ${fr(Math.abs(a[1]-b[1]),2)} m</text>`}
+  el.innerHTML=o;crqPanel()}
+function crqPanel(){const el=$('crqSel');if(!el)return;const r=S.rooms[crq.sel],o=(S.cad.o||[])[crq.op];let h;
+  if(crq.tool==='rm')h='<p class="note" style="margin:0">Posez le doigt sur un coin de la pièce et glissez jusqu\'au coin opposé. Le tracé s\'accroche aux carreaux.</p>';
+  else if(crq.tool==='p'||crq.tool==='f')h=`<p class="note" style="margin:0">Touchez un mur pour y poser une ${crq.tool==='p'?'porte':'fenêtre'}.</p>`;
+  else if(r)h=`<div class="fgrid"><label class="f full">Nom de la pièce<select id="x_n"><option value="">Choisir un nom…</option>${CNAMES.map(n=>`<option${n===r.name?' selected':''}>${n}</option>`).join('')}</select></label><label class="f full">Ou autre nom<input id="x_t" type="text" maxlength="60" value="${esc(r.name)}"></label><label class="f">Largeur (m)<input id="x_L" type="number" inputmode="decimal" step="any" min="0.5" value="${r.L}"></label><label class="f">Hauteur sur le plan (m)<input id="x_W" type="number" inputmode="decimal" step="any" min="0.5" value="${r.W}"></label></div><div class="btns grow"><button type="button" data-crq="next">Pièce suivante</button><button type="button" class="danger" data-crq="delr">Supprimer la pièce</button></div>`;
+  else if(o){const z=ori(placed(),o);h=`<div class="row"><b>${o.k==='p'?(z.db?'Porte à 2 battants':'Porte'):'Fenêtre'}</b></div><label class="f">Largeur (m)<input id="x_o" type="number" inputmode="decimal" step="any" min="0.3" value="${r3(o.b-o.a)}"></label>${o.k==='p'&&o.b-o.a<.7?'<p class="note" style="margin:0">Porte de moins de 0,70 m : passage étroit, à confirmer.</p>':''}<div class="btns grow"><button type="button" data-crq="okind">Changer en ${o.k==='p'?'fenêtre':'porte'}</button>${o.k==='p'?`<button type="button" data-crq="oside">Ouvrir de l'autre côté</button>${z.db?'':'<button type="button" data-crq="ohinge">Changer les gonds</button>'}`:''}<button type="button" class="danger" data-crq="delo">Supprimer</button></div>`}
+  else h='<p class="note" style="margin:0">Touchez une pièce pour la nommer, ou une ouverture pour la modifier. En orange : pièces à nommer. Deux doigts règlent le zoom.</p>';
+  el.innerHTML=h;const n=placed().filter(z=>/^Pièce \d+$/.test(z.r.name)).length,b=$('crqTodo');if(b)b.textContent=n?`${n} pièce${n>1?'s':''} à nommer.`:'Toutes les pièces ont un nom.';
+  if(locked())el.querySelectorAll('input,select,button').forEach(x=>x.disabled=true)}
+const crqStep=()=>S.cad.pas>0?S.cad.pas:.05;
+const crqSnp=p=>{const s=crq.fin?.05:crqStep(),t=Math.max(.12,cad.v.w/40);let q=p.map(v=>r3(Math.round(v/s)*s));const X=[],Y=[];placed().forEach(z=>{X.push(z.x0,z.x1);Y.push(z.y0,z.y1)});[X,Y].forEach((L,i)=>{let b=t*.6;L.forEach(v=>{const d=Math.abs(v-p[i]);if(d<b){b=d;q[i]=v}})});return q};
+/* Mur le plus proche d'un point, et portion disponible */
+function crqWall(p){let b=null,d=Math.max(.35,cad.v.w/18);placed().forEach(z=>[['h',z.y0,z.x0,z.x1],['h',z.y1,z.x0,z.x1],['v',z.x0,z.y0,z.y1],['v',z.x1,z.y0,z.y1]].forEach(([ax,c,a,e])=>{const u=ax==='h'?p[0]:p[1],v=ax==='h'?p[1]:p[0],q=Math.hypot(v-c,u<a?a-u:u>e?u-e:0);if(q<d-.001){d=q;b={ax,c,a,e,u}}}));return b}
+function crqHitO(p){let b=-1,d=Math.max(.18,cad.v.w/38);(S.cad.o||[]).forEach((o,i)=>{const u=o.ax==='h'?p[0]:p[1],v=o.ax==='h'?p[1]:p[0],q=Math.hypot(v-o.c,u<o.a?o.a-u:u>o.b?u-o.b:0);if(q<d){d=q;b=i}});return b}
+function crqDown(ev){
+  if(ev.target.closest('#crqQ')){const g=ev.target.closest('[data-h]');if(!g)return;ev.preventDefault();try{$('crqQ').setPointerCapture(ev.pointerId)}catch(e){}crq.hd={i:+g.dataset.h,x:ev.clientX,y:ev.clientY,o:[...crq.q[+g.dataset.h]]};return true}
+  if(!ev.target.closest('#cadSvg')||!cad.v)return;ev.preventDefault();try{$('cadSvg').setPointerCapture(ev.pointerId)}catch(e){}ptrs.set(ev.pointerId,[ev.clientX,ev.clientY]);
+  if(ptrs.size===2){if(drag&&drag.old&&drag.moved){const q=JSON.parse(drag.old);S.rooms=q.r;S.cad.o=q.o}drag=null;crq.rc=null;const [a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);return true}if(ptrs.size>2)return true;
+  const p=cadPt(ev);drag={k:'pan',s:[ev.clientX,ev.clientY],p,v:Object.assign({},cad.v),moved:false};if(locked())return true;
+  if(crq.tool==='rm')drag.k='rc';else if(crq.tool==='sel'&&crq.sel>=0&&crqHitO(p)<0){const z=zoneAt(placed(),p[0],p[1]);if(z&&z.i===crq.sel)Object.assign(drag,{k:'mv',o:[z.x0,z.y0],old:crqSnap()})}
+  return true}
+function crqMove(ev){
+  if(crq.hd){const s=$('crqQ');if(!s)return true;const k=crq.src.width/s.getBoundingClientRect().width,c=crq.src;crq.q[crq.hd.i]=[Math.max(-c.width*.5,Math.min(c.width*1.5,crq.hd.o[0]+(ev.clientX-crq.hd.x)*k)),Math.max(-c.height*.5,Math.min(c.height*1.5,crq.hd.o[1]+(ev.clientY-crq.hd.y)*k))];crqQuad();crqLoupe();return true}
+  if(!ptrs.has(ev.pointerId))return true;ptrs.set(ev.pointerId,[ev.clientX,ev.clientY]);
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch>0&&d>0)cadZoom(pinch/d,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;return true}
+  if(!drag)return true;const dx=ev.clientX-drag.s[0],dy=ev.clientY-drag.s[1];if(!drag.moved&&Math.hypot(dx,dy)<7)return true;drag.moved=true;const m=drag.v.w/$('cadSvg').clientWidth;
+  if(drag.k==='pan'){cad.v.x=drag.v.x-dx*m;cad.v.y=drag.v.y-dy*m}else if(drag.k==='rc')crq.rc=[crqSnp(drag.p),crqSnp(cadPt(ev))];
+  else{const s=crq.fin?.05:crqStep(),r=S.rooms[crq.sel];r.px=r3(drag.o[0]+Math.round(dx*m/s)*s);r.py=r3(drag.o[1]+Math.round(dy*m/s)*s)}
+  cancelAnimationFrame(crqMove.f);crqMove.f=requestAnimationFrame(crqPaint);return true}
+function crqUp(ev){
+  if(crq.hd){crq.hd=null;const l=$('crqL');if(l)l.hidden=true;return true}if(!ptrs.delete(ev.pointerId))return true;if(ptrs.size){drag=null;return true}const d=drag;drag=null;if(!d||ev.type==='pointercancel'){crq.rc=null;crqPaint();return true}
+  if(d.k==='rc'&&crq.rc){const [a,b]=crq.rc;crq.rc=null;const w=r3(Math.abs(a[0]-b[0])),h=r3(Math.abs(a[1]-b[1]));if(w>=.5&&h>=.5){if(S.rooms.length>=200)toast('200 pièces au plus par projet');else{crqPush();S.rooms.push({name:'Pièce '+(placed().length+1),e:0,L:w,W:h,lum:0,int:0,pc:0,spe:'',px:Math.min(a[0],b[0]),py:Math.min(a[1],b[1])});crq.sel=S.rooms.length-1;crq.op=-1;crqTool('sel');save()}}crqPaint();return true}
+  if(d.moved){if(d.old){crqPush(d.old);save()}crqPaint();return true}
+  const p=d.p;if(crq.tool==='p'||crq.tool==='f'){if(locked()){crqPaint();return true}const w=crqWall(p);if(!w){toast('Touchez un mur');return true}const L=Math.min(crq.tool==='p'?.9:1.2,w.e-w.a-.1),s=crq.fin?.05:Math.max(.05,crqStep()/2);if(L<.3)return true;let a=Math.round((w.u-L/2-w.a)/s)*s+w.a;a=Math.max(w.a+.05,Math.min(w.e-L-.05,a));crqPush();S.cad.o=S.cad.o||[];S.cad.o.push({k:crq.tool,ax:w.ax,c:w.c,a:r3(a),b:r3(a+L),h:-1,s:0});save();crqPaint();return true}
+  const o=crqHitO(p);if(o>=0){crq.op=o;crq.sel=-1}else{const z=zoneAt(placed(),p[0],p[1]);crq.op=-1;crq.sel=z?z.i:-1}crqPaint();return true}
+/* Loupe pendant le placement d'un coin : le doigt cache l'endroit visé */
+function crqLoupe(){const l=$('crqL'),c=crq.src;if(!l)return;l.hidden=false;const x=l.getContext('2d'),p=crq.q[crq.hd.i],r=c.width/26;x.fillStyle='#fff';x.fillRect(0,0,120,120);x.drawImage(c,p[0]-r,p[1]-r,2*r,2*r,0,0,120,120);x.strokeStyle='#B23636';x.beginPath();x.moveTo(60,36);x.lineTo(60,84);x.moveTo(36,60);x.lineTo(84,60);x.stroke();l.style[p[0]>c.width/2?'left':'right']='8px';l.style[p[0]>c.width/2?'right':'left']='auto'}
+function crqTool(t){crq.tool=t;document.querySelectorAll('[data-crt]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.crt===t)))}
+/* Redressement : homographie des 4 coins [HG,HD,BD,BG] vers un rectangle, lecture bilinéaire */
+function crqHom(q,w,h){
+  const P=[[0,0],[w,0],[w,h],[0,h]],M=[];P.forEach((p,i)=>{const [u,v]=p,[x,y]=q[i];M.push([u,v,1,0,0,0,-u*x,-v*x,x],[0,0,0,u,v,1,-u*y,-v*y,y])});
+  for(let c=0;c<8;c++){let m=c;for(let r=c+1;r<8;r++)if(Math.abs(M[r][c])>Math.abs(M[m][c]))m=r;[M[c],M[m]]=[M[m],M[c]];if(Math.abs(M[c][c])<1e-12)return null;for(let r=0;r<8;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<9;k++)M[r][k]-=f*M[c][k]}}
+  const a=M.map((r,i)=>r[8]/r[i]);return (u,v)=>{const d=a[6]*u+a[7]*v+1;return [(a[0]*u+a[1]*v+a[2])/d,(a[3]*u+a[4]*v+a[5])/d]};
+}
+function crqWarp(S0,q,w,h,mg){
+  const H=crqHom(q,w,h);if(!H)return null;const W=w+2*mg,Z=h+2*mg,o=new Uint8ClampedArray(W*Z*4),s=S0.data,sw=S0.width,sh=S0.height;
+  for(let y=0;y<Z;y++)for(let x=0;x<W;x++){const [a,b]=H(x-mg,y-mg),k=(y*W+x)*4,i=Math.floor(a),j=Math.floor(b);if(!(i>=0&&j>=0&&i<sw-1&&j<sh-1)){o[k]=o[k+1]=o[k+2]=o[k+3]=255;continue}
+    const f=a-i,g=b-j,p=(j*sw+i)*4,r=p+sw*4;for(let c=0;c<3;c++)o[k+c]=(s[p+c]*(1-f)+s[p+4+c]*f)*(1-g)+(s[r+c]*(1-f)+s[r+4+c]*f)*g;o[k+3]=255}
+  return {width:W,height:Z,data:o};
+}
+/* Encre : pixel nettement plus sombre que le papier autour de lui. Le quadrillage imprimé (clair) et les taches brunes sont écartés */
+function crqInk(I,p,th){
+  const W=I.width,Z=I.height,d=I.data,L=new Float32Array(W*Z),o=new Uint8Array(W*Z),g=Math.max(4,Math.round(p*.5)),bw=Math.ceil(W/g),bh=Math.ceil(Z/g),B=new Float32Array(bw*bh),M=new Float32Array(bw*bh);
+  for(let i=0;i<W*Z;i++)L[i]=(d[4*i]*.5+d[4*i+1]*.4+d[4*i+2]*.1);
+  // papier : 8e décile de chaque bloc, puis moyenne des blocs voisins les plus clairs
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const v=[];for(let j=y*g;j<Math.min(Z,(y+1)*g);j+=2)for(let i=x*g;i<Math.min(W,(x+1)*g);i+=2)v.push(L[j*W+i]);v.sort((a,b)=>a-b);B[y*bw+x]=v[Math.floor(v.length*.8)]||255}
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const v=[];for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(x+i>=0&&y+j>=0&&x+i<bw&&y+j<bh)v.push(B[(y+j)*bw+x+i]);v.sort((a,b)=>b-a);M[y*bw+x]=(v[0]+v[1]+v[2])/3}
+  const q=new Float32Array(W*Z);for(let y=0;y<Z;y++)for(let x=0;x<W;x++){const i=y*W+x;q[i]=L[i]/M[Math.floor(y/g)*bw+Math.floor(x/g)];o[i]=q[i]<th&&d[4*i+2]>=d[4*i]-6?1:0}
+  return {k:o,q};
+}
+/* Ajuste les 4 coins pour que le plus grand nombre de traits tombe sur les noeuds : corrige un doigt imprécis */
+function crqTune(K,W,Z,nx,ny,p,mg){
+  const t=Math.max(1,Math.round(p*.08)),D=new Uint8Array(W*Z);for(let y=0;y<Z;y++)for(let x=0;x<W;x++)if(K[y*W+x])for(let j=-t;j<=t;j++)for(let i=-t;i<=t;i++){const a=x+i,b=y+j;if(a>=0&&b>=0&&a<W&&b<Z)D[b*W+a]=1}
+  const sc=q=>{const H=crqHom(q,nx,ny);if(!H)return 0;let s=0;const at=(x,y)=>{const [a,b]=H(x,y),i=Math.round(a),j=Math.round(b);return i>=0&&j>=0&&i<W&&j<Z?D[j*W+i]:0};
+    for(let i=0;i<=nx;i++)for(let j=0;j<ny;j++){let n=0;for(let e=0;e<6;e++)n+=at(i,j+(e+.5)/6);if(n>4)s+=n===6?1:.5}
+    for(let j=0;j<=ny;j++)for(let i=0;i<nx;i++){let n=0;for(let e=0;e<6;e++)n+=at(i+(e+.5)/6,j);if(n>4)s+=n===6?1:.5}return s};
+  let q=[[mg,mg],[mg+nx*p,mg],[mg+nx*p,mg+ny*p],[mg,mg+ny*p]],b=sc(q);
+  for(const st of [.5,.3,.15,.07])for(let it=0;it<3;it++){let ch=false;const mv=[];for(let c=0;c<4;c++)for(const v of [[1,0],[-1,0],[0,1],[0,-1]])mv.push([[c],v]);for(const v of [[1,0],[-1,0],[0,1],[0,-1]])mv.push([[0,1,2,3],v],[[0,1],v],[[1,2],v],[[2,3],v],[[3,0],v]);
+      for(const [cs,v] of mv){const n=q.map((c,i)=>cs.includes(i)?[c[0]+v[0]*st*p,c[1]+v[1]*st*p]:c),r=sc(n);if(r>b+.01){b=r;q=n;ch=true}}if(!ch)break}
+  return q;
+}
+/* Lecture du croquis : murs sur les noeuds du quadrillage, pièces fermées, puis épaisseurs (trait plein = porte, trait double = fenêtre).
+   p : pixels par carreau, mg : marge en pixels. Renvoie des coordonnées en carreaux. */
+function crqDetect(I,nx,ny,p,mg,th){
+  const W=I.width,Z=I.height,KK=crqInk(I,p,th||.7),K=KK.k,on=(x,y)=>x>=0&&y>=0&&x<W&&y<Z&&K[y*W+x]===1,tol=Math.max(1,Math.round(p*.07)),mx=Math.round(p*.38);
+  // couverture d'un côté de carreau : meilleure position du trait autour du noeud
+  const edge=(v,i,j)=>{let best=0,bd=0;for(let d=-mx;d<=mx;d++){let n=0;for(let t=0;t<p;t++){const a=mg+i*p+d,b=mg+j*p+t;let h=0;for(let e=-tol;e<=tol&&!h;e++)h=v?on(a+e,b):on(b,a+e);n+=h?1:0}
+      if(n>best||(n===best&&Math.abs(d)<Math.abs(bd))){best=n;bd=d}}return [best/p,bd]};
+  const E={v:[],h:[]};
+  for(let i=0;i<=nx;i++){E.v[i]=[];for(let j=0;j<ny;j++)E.v[i][j]=edge(1,i,j)}
+  for(let j=0;j<=ny;j++){E.h[j]=[];for(let i=0;i<nx;i++)E.h[j][i]=edge(0,j,i)}
+  // un mur : au moins 2 carreaux bien tracés ; les petits manques entre deux parties tracées sont comblés
+  const wall={};['v','h'].forEach(k=>{wall[k]=E[k].map(L=>{const n=L.length,w=L.map(e=>e[0]>=.72);for(let a=0;a<n;a++)if(!w[a]){let b=a;while(b<n&&!w[b])b++;if(a>0&&b<n&&b-a<=3&&L.slice(a,b).every(e=>e[0]>=(b-a>1?.3:.15)))for(let c=a;c<b;c++)w[c]=true;a=b}
+    for(let a=0;a<n;a++)if(w[a]){let b=a;while(b<n&&w[b])b++;if(b-a<2)for(let c=a;c<b;c++)w[c]=false;a=b}return w})});
+  // un même trait vu depuis deux lignes voisines : on garde la mieux centrée
+  ['v','h'].forEach(k=>{for(let i=0;i+1<wall[k].length;i++)for(let j=0;j<wall[k][i].length;j++)if(wall[k][i][j]&&wall[k][i+1][j]){const a=E[k][i][j],b=E[k][i+1][j];if(a[1]>0&&b[1]<0&&p-a[1]+b[1]<p*.3)wall[k][Math.abs(a[1])<=Math.abs(b[1])?i+1:i][j]=false}});
+  // on garde le réseau de murs principal et on retire les bouts libres : les lettres ne deviennent pas des pièces
+  const ND={},ky=(x,y)=>x+','+y,lk=(a,b,r)=>{(ND[a]=ND[a]||[]).push([b,r]);(ND[b]=ND[b]||[]).push([a,r])};
+  wall.v.forEach((L,i)=>L.forEach((w,j)=>{if(w)lk(ky(i,j),ky(i,j+1),['v',i,j])}));wall.h.forEach((L,j)=>L.forEach((w,i)=>{if(w)lk(ky(i,j),ky(i+1,j),['h',j,i])}));
+  let big=new Set();const vu=new Set();for(const k in ND)if(!vu.has(k)){const q=[k],c=new Set([k]);vu.add(k);while(q.length)ND[q.pop()].forEach(([n])=>{if(!vu.has(n)){vu.add(n);c.add(n);q.push(n)}});if(c.size>big.size)big=c}
+  for(const k in ND)if(!big.has(k))ND[k].forEach(([,r])=>{wall[r[0]][r[1]][r[2]]=false});
+  // pièces : zones fermées
+  const id=[...Array(ny)].map(()=>Array(nx).fill(-1)),Zs=[];
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)if(id[y][x]<0){const q=[[x,y]],z={n:0,x0:x,y0:y,x1:x,y1:y,out:false},k=Zs.length;id[y][x]=k;while(q.length){const [a,b]=q.pop();z.n++;z.x0=Math.min(z.x0,a);z.x1=Math.max(z.x1,a);z.y0=Math.min(z.y0,b);z.y1=Math.max(z.y1,b);
+      [[a-1,b,wall.v[a][b]],[a+1,b,wall.v[a+1][b]],[a,b-1,wall.h[b][a]],[a,b+1,wall.h[b+1][a]]].forEach(([c,d,m])=>{if(m)return;if(c<0||d<0||c>=nx||d>=ny){z.out=true;return}if(id[d][c]<0){id[d][c]=k;q.push([c,d])}})}Zs.push(z)}
+  const rooms=Zs.filter(z=>!z.out&&z.n>=4).map(z=>({x:z.x0,y:z.y0,w:z.x1-z.x0+1,h:z.y1-z.y0+1,n:z.n})).filter(r=>r.w>1&&r.h>1);
+  // ouvertures
+  const ops=[],bd=Math.round(p*.2);
+  ['v','h'].forEach(k=>wall[k].forEach((L,i)=>{for(let a=0;a<L.length;a++)if(L[a]){let b=a;while(b<L.length&&L[b])b++;const len=(b-a)*p,ex=[],fi=[];
+      for(let t=0;t<len;t++){const c=mg+i*p+E[k][i][a+Math.floor(t/p)][1],s=mg+a*p+t;let lo=99,hi=-99,n=0;for(let e=-bd;e<=bd;e++)if(k==='v'?on(c+e,s):on(s,c+e)){lo=Math.min(lo,e);hi=Math.max(hi,e);n++}ex.push(n?hi-lo+1:0);
+        // teinte au coeur du trait : sombre et pleine pour une porte, claire entre les deux traits d'une fenêtre
+        let m=0,q=0;if(n&&hi-lo>2){const z=(hi-lo)*.22,mid=(hi+lo)/2;for(let e=Math.ceil(mid-z);e<=Math.floor(mid+z);e++){const x=k==='v'?c+e:s,y=k==='v'?s:c+e;if(x>=0&&y>=0&&x<W&&y<Z){m+=KK.q[y*W+x];q++}}}fi.push(q?m/q:1)}
+      const srt=ex.filter(Boolean).sort((x,y)=>x-y),t0=Math.max(2,srt[Math.floor(srt.length*.25)]||2),lim=Math.max(t0*1.9,p*.16),bold=ex.map(v=>v>=lim&&v<p*.55?1:0);
+      // lissage
+      const r=Math.max(2,Math.round(p*.16)),sm=bold.map((_,t)=>{let n=0,c=0;for(let e=-r;e<=r;e++)if(t+e>=0&&t+e<len){c++;n+=bold[t+e]}return n/c>=.5});
+      for(let t=0;t<len;t++)if(sm[t]){let u=t;while(u<len&&sm[u])u++;if(u-t>=p*1.3){const f=fi.slice(t,u).sort((x,y)=>x-y)[Math.floor((u-t)/2)];const st=a+t/p,en=a+u/p,hf=v=>Math.round(v*2)/2;ops.push({ax:k,pos:i,a:hf(st),b:hf(en),fill:+f.toFixed(2)})}t=u}
+      a=b}}));
+  return {rooms,ops,wall};
+}
+/* ---- étape 3 : implantation ---- */
+/* Portions de mur libres d'une pièce : sans ouverture, sans pièce enclavée. Renvoie [{ax,c,a,b,s}], s = sens vers l'intérieur */
+function freeW(Z,z,mar=.25){const In=inside(Z,z),O=S.cad.o||[];return [['h',z.y0,z.x0,z.x1,1],['h',z.y1,z.x0,z.x1,-1],['v',z.x0,z.y0,z.y1,1],['v',z.x1,z.y0,z.y1,-1]].flatMap(([ax,c,a,b,s])=>{
+    let L=[[a+mar,b-mar]];const cut=(p,q)=>{L=L.flatMap(([u,v])=>q<=u||p>=v?[[u,v]]:[[u,p],[q,v]].filter(t=>t[1]-t[0]>.05))};
+    O.filter(o=>o.ax===ax&&Math.abs(o.c-c)<.06).forEach(o=>cut(o.a-.2,o.b+.2));
+    // battant ouvert contre le mur perpendiculaire
+    O.filter(o=>o.k==='p'&&o.ax!==ax).forEach(o=>{const k=ori(Z,o),zz=sides(Z,o)[k.s<0?0:1];if(zz!==z||k.db)return;const g=k.h?o.b:o.a;if(Math.abs(g-c)<.35){const e=o.c+k.s*(o.b-o.a);cut(Math.min(o.c,e)-.05,Math.max(o.c,e)+.05)}});
+    In.forEach(q=>{const [p,r,t,w]=ax==='h'?[q.y0,q.y1,q.x0,q.x1]:[q.x0,q.x1,q.y0,q.y1];if(Math.abs(p-c)<.06||Math.abs(r-c)<.06)cut(t-.1,w+.1)});
+    return L.filter(t=>t[1]>t[0]).map(([p,q])=>({ax,c,a:p,b:q,s}))})}
+const wRot=w=>w.ax==='h'?(w.s>0?0:180):(w.s>0?270:90);
+const wPt=(w,u,d)=>w.ax==='h'?[r3(u),r3(w.c+w.s*d)]:[r3(w.c+w.s*d),r3(u)];
+function crqNeeds(z,A,o){const w=z.x1-z.x0,h=z.y1-z.y0,lg=Math.max(w,h),spe=[];let lum=1,pc=2;
+  if(z.k==='ver'){lum=Math.max(1,Math.round(lg/3));pc=0}else if(z.k==='ext'){lum=2;pc=0}
+  else if(z.k==='eau'){pc=0;if(o.ce&&!/wc|w\.c|pi[èe]ce d.eau/i.test(z.r.name))spe.push('Chauffe-eau')}
+  else if(z.k==='cou'){lum=Math.max(1,Math.round(lg/3.5));pc=A>4?1:0}
+  else if(z.k==='cha'){lum=A>16?2:1;pc=3;if(o.cl)spe.push('Climatiseur')}
+  else if(z.k==='cui'){lum=A>12?2:1;pc=A>4?6:3;spe.push('Réfrigérateur');if(o.cu)spe.push('Cuisinière');if(o.ll)spe.push('Lave-linge')}
+  else if(z.k==='sal'){lum=Math.max(1,Math.round(A/9));pc=/petit/i.test(z.r.name)?Math.max(2,Math.ceil(A/4)):Math.max(5,Math.ceil(A/4));if(o.cl)spe.push('Climatiseur')}
+  else if(z.k==='dre')pc=0;else if(z.k==='dep')pc=1;else pc=Math.max(1,Math.min(4,Math.ceil(A/3)));
+  return {lum,pc,spe}}
+/* Commande d'une pièce : portes, puis côté poignée. Pièces d'eau, dressings, dépôts et vérandas : commande à l'extérieur de la pièce */
+function crqSw(Z,z,o,out){const k=ori(Z,o),[a,b]=sides(Z,o),me=a===z?-1:1;let s=me;if(out){const t=me<0?b:a;if(t&&t.k!=='ver'&&t.k!=='ext')s=-me}
+  const zz=s<0?a:b;if(!zz)return null;const lim=o.ax==='h'?[zz.x0,zz.x1]:[zz.y0,zz.y1],O=(S.cad.o||[]).filter(q=>q!==o&&q.ax===o.ax&&Math.abs(q.c-o.c)<.06),lat=k.db?[o.b+.18,o.a-.18]:k.h?[o.a-.18,o.b+.18]:[o.b+.18,o.a-.18];
+  const u=lat.find(u=>u>lim[0]+.12&&u<lim[1]-.12&&!O.some(q=>u>q.a-.1&&u<q.b+.1));return u==null?null:{w:{ax:o.ax,c:o.c,s},u}}
+function crqPlace(){
+  const Z=placed(),opt=S.cad.opt=cleanOpt(S.cad.opt),E=[],O=(S.cad.o||[]).filter(o=>o.k==='p'),miss=[];
+  // tableau : couloir, petit salon ou salon, sur le plus long mur libre
+  const pr={cou:0,sal:1,aut:3,cui:4,gar:2,dep:3};const T=crq.keepTd&&Z.find(z=>z.i===+S.tabRoom)||[...Z].sort((a,b)=>(pr[a.k]??9)-(pr[b.k]??9)||zA(b)-zA(a))[0];let td=null;
+  if(T){S.tabRoom=T.i;const w=freeW(Z,T,.4).sort((a,b)=>(b.b-b.a)-(a.b-a.a))[0];td=w?{w,u:(w.a+w.b)/2,p:wPt(w,(w.a+w.b)/2,.2)}:{p:[(T.x0+T.x1)/2,T.y0+.2]};E.push({t:'td',x:td.p[0],y:td.p[1],r:w&&w.ax==='v'?90:0,c:-1,s:'TD'})}
+  Z.forEach((z,gi)=>{const A=netA(Z,z),n=crqNeeds(z,A,opt),g=gi+1,w=z.x1-z.x0,h=z.y1-z.y0,In=inside(Z,z);let va=0,sw=0;
+    // lampes : régulièrement réparties, hors des pièces enclavées
+    const cols=w>=h?n.lum:1,rows=w>=h?1:n.lum;for(let i=0;i<n.lum;i++){let x=z.x0+w*((w>=h?i:0)+.5)/cols,y=z.y0+h*((w>=h?0:i)+.5)/rows;const q=In.find(q=>x>q.x0-.3&&x<q.x1+.3&&y>q.y0-.3&&y<q.y1+.3);if(q){if(z.y1-q.y1>q.y0-z.y0)y=(q.y1+z.y1)/2;else y=(z.y0+q.y0)/2}E.push({t:'lum',x:r3(x),y:r3(y),r:0,c:-1,s:'',g})}
+    // commandes
+    const ds=O.filter(o=>sides(Z,o).includes(z)),out=['eau','dre','dep','ver'].includes(z.k),oth=o=>sides(Z,o).find(q=>q!==z),pri={cou:0,sal:1,ver:5};
+    ds.sort((a,b)=>{const f=o=>{const q=oth(o);return !q?6:pri[q.k]??(q.k==='eau'||q.k==='dre'?8:3)};return f(a)-f(b)||(b.b-b.a)-(a.b-a.a)});
+    const P=[];ds.forEach(o=>{const q=oth(o);if(P.length&&q&&['eau','dre','dep'].includes(q.k))return;const c=crqSw(Z,z,o,out);if(c)P.push(c)});
+    const put=(t,c)=>{for(const d of [0,.4,-.4,.8,-.8]){const p=wPt(c.w,c.u+d,.18);if(E.some(e=>['int','va'].includes(e.t)&&Math.hypot(e.x-p[0],e.y-p[1])<.35)||(S.cad.o||[]).some(o=>o.ax===c.w.ax&&Math.abs(o.c-c.w.c)<.06&&c.u+d>o.a-.1&&c.u+d<o.b+.1))continue;c=Object.assign({},c,{u:c.u+d});break}
+      const p=wPt(c.w,c.u,t==='va'?.2:.16);E.push({t,x:p[0],y:p[1],r:t==='va'?(c.w.ax==='h'?45:135):c.w.ax==='h'?(c.w.s>0?135:315):(c.w.s>0?45:225),c:-1,s:'',g});if(t==='va')va++;else sw++};
+    const dist=(a,b)=>{const p=wPt(a.w,a.u,0),q=wPt(b.w,b.u,0);return Math.hypot(p[0]-q[0],p[1]-q[1])};
+    if(!n.lum);else if(!P.length){if(z.k!=='ext'){const f=freeW(Z,z,.2)[0];if(f)put('int',{w:f,u:f.a+.1});miss.push(z.r.name)}}
+    else if(z.k==='cha'&&/parent|suite|principale/i.test(z.r.name)){const f=freeW(Z,z,.3).sort((a,b)=>(b.b-b.a)-(a.b-a.a))[0];put('va',P[0]);put('va',f?{w:f,u:f.a+.05}:P[0])}
+    else if(['cou','sal'].includes(z.k)&&P.length>1&&Math.max(w,h)>3){let b=P[1];P.slice(1).forEach(q=>{if(dist(P[0],q)>dist(P[0],b))b=q});if(dist(P[0],b)>1.5){put('va',P[0]);put('va',b)}else put('int',P[0])}
+    else put('int',P[0]);
+    // prises : réparties sur les murs libres ; le mur du tableau et l'abord des commandes sont évités
+    let F=freeW(Z,z,Math.min(w,h)>2?.45:.3).filter(f=>f.b-f.a>.2);if(T===z&&td&&td.w)F=F.flatMap(f=>f.ax===td.w.ax&&f.c===td.w.c?[[f.a,td.u-.5],[td.u+.5,f.b]].filter(t=>t[1]-t[0]>.2).map(t=>Object.assign({},f,{a:t[0],b:t[1]})):[f]);
+    const LT=F.reduce((a,f)=>a+f.b-f.a,0),N=n.pc+n.spe.length,pts=[];for(let i=0;i<N&&LT>0;i++){let t=(i+.5)/N*LT;for(const f of F){if(t<=f.b-f.a){pts.push([f,f.a+t]);break}t-=f.b-f.a}}
+    if(pts.length<N)miss.push(z.r.name);
+    const gp=Math.max(1,Math.floor(N/Math.max(1,n.spe.length)));let k=0;pts.forEach(([f,u],i)=>{const isS=k<n.spe.length&&(i%gp===Math.floor(gp/2)||pts.length-i<=n.spe.length-k);
+      if(isS){const v=n.spe[k++],t=/clim/i.test(v)?'cl':/chauffe/i.test(v)?'ce':'pcs',d=t==='ce'?.34:t==='cl'?.22:.1,p=wPt(f,u,d);E.push({t,x:p[0],y:p[1],r:t==='ce'?0:t==='cl'?(f.ax==='v'?90:0):wRot(f),c:-1,s:t==='pcs'?v:'',g})}
+      else{const p=wPt(f,u,.09);E.push({t:'pc',x:p[0],y:p[1],r:wRot(f),c:-1,s:'',g})}});
+    Object.assign(z.r,{lum:n.lum,int:va+sw,pc:pts.length?n.pc:0,spe:n.spe.join(', ')})});
+  S.cad.e=S.cad.e.filter(e=>!SYM[e.t]).concat(E).slice(0,2000);return {Z,td,miss:[...new Set(miss)]}}
+/* Circuits : éclairage nuit, jour, extérieur ; prises nuit, jour, cuisine ; un circuit par appareil. Longueur : trajet le plus long depuis le tableau, le long des murs */
+function crqCirc(Z,td){
+  const C=[],mE=Math.min(8,ruleOf('ecl').maxPts),mP=Math.min(12,ruleOf('pc').maxPts),p0=td?td.p:[0,0],d=e=>Math.abs(e.x-p0[0])+Math.abs(e.y-p0[1]),H=3.5;
+  const kz=e=>(Z[e.g-1]||{}).k,E=S.cad.e.filter(e=>e.g),nm=e=>Z[e.g-1].r.name;
+  const grp=(t,f,name,mx,pu,ty)=>{const L=E.filter(e=>e.t===t&&f(kz(e),e));if(!L.length)return;const q=Math.ceil(L.length/mx);for(let i=0;i<q;i++){const l=L.slice(Math.round(i*L.length/q),Math.round((i+1)*L.length/q));l.forEach(e=>e.c=C.length);C.push({name:name+(q>1?' '+(i+1):''),type:ty,n:l.length,pu,L:Math.ceil(Math.max(...l.map(d))+H),ph:'auto',td:0})}};
+  const nuit=k=>['cha','eau','dre'].includes(k),ext=k=>['ver','ext'].includes(k),cu=k=>['cui','dep'].includes(k);
+  grp('lum',nuit,'Éclairage chambres et pièces d\'eau',mE,12,'ecl');grp('lum',k=>!nuit(k)&&!ext(k),'Éclairage pièces de jour',mE,12,'ecl');grp('lum',ext,'Éclairage extérieur et vérandas',mE,12,'ecl');
+  grp('pc',(k)=>nuit(k)||k==='cou','Prises chambres et couloir',mP,TYPES.pc.pu,'pc');grp('pc',k=>!nuit(k)&&k!=='cou'&&!cu(k),'Prises pièces de jour',mP,TYPES.pc.pu,'pc');grp('pc',cu,'Prises cuisine et dépôt',Math.min(mP,8),TYPES.pc.pu,'pc');
+  const many=n=>E.filter(e=>e.t===n).length>1;
+  E.filter(e=>['pcs','cl','ce'].includes(e.t)).forEach(e=>{const ty=e.t==='cl'?'clim':e.t==='ce'?'ce':/cuisini/i.test(e.s)?'cuis':'spe',pu=/frig/i.test(e.s)?300:/lave/i.test(e.s)?2200:ty==='clim'?1200:TYPES[ty].pu;e.c=C.length;C.push({name:e.t==='pcs'?e.s:(e.t==='cl'?'Climatiseur ':'Chauffe-eau ')+(many(e.t)?nm(e):''),type:ty,n:1,pu,L:Math.ceil(d(e)+H),ph:'auto',td:0});C[C.length-1].name=C[C.length-1].name.trim()});
+  return C.slice(0,60)}
+function crqGo(){
+  if(!placed().length)return toast('Tracez d\'abord les pièces');crqPush();const q=crqPlace(),C=crqCirc(q.Z,q.td);S.circuits=C;S.tds=[];S.ge=cleanGe({},0);S.ctl=cleanCtl(Object.assign({},S.ctl,{c:{},d:{}}),C.length);S.cad.e=cleanCad({e:S.cad.e},C.length).e;schTd=0;cad.undo=[];cad.redo=[];
+  const Z=q.Z.filter(z=>!['ver','ext'].includes(z.k));if(!(+S.terre.perim>0))S.terre.perim=r3(perimOf(Z));crq.miss=q.miss;crq.done=1;render();toast(`${S.circuits.length} circuits créés et calculés`)}
+/* Périmètre du bâti, décrochements compris */
+function perimOf(Z){const X=[...new Set(Z.flatMap(z=>[z.x0,z.x1]))].sort((a,b)=>a-b),Y=[...new Set(Z.flatMap(z=>[z.y0,z.y1]))].sort((a,b)=>a-b),on=(i,j)=>i>=0&&j>=0&&i<X.length-1&&j<Y.length-1&&Z.some(z=>inZ(z,(X[i]+X[i+1])/2,(Y[j]+Y[j+1])/2));let p=0;
+  for(let i=0;i<X.length-1;i++)for(let j=0;j<Y.length-1;j++)if(on(i,j)){if(!on(i-1,j))p+=Y[j+1]-Y[j];if(!on(i+1,j))p+=Y[j+1]-Y[j];if(!on(i,j-1))p+=X[i+1]-X[i];if(!on(i,j+1))p+=X[i+1]-X[i]}return p}
+/* Remarques de conception, à montrer au client avant le chantier */
+function crqNotes(){const Z=placed(),O=S.cad.o||[],L=[];O.filter(o=>o.k==='p'&&o.b-o.a<.7).forEach(o=>{const [a,b]=sides(Z,o);L.push(`Porte de ${fr(o.b-o.a,2)} m entre « ${a?a.r.name:'extérieur'} » et « ${b?b.r.name:'extérieur'} » : passage étroit, à élargir si possible.`)});
+  Z.forEach(z=>{if(['ver','ext'].includes(z.k))return;if(!O.some(o=>o.k==='p'&&sides(Z,o).includes(z)))L.push(`« ${z.r.name} » : aucune porte sur le plan.`);if(['cha','sal','cui'].includes(z.k)&&!O.some(o=>o.k==='f'&&sides(Z,o).includes(z)))L.push(`« ${z.r.name} » : aucune fenêtre sur le plan.`)});return L}
+/* ---- vues ---- */
+function vCrq(){
+  if(crq.pid!==DB.cur)Object.assign(crq,{pid:DB.cur,src:null,q:null,sel:-1,op:-1,undo:[],rc:null,done:0,miss:null,st:placed().length?2:1});
+  const Z=placed(),B=[['1','Photo'],['2','Pièces'],['3','Électricité'],['4','Dossier']].map(([k,l])=>`<button type="button" data-crs="${k}" aria-pressed="${crq.st===+k}"${+k>2&&!Z.length?' disabled':''}>${k}. ${l}</button>`).join('');
+  const und=`<button class="sm" type="button" data-crq="undo">↶ Annuler</button>`;let h='';
+  if(crq.st===1){const car=crq.u==='car',s=crq.src;h=`<div class="card"><h2>Du croquis au plan</h2><p class="sub" style="margin-bottom:12px">Photographiez le croquis bien à plat, de face, sans ombre. Sur papier quadrillé, MupELEC trouve lui-même les pièces, les portes et les fenêtres.</p><div class="btns grow"><button type="button" class="${s?'':'primary'}" data-crq="photo">${s?'Changer de photo':'Choisir ou prendre la photo'}</button>${s?'<button type="button" data-crq="turn">Tourner la photo</button>':`<button type="button" data-crq="blank">Tracer sans photo</button>`}</div></div>`;
+    if(s)h+=`<div class="card" style="display:grid;gap:10px"><h3 style="margin:0">Placez les 4 coins</h3><p class="note" style="margin:0">Le cadre bleu doit toucher les murs extrêmes de la maison, à gauche, à droite, en haut et en bas, vérandas comprises. Si un angle de la maison est en retrait, placez le coin là où les deux murs se croiseraient.</p><div style="position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--sunk)"><canvas id="crqC" style="display:block;width:100%"></canvas><svg id="crqQ" viewBox="0 0 ${s.width} ${s.height}" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;overflow:visible" role="img" aria-label="Cadre à placer sur la maison"></svg><canvas id="crqL" width="120" height="120" hidden style="position:absolute;top:8px;width:120px;height:120px;border-radius:50%;border:3px solid #1565D8;pointer-events:none"></canvas></div></div>
+      <div class="card"><h3>Échelle</h3><div class="fgrid">${sel('x_u','Papier',crq.u,[['car','Quadrillé'],['m','Sans quadrillage']],'full')}${fld('x_nx',car?'Carreaux en largeur':'Largeur réelle (m)',crq.nx,'number')}${fld('x_ny',car?'Carreaux en hauteur':'Hauteur sur le plan (m)',crq.ny,'number')}${car?fld('x_v','Un carreau vaut (m)',crq.v,'number','full'):''}</div><p class="note" id="crqDim" style="margin:10px 0">${crqDim()}</p><div class="btns grow">${car?'<button type="button" class="primary" data-crq="det">Lire le croquis</button>':''}<button type="button" class="${car?'':'primary'}" data-crq="warp">${car?'Tracer moi-même':'Mettre à l\'échelle'}</button></div>${Z.length?'<p class="note" style="margin-top:8px">« Lire le croquis » remplace les pièces et les appareils déjà dessinés sur ce plan.</p>':''}</div>`}
+  else if(crq.st===2)h=`<div class="seg cadt" role="group" aria-label="Outils du croquis">${[['sel','Choisir'],['rm','+ Pièce'],['p','+ Porte'],['f','+ Fenêtre']].map(([a,b])=>`<button type="button" data-crt="${a}" aria-pressed="${crq.tool===a}">${b}</button>`).join('')}</div><div class="cadw"><svg id="cadSvg" role="img" aria-label="Pièces du croquis"></svg></div>
+    <div class="row"><span class="sub" id="crqTodo" style="margin:0"></span><div class="zoom">${und}<button class="sm" type="button" data-crq="zo" aria-label="Réduire">−</button><button class="sm" type="button" data-crq="zi" aria-label="Agrandir">+</button><button class="sm" type="button" data-crq="fit">Ajuster</button></div></div><div class="card" id="crqSel" style="display:grid;gap:10px"></div>
+    <div class="card"><div style="display:grid;gap:8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:22px;height:22px;min-height:0;flex:none" id="x_bg"${crq.bg===0?'':' checked'}> Voir le croquis sous le plan</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:22px;height:22px;min-height:0;flex:none" id="x_fin"${crq.fin?' checked':''}> Accrochage fin à 5 cm</label></div><button type="button" class="primary" style="width:100%;margin-top:12px" data-crs="3"${Z.length?'':' disabled'}>Continuer : électricité</button></div>`;
+  else if(crq.st===3){const o=cleanOpt(S.cad.opt),un=Z.filter(z=>/^Pièce \d+$/.test(z.r.name)).length,k=t=>S.cad.e.filter(e=>t.includes(e.t)).length,has=k(Object.keys(SYM))>0,N=crqNotes();
+    h=`${un?`<div class="card"><p class="note" style="margin:0"><b>${un} pièce${un>1?'s':''} sans nom.</b> Le nom décide du nombre de prises et de lampes. <button type="button" class="sm" data-crs="2">Nommer</button></p></div>`:''}<div class="card"><h2>Implantation électrique</h2><p class="sub" style="margin-bottom:10px">MupELEC place lampes, interrupteurs, prises et tableau selon le nom et la taille de chaque pièce, puis crée les circuits.</p><div style="display:grid;gap:8px">${[['ce','Chauffe-eau dans les toilettes et salles de bains'],['cu','Cuisinière électrique'],['ll','Lave-linge dans la cuisine'],['cl','Climatiseurs dans les chambres et salons']].map(([a,b])=>`<label style="display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" style="width:22px;height:22px;min-height:0;flex:none" data-cro="${a}"${o[a]?' checked':''}> ${b}</label>`).join('')}</div>
+      <div style="margin-top:10px">${sel('x_td','Tableau électrique',crq.keepTd?S.tabRoom:-1,[[-1,'Choix automatique'],...Z.filter(z=>!['eau','ver','ext'].includes(z.k)).map(z=>[z.i,esc(z.r.name)])])}</div><button type="button" class="primary" style="width:100%;margin-top:12px" data-crq="go">${has||S.circuits.length?'Refaire l\'implantation et les circuits':'Placer et créer les circuits'}</button>${has||S.circuits.length?'<p class="note" style="margin-top:8px">Remplace les appareils du plan, tous les circuits et les tableaux divisionnaires de ce projet.</p>':''}</div>`;
+    if(has)h+=`<div class="tiles"><div class="tile a"><span>Lampes</span><b>${k(['lum','app'])}</b></div><div class="tile b"><span>Interrupteurs</span><b>${k(['int','va'])}</b></div><div class="tile c"><span>Prises 16 A</span><b>${k(['pc'])}</b></div><div class="tile d"><span>Circuits</span><b>${S.circuits.length}</b></div></div>
+      <div class="cadw"><svg viewBox="${crqVb()}" style="height:auto;max-height:70vh;background:#fff;touch-action:auto" role="img" aria-label="Aperçu de l'implantation">${crqPrev()}</svg></div>${crq.miss&&crq.miss.length?`<p class="note">À vérifier, faute de porte ou de mur libre : ${esc(crq.miss.join(', '))}.</p>`:''}
+      <div class="card"><div class="row"><h3 style="margin:0">Calcul</h3><span class="pill ${R.etat[0]}">${esc(R.etat[1])}</span></div><p class="note">Pointe ${fr(R.Pd)} W · arrivée ${fr(R.feed.Ib,1)} A · disjoncteur général ${R.feed.In} A · câble ${R.triSupply?'5G':'3G'}${fsec(R.feed.sec)} mm².</p><div class="btns grow">${und}<button type="button" data-seg="sch:cad">Corriger sur le plan 2D</button><button type="button" data-goto="circuits">Voir les circuits</button><button type="button" class="primary" data-crs="4">Continuer : dossier</button></div></div>`;
+    if(N.length)h+=`<div class="card"><h3>Remarques sur le plan</h3><ul style="margin:0;padding-left:18px">${N.slice(0,12).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`}
+  else{const f=crqFit(),c=cliOf(S);h=`<div class="card"><h2>Dossier du client</h2><p class="sub" style="margin-bottom:10px">4 planches A3 : plan coté, éclairage, prises, tableau et bilan. Échelle ${f?'1/'+f.den:'à définir'}.</p>${prDl([['Projet',esc(S.name)],['Client',c?esc(c.n):'Non choisi'],['Lieu',esc(S.lieu)||'À renseigner'],['Émetteur',esc(issuerName())]])}<div class="btns grow" style="margin-top:12px"><button type="button" data-goto="projet">Compléter ces informations</button><button type="button" class="primary" data-crq="pdf"${f?'':' disabled'}>Dossier A3 (PDF)</button></div><p class="note" style="margin-top:10px">Dans la fenêtre d'impression, choisissez le format A3 et l'échelle 100 %. Avec « ajuster à la page », l'échelle du plan serait fausse.</p></div><div class="card"><h3>Autres documents</h3><div class="btns grow"><button type="button" data-cad="dxf">Plan DXF</button><button type="button" data-act="note">Note de calcul</button><button type="button" data-act="devispdf">Devis</button></div></div>`}
+  return `<div class="seg" role="group" aria-label="Étapes">${B}</div>`+h}
+const crqDim=()=>{const a=crqNum(crq.nx),b=crqNum(crq.ny),v=crq.u==='car'?crqNum(crq.v):1;return a&&b&&v?`La maison mesure ${fr(a*v,2)} × ${fr(b*v,2)} m, vérandas comprises. Est-ce juste ?`:crq.u==='car'?'Comptez les carreaux couverts par le cadre bleu.':'Mesures prises sur tout le cadre bleu.'};
+const crqVb=()=>{const F=crqFit();return F?[F.x0-.4,F.y0-.4,F.w+.8,F.h+.8].join(' '):'0 0 10 10'};
+const crqPrev=()=>{const F=crqFit();if(!F)return '';const q=Object.assign({},F,{den:50*Math.min(1.5,F.den/50)});return archi(q,0)+appar(q,Object.keys(SYM))};
+function crqMount(){if(crq.st===2)crqPaint();else if(crq.st===1&&crq.src){const c=$('crqC');const k=Math.min(1,1100/crq.src.width);c.width=crq.src.width*k;c.height=crq.src.height*k;c.getContext('2d').drawImage(crq.src,0,0,c.width,c.height);crqQuad()}}
+function crqAct(a,btn){
+  if(a==='zi')return cadZoom(.75);if(a==='zo')return cadZoom(1.33);if(a==='fit'){cadFit();return crqPaint()}if(a==='pdf')return printDoc('dos');if(locked())return openLic(LOCKMSG);
+  const o=(S.cad.o||[])[crq.op],r=S.rooms[crq.sel],end=()=>{save();crqPaint()};
+  if(a==='photo')$('crqIn').click();
+  else if(a==='turn'){const s=crq.src,c=document.createElement('canvas');c.width=s.height;c.height=s.width;const x=c.getContext('2d',{willReadFrequently:true});x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(s,0,0);crq.src=c;const w=c.width,h=c.height;crq.q=[[w*.08,h*.08],[w*.92,h*.08],[w*.92,h*.92],[w*.08,h*.92]];render()}
+  else if(a==='blank'){S.cad.pas=.25;cad.v={x:-1,y:-1,w:16};crq.st=2;crq.tool='rm';save();render()}
+  else if(a==='det'||a==='warp'){const run=()=>{btn.textContent='Lecture en cours…';btn.disabled=true;setTimeout(()=>{crqApply(a==='det');if(crq.st===1)render()},60)};if(a==='det'&&placed().length)arm(btn,'Confirmer : remplacer les pièces',run);else run()}
+  else if(a==='undo')crqBack();else if(a==='go'){if(S.circuits.length)arm(btn,'Confirmer : remplacer les circuits',crqGo);else crqGo()}
+  else if(a==='next'){const Z=placed(),u=Z.filter(z=>/^Pièce \d+$/.test(z.r.name)&&z.i!==crq.sel),z=u[0]||Z[(Z.findIndex(z=>z.i===crq.sel)+1)%Z.length];crq.sel=z?z.i:-1;crqPaint()}
+  else if(a==='delr'&&r){crqPush();S.rooms.splice(crq.sel,1);if(+S.tabRoom>crq.sel)S.tabRoom--;S.tabRoom=Math.max(0,Math.min(+S.tabRoom,S.rooms.length-1));crq.sel=-1;end()}
+  else if(o){crqPush();const z=ori(placed(),o);if(a==='okind')o.k=o.k==='p'?'f':'p';else if(a==='oside')o.s=-z.s;else if(a==='ohinge')o.h=z.h?0:1;else if(a==='delo'){S.cad.o.splice(crq.op,1);crq.op=-1}end()}}
+/* ---- étape 4 : planches A3 ---- */
+const A3=[297,420];
+function crqFit(){const Z=placed();if(!Z.length)return null;const x0=Math.min(...Z.map(z=>z.x0)),y0=Math.min(...Z.map(z=>z.y0)),x1=Math.max(...Z.map(z=>z.x1)),y1=Math.max(...Z.map(z=>z.y1)),w=x1-x0,h=y1-y0;
+  for(const den of [50,75,100,125,150,200,250,500])for(const ld of w>h?[1,0]:[0,1]){const pw=ld?A3[1]:A3[0],ph=ld?A3[0]:A3[1],aw=pw-24-46,ah=ph-24-14-44-30-24;if(w*1000/den<=aw&&h*1000/den<=ah)return {den,ld,pw,ph,x0,y0,x1,y1,w,h}}return null}
+/* Murs, ouvertures et cotes. f : facteur de taille des textes selon l'échelle */
+function archi(F,cote){const Z=placed(),f=F.den/50,c=cote?'#15202A':'#8D9791',t=WT,ex=z=>['ver','ext'].includes(z.k),pts=z=>`M${z.x0} ${z.y0}H${z.x1}V${z.y1}H${z.x0}Z`;
+  const T=(x,y,s,z,col,b,ro)=>`<text x="${r3(x)}" y="${r3(y)}" font-size="${r3(z*f)}" fill="${col||'#15202A'}" stroke="#fff" stroke-width="${r3(.05*f)}" paint-order="stroke" text-anchor="middle" font-weight="${b||500}"${ro?` transform="rotate(-90 ${r3(x)} ${r3(y)})"`:''}>${s}</text>`;
+  let o=`<path d="${Z.filter(ex).map(pts).join('')}" fill="none" stroke="${c}" stroke-width=".03" stroke-dasharray=".16 .1"/><path d="${Z.filter(z=>!ex(z)).map(pts).join('')}" fill="none" stroke="${c}" stroke-width="${t}"/>`;
+  o+=`<g fill="none" stroke="${c}" stroke-width=".025">${(S.cad.o||[]).map(q=>ouvSvg(Z,q,t+.02,.025)).join('')}</g>`.replace(/var\(--surface\)/g,'#fff');
+  const lab=z=>{const In=inside(Z,z),w=z.x1-z.x0,h=z.y1-z.y0;let cx=(z.x0+z.x1)/2,cy=(z.y0+z.y1)/2;const q=In.find(q=>cx>q.x0-.3&&cx<q.x1+.3&&cy>q.y0-.5&&cy<q.y1+.5);if(q)cy=z.y1-q.y1>q.y0-z.y0?(q.y1+z.y1)/2:(z.y0+q.y0)/2;
+    if(cote&&!q)(S.cad.o||[]).filter(o=>o.k==='p'&&sides(Z,o).includes(z)).forEach(o=>{const H=o.ax==='h',d=H?h:w,g=o.c<(H?cy:cx)?1:-1;if(d<2.6)H?cy+=g*d*.09:cx+=g*d*.06});
+    const nm=short(z.r.name,26),n=nm.length*.6*.22*f>w-.35&&nm.includes(' ')?[nm.slice(0,nm.indexOf(' ')),nm.slice(nm.indexOf(' ')+1)]:[nm],s=Math.min(.22,(w-.3)/Math.max(...n.map(k=>k.length))/.6/f,h/(n.length+2.6)/f*.8);
+    if(!cote)return n.map((k,i)=>T(cx,cy-.3*f+(i-n.length+1)*.19*f,esc(k),Math.min(s,.17),'#566573',600)).join('');
+    return n.map((k,i)=>T(cx,cy+((i-n.length+1)*1.15-.35)*s*f,esc(k),s,'#15202A',700)).join('')+T(cx,cy+s*.75*f,fr(netA(Z,z),1)+' m²',s*.9,'#1F7A45',700)+T(cx,cy+s*1.75*f,`${fr(w,2)} × ${fr(h,2)}`,s*.75,'#566573')};
+  o+=Z.map(lab).join('');if(!cote)return o;
+  (S.cad.o||[]).forEach(q=>{const m=(q.a+q.b)/2,k=q.k==='p'?-ori(Z,q).s:((a,b)=>!a||ex(a)?-1:!b||ex(b)?1:-1)(...sides(Z,q)),d=.17*f*k+(q.ax==='h'?.05*f:.05*f);o+=q.ax==='h'?T(m,q.c+d,fr(q.b-q.a,2),.14,'#1565D8',600):T(q.c+d,m,fr(q.b-q.a,2),.14,'#1565D8',600,1)});
+  // cotes : murs visibles depuis chaque façade, puis total
+  const face=(a,b,key,dir)=>{const S0=new Set();Z.forEach(z=>{const X=[...new Set(Z.flatMap(q=>[q[a],q[b]]))].filter(v=>v>=z[a]&&v<=z[b]).sort((u,v)=>u-v);for(let i=0;i+1<X.length;i++){const m=(X[i]+X[i+1])/2;if(!Z.some(q=>q!==z&&m>q[a]&&m<q[b]&&(dir<0?q[key]<z[key]-.01:q[key]>z[key]+.01))){S0.add(z[a]);S0.add(z[b]);break}}});return [...S0].sort((u,v)=>u-v)};
+  const dim=(P,at,hz,col,b)=>{let s='';const g=.06*f;for(let i=0;i<P.length;i++){const p=P[i];s+=hz?`M${p-g} ${r3(at+g)}L${p+g} ${r3(at-g)}M${p} ${r3(at-g*1.6)}V${r3(at+g*1.6)}`:`M${r3(at-g)} ${p+g}L${r3(at+g)} ${p-g}M${r3(at-g*1.6)} ${p}H${r3(at+g*1.6)}`}s+=hz?`M${P[0]} ${at}H${P[P.length-1]}`:`M${at} ${P[0]}V${P[P.length-1]}`;
+    return `<path d="${s}" fill="none" stroke="${col}" stroke-width="${.012*f}"/>`+P.slice(1).map((p,i)=>{const d=p-P[i],m=(p+P[i])/2;return d<.25*f?'':hz?T(m,at-.06*f,fr(d,2),.15,col,b):T(at-.06*f,m,fr(d,2),.15,col,b,1)}).join('')};
+  const k=c=>c.filter((v,i)=>!i||v-c[i-1]>.02);
+  o+=dim(k(face('x0','x1','y0',-1)),F.y0-.45*f,1,'#15202A')+dim(k(face('x0','x1','y1',1)),F.y1+.5*f,1,'#15202A')+dim([F.x0,F.x1],F.y0-.8*f,1,'#1F7A45',700)+dim(k(face('y0','y1','x0',-1)),F.x0-.4*f,0,'#15202A')+dim(k(face('y0','y1','x1',1)),F.x1+.5*f,0,'#15202A')+dim([F.y0,F.y1],F.x0-.75*f,0,'#1F7A45',700);return o}
+/* Appareils d'une planche ; les commandes sont reliées à leurs lampes */
+function appar(F,types){const f=F.den/50,E=S.cad.e.filter(e=>types.includes(e.t)||e.t==='td');let o='';
+  if(types.includes('lum')){const G={};E.forEach(e=>{if(e.g&&e.t!=='td')(G[e.g]=G[e.g]||[]).push(e)});Object.values(G).forEach(L=>{const l=L.filter(e=>e.t==='lum'||e.t==='app'),w=L.filter(e=>e.t==='int'||e.t==='va'),ln=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;o+=`<path d="M${a.x} ${a.y}Q${r3((a.x+b.x)/2-dy*.13)} ${r3((a.y+b.y)/2+dx*.13)} ${b.x} ${b.y}" stroke="#EF7D00" stroke-width="${.018*f}" stroke-dasharray="${.1*f} ${.07*f}"/>`};
+      w.forEach(s=>{const n=[...l].sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y))[0];if(n)ln(s,n)});for(let i=1;i<l.length;i++)ln(l[i-1],l[i])})}
+  E.forEach(e=>{const c=LAY[SYM[e.t][1]][1].replace('var(--ink)','#15202A');o+=`<g transform="translate(${e.x} ${e.y}) rotate(${e.r}) scale(${f})" stroke="${c}" color="${c}" stroke-width=".03" stroke-linecap="round">${['lum','app','ce'].includes(e.t)?`<circle r=".16" fill="#fff" stroke="none"/>`:''}${SYM[e.t][2].map(q=>prim(q)).join('')}</g>`;
+    const s=e.t==='td'?'TD':e.c>=0&&!['int','va'].includes(e.t)?'C'+pad2(e.c+1):'';if(s){const q=e.t==='cl'?(z=>{const k=z?z:{x0:e.x,x1:e.x,y0:e.y,y1:e.y};return e.r===90?[(k.x0+k.x1)/2>e.x?.38:-.38,.05]:[0,(k.y0+k.y1)/2>e.y?.34:-.2]})(placed()[e.g-1]):e.t==='td'?[0,-.4]:e.r===0&&['pc','pcs'].includes(e.t)?[0,.42]:e.r===180?[0,-.32]:e.r===90?[-.44,.05]:e.r===270?[.44,.05]:e.t==='ce'?[0,.42]:[.3,.05];o+=`<text x="${r3(e.x+q[0]*f)}" y="${r3(e.y+q[1]*f)}" font-size="${r3(.14*f)}" fill="${c}" stroke="#fff" stroke-width="${.045*f}" paint-order="stroke" text-anchor="middle" font-weight="700">${s}</text>`}});return `<g fill="none">${o}</g>`}
+function dosHTML(){
+  const F=crqFit();if(!F)return '<p>Aucune pièce sur le plan.</p>';const c=cliOf(S),f=F.den/50,mx=.95*f,my=1.05*f,vb=[r3(F.x0-mx),r3(F.y0-my),r3(F.w+2*mx),r3(F.h+2*my)],mm=v=>r3(v*1000/F.den),Z=placed(),ext=z=>['ver','ext'].includes(z.k),D=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}).replace(/^1 /,'1er '),n={};S.cad.e.forEach(e=>{if(SYM[e.t])n[e.t]=(n[e.t]||0)+1});
+  const pl=i=>`<svg viewBox="${vb.join(' ')}" style="display:block;margin:0 auto;width:${mm(vb[2])}mm;height:${mm(vb[3])}mm;max-height:none" font-family="Arial,sans-serif">${i}</svg>`,ic=t=>`<svg viewBox="-.45 -.45 .9 .9" style="width:9mm;height:9mm" fill="none" stroke="${LAY[SYM[t][1]][1].replace('var(--ink)','#15202A')}" color="${LAY[SYM[t][1]][1].replace('var(--ink)','#15202A')}" stroke-width=".03">${SYM[t][2].map(q=>prim(q)).join('')}</svg>`;
+  const leg=L=>`<div class="a3-leg">${L.filter(t=>n[t]).map(t=>`<span>${ic(t)}${SYM[t][0]} (${n[t]})</span>`).join('')}</div>`,cn=L=>R.cs.filter(x=>L.includes(x.c.type)).map(x=>`<b>C${pad2(x.i+1)}</b> ${esc(x.c.name)}`).join(' · ');
+  const ld=F.ld,sh=(i,t,s,b)=>`<section class="a3 ${ld&&i<4?'a3l':'a3p'}"><div class="a3-h"><h1>${t}</h1><span>${s}</span></div>${licensed()?'':`<div class="a3-t">VERSION D'ESSAI – document sans valeur contractuelle</div>`}<div class="a3-b">${b}</div>
+    <footer class="a3-c"><div style="flex:1.1"><b>${esc(issuerName())}</b><br>${esc([DB.issuer.adr,DB.issuer.tel].filter(Boolean).join(' · '))}</div><div style="flex:1.6"><b>${esc(S.name)}</b><br>Client : ${c?esc(c.n):'…………………………'}<br>Lieu : ${esc(S.lieu)||'…………………………'}</div><div style="flex:1">${i<4?`Échelle 1/${F.den} sur A3<br>Cotes en mètres<br>`:'Sans échelle<br>'}${D}</div><div style="flex:.5">Planche<br><b style="font-size:16pt">${i}/4</b></div></footer></section>`;
+  const hab=Z.filter(z=>!ext(z)).reduce((a,z)=>a+netA(Z,z),0),ver=Z.filter(ext).reduce((a,z)=>a+netA(Z,z),0),N=crqNotes(),u=svgUnif(),L=['lum','app','int','va'],P=['pc','pcs','cl','ce','mot'];
+  return sh(1,'Plan coté',`Surface intérieure ≈ ${fr(hab)} m²${ver?` · vérandas ≈ ${fr(ver)} m²`:''}`,pl(archi(F,1))+`<p>Cotes prises à l'axe des murs, dessinés en 15 cm. En bleu : largeur des portes et fenêtres. Trait interrompu : bord ouvert. Cotes à vérifier sur le terrain avant exécution.</p>`)
+   +sh(2,'Plan électrique : éclairage',`${n.lum||0} points lumineux · ${n.int||0} interrupteurs · ${n.va||0} va-et-vient`,pl(archi(F,0)+appar(F,L))+leg([...L,'td'])+`<p>${cn(['ecl'])}</p>`)
+   +sh(3,'Plan électrique : prises et appareils',`${n.pc||0} prises 16 A · ${(n.pcs||0)+(n.cl||0)+(n.ce||0)+(n.mot||0)} départs spécialisés`,pl(archi(F,0)+appar(F,P))+leg([...P,'td'])+`<p>${cn(Object.keys(TYPES).filter(k=>k!=='ecl'))}</p>`)
+   +sh(4,'Tableau électrique et bilan',`${R.triSupply?'Triphasé 400 V + N':'Monophasé 230 V'} · ${R.cs.length} circuits`,`<div class="pr-sch a3-u"><svg class="sch" viewBox="0 0 ${u.W} ${u.H}">${u.o}</svg></div>
+    <table class="pr-t"><thead><tr><th>N°</th><th>Circuit</th><th class="r">Points</th><th class="r">P (W)</th><th>Protection</th><th>Câble Cu</th><th class="r">L (m)</th><th class="r">ΔU</th><th>Diff.</th></tr></thead><tbody>${R.cs.map(x=>`<tr><td>C${pad2(x.i+1)}</td><td>${esc(x.c.name)}</td><td class="r">${x.n}</td><td class="r">${fr(x.P)}</td><td>${x.tri?'4P':'1P+N'} ${x.curve}${x.In}</td><td>${x.ncond}G${fsec(x.sec)}</td><td class="r">${fr(x.L)}</td><td class="r">${fr(x.duTot,2)} %</td><td>${x.id||''}</td></tr>`).join('')}</tbody></table>
+    <div class="a3-2"><div><h2>Bilan de puissance</h2>${prDl([['Puissance installée',fr(R.Pinst)+' W'],['Puissance de pointe',fr(R.Pd)+' W'],['Courant d\'arrivée',fr(R.feed.Ib,1)+' A'],['Disjoncteur général',`${R.feed.In} A, différentiel ${idnL()}`],['Câble d\'arrivée',`U1000 R2V ${R.triSupply?'5G':'3G'}${fsec(R.feed.sec)} mm², ${fr(+S.lbr||0)} m`],['Prise de terre',`${fr(R.terre.Rvis)} Ω au plus, à mesurer`],['État de l\'étude',esc(R.etat[1])]])}</div>
+    <div><h2>À vérifier</h2><ul><li>Référentiel : ${esc(profTag())}. Puissances des appareils : valeurs usuelles, à remplacer par celles du client.</li><li>Longueurs estimées sur le plan depuis le tableau, avec 3,5 m de descentes.</li>${[...R.missing.map(m=>'À renseigner : '+esc(m)+'.'),...N.map(esc)].slice(0,9).map(x=>`<li>${x}</li>`).join('')}</ul></div></div><p class="pr-mut">${respMention()}</p>`)}
 
 /* ================= Éclairage : N = (E × A) / (F × CU × FM) ================= */
 function eclOf(r){const A=(+r.L||0)*(+r.W||0),m=[['E','éclairement visé'],['F','flux du luminaire'],['cu','coefficient d\'utilisation'],['fm','facteur de maintenance']].filter(a=>!(+r[a[0]]>0)).map(a=>a[1]);
@@ -1282,7 +1621,7 @@ const TABS=[['accueil','Accueil'],['circuits','Circuits'],['pieces','Pièces'],[
 const ROUTES=['accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint','bord','projets','clients'];
 $('tabs').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</a>`).join('');
 let route='accueil',calcSeg='circuits',schSeg='unif',cxSel=0;
-const zoom={unif:1,face:1,plan:1,cx:1};
+const zoom={crq:1,cad:1,unif:1,face:1,plan:1,cx:1};
 function go(){
   const h=(location.hash||'').slice(1);route=ROUTES.includes(h)?h:PC.matches?'bord':'accueil';
   const tab=['projet','essais','chantier','maint','bord','projets','clients'].includes(route)?'accueil':route;
@@ -1413,7 +1752,7 @@ function render(){
   $('fabTxt').textContent=route==='circuits'?'Circuit':'Pièce';
   v.className='view v-'+route;sidePaint();
   v.innerHTML=({bord:vBord,projets:vProjets,clients:vClients,accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
-  if(route==='schemas'){if(schSeg==='cad')cadPaint();else drawSchema()}
+  if(route==='schemas'){if(schSeg==='cad')cadPaint();else if(schSeg==='crq')crqMount();else drawSchema()}
   const sg=v.querySelector('.seg [aria-pressed="true"]');if(sg){const p=sg.parentElement;p.scrollLeft=sg.offsetLeft-p.offsetLeft-(p.clientWidth-sg.offsetWidth)/2}
   trialTrack();
   if(locked()){fab.hidden=true;v.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.closest('#licCard')&&!el.id.startsWith('q_'))el.disabled=true})}
@@ -1642,8 +1981,9 @@ function terreRes(){
 function vSchemas(){
   const opts=R.cs.map(x=>[x.i,pad2(x.i+1)+' — '+esc(short(x.c.name,34))]);
   if(cxSel>=R.cs.length)cxSel=0;if(!R.tds.some(t=>t.k===schTd))schTd=0;
-  if(schSeg==='cad')return segBar('sch',schSeg,[['cad','Plan 2D'],['unif','Unifilaire'],['face','Face avant'],['plan','Position'],['cx','Connexion']])+vCad();
-  return segBar('sch',schSeg,[['cad','Plan 2D'],['unif','Unifilaire'],['face','Face avant'],['plan','Position'],['cx','Connexion']])+
+  if(schSeg==='cad')return segBar('sch',schSeg,[['crq','Croquis'],['cad','Plan 2D'],['unif','Unifilaire'],['face','Face avant'],['plan','Position'],['cx','Connexion']])+vCad();
+  if(schSeg==='crq')return segBar('sch',schSeg,[['crq','Croquis'],['cad','Plan 2D'],['unif','Unifilaire'],['face','Face avant'],['plan','Position'],['cx','Connexion']])+vCrq();
+  return segBar('sch',schSeg,[['crq','Croquis'],['cad','Plan 2D'],['unif','Unifilaire'],['face','Face avant'],['plan','Position'],['cx','Connexion']])+
     (['unif','face'].includes(schSeg)&&R.tds.length?sel('b_sel','Tableau à afficher',schTd,boards().map(b=>[b.k,esc(tdName(b.T))])):'')+
     (schSeg==='cx'&&R.cs.length?sel('cx_sel','Circuit à afficher',cxSel,opts):'')+
     `<div class="row"><span class="sub" id="schCap" style="margin:0"></span><div class="zoom"><button class="sm" type="button" data-zoom="-1" aria-label="Réduire">−</button><span id="zv"></span><button class="sm" type="button" data-zoom="1" aria-label="Agrandir">+</button><button class="sm" type="button" data-zoom="0">Ajuster</button></div></div>
@@ -2010,6 +2350,9 @@ $('view').addEventListener('click',e=>{
   if((b=e.target.closest('[data-due]'))){const [id,r]=b.dataset.due.split(':');if(DB.list[id]){DB.cur=id;S=DB.list[id];location.hash='#'+r}return}
   if((b=e.target.closest('[data-ctl]'))){const [k,i]=b.dataset.ctl.split(':');return ctlEdit(k,i)}
   if((b=e.target.closest('[data-cad]')))return cadAct(b.dataset.cad,b);
+  if((b=e.target.closest('[data-crq]')))return crqAct(b.dataset.crq,b);
+  if((b=e.target.closest('[data-crs]'))){crq.st=+b.dataset.crs;crq.sel=crq.op=-1;if(crq.st===2){cad.v=null;if(!placed().length)crq.tool='rm'}render();scrollTo(0,0);return}
+  if((b=e.target.closest('[data-crt]'))){if(locked())return openLic(LOCKMSG);crq.sel=crq.op=-1;crqTool(b.dataset.crt);return crqPaint()}
   if((b=e.target.closest('[data-seg]'))){const [g,k]=b.dataset.seg.split(':');if(g==='calc')calcSeg=k;else schSeg=k;render();return}
   if((b=e.target.closest('[data-zoom]'))){const d=+b.dataset.zoom,box=$('schBox');
     if(d===0)zoom[schSeg]=Math.max(0.2,Math.min(2,(box.clientWidth-4)/(+box.dataset.w||1)));
@@ -2084,8 +2427,17 @@ $('view').addEventListener('change',e=>{
   else if(t.tagName==='SELECT'&&id.startsWith('p_'))liveProjet();
 });
 $('btnReport').addEventListener('click',shareReport);
-$('view').addEventListener('pointerdown',e=>{if(e.target.closest('#cadSvg'))cadDown(e)});
-$('view').addEventListener('pointermove',cadMove);['pointerup','pointercancel'].forEach(k=>$('view').addEventListener(k,cadUp));
+const onCrq=()=>route==='schemas'&&schSeg==='crq';
+$('view').addEventListener('pointerdown',e=>{if(onCrq())crqDown(e);else if(e.target.closest('#cadSvg'))cadDown(e)});
+$('view').addEventListener('pointermove',e=>onCrq()?crqMove(e):cadMove(e));['pointerup','pointercancel'].forEach(k=>$('view').addEventListener(k,e=>onCrq()?crqUp(e):cadUp(e)));
+$('view').addEventListener('input',e=>{const t=e.target;if(onCrq()&&['x_nx','x_ny','x_v'].includes(t.id)){crq[t.id.slice(2)]=t.value;$('crqDim').textContent=crqDim()}});
+$('view').addEventListener('change',e=>{if(!onCrq())return;const t=e.target,r=S.rooms[crq.sel],o=(S.cad.o||[])[crq.op],end=()=>{save();crqPaint()};
+  if(t.id==='x_u'){crq.u=t.value;crq.nx=crq.ny='';render()}else if(t.id==='x_bg'){crq.bg=t.checked?1:0;crqPaint()}else if(t.id==='x_fin')crq.fin=t.checked;
+  else if(locked())return;else if(t.dataset.cro){S.cad.opt=cleanOpt(Object.assign({},S.cad.opt,{[t.dataset.cro]:t.checked?1:0}));save()}
+  else if(t.id==='x_td'){if(+t.value<0)crq.keepTd=0;else{crq.keepTd=1;S.tabRoom=+t.value;save()}}
+  else if(r&&(t.id==='x_n'||t.id==='x_t')){if(t.id==='x_n'&&!t.value)return;crqPush();let n=str(t.value,60).trim()||r.name;r.name=n;end()}
+  else if(r&&(t.id==='x_L'||t.id==='x_W')){crqPush();const k=t.id.slice(2);r[k]=r3(clampN(t.value,.3,100,r[k]));end()}
+  else if(o&&t.id==='x_o'){crqPush();const w=clampN(t.value,.3,20,o.b-o.a),m=(o.a+o.b)/2;o.a=r3(m-w/2);o.b=r3(m+w/2);end()}});
 $('view').addEventListener('wheel',e=>{if(e.target.closest('#cadSvg')){e.preventDefault();cadZoom(e.deltaY>0?1.15:.87,e.clientX,e.clientY)}},{passive:false});
 $('view').addEventListener('change',e=>{const t=e.target,x=S.cad.e[cad.sel];
   if(t.dataset.vis){if(!locked()){if(t.value)S.ctl.v[t.dataset.vis]=t.value;else delete S.ctl.v[t.dataset.vis];const y=scrollY;render();scrollTo(0,y)}return}
@@ -2100,6 +2452,7 @@ $('view').addEventListener('change',e=>{const t=e.target,x=S.cad.e[cad.sel];
   else if(t.id==='k_bgw'&&S.cad.bg){S.cad.bg.w=clampN(t.value,.5,2000,S.cad.bg.w);save();cad.v=null;cadPaint()}});
 window.addEventListener('resize',()=>{if($('cadSvg'))cadPaint()});
 (function(){const f=document.createElement('input');f.type='file';f.accept='.dxf,.svg,image/*';f.id='cadIn';f.hidden=true;document.body.appendChild(f);f.addEventListener('change',()=>{const x=f.files&&f.files[0];if(x)cadImport(x);f.value=''})})();
+(function(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.id='crqIn';f.hidden=true;document.body.appendChild(f);f.addEventListener('change',()=>{const x=f.files&&f.files[0];if(x)crqPhoto(x);f.value=''})})();
 
 /* ================= Copie et rapport ================= */
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
@@ -2243,8 +2596,8 @@ function printDoc(kind){
   if(!String(issuerName()||'').trim()){toast('Renseignez d\'abord l\'entreprise émettrice des documents');location.hash='#projet';return}
   if(kind==='note'&&R.horsDomaine.length){toast('Étude hors du domaine du logiciel : la note de calcul n\'est pas imprimée');return}
   let el=$('print');if(!el){el=document.createElement('div');el.id='print';document.body.appendChild(el)}
-  el.innerHTML=kind==='devis'?devisHTML():kind==='plan'?planHTML():kind==='pv'?pvHTML():kind==='ch'?chHTML():kind==='mt'?mtHTML():kind==='etq'?etqHTML():kind==='tab'?tabHTML():noteHTML();
-  const old=document.title;document.title=(kind==='devis'?'Devis ':kind==='plan'?'Plan électrique ':kind==='pv'?'PV de réception ':kind==='ch'?'Rapport de chantier ':kind==='mt'?'Carnet de maintenance ':kind==='etq'?'Étiquettes ':kind==='tab'?'Dossier tableau ':'Note de calcul ')+S.name;
+  el.innerHTML=kind==='devis'?devisHTML():kind==='plan'?planHTML():kind==='dos'?dosHTML():kind==='pv'?pvHTML():kind==='ch'?chHTML():kind==='mt'?mtHTML():kind==='etq'?etqHTML():kind==='tab'?tabHTML():noteHTML();
+  const old=document.title;document.title=(kind==='devis'?'Devis ':kind==='plan'?'Plan électrique ':kind==='dos'?'Dossier électrique A3 ':kind==='pv'?'PV de réception ':kind==='ch'?'Rapport de chantier ':kind==='mt'?'Carnet de maintenance ':kind==='etq'?'Étiquettes ':kind==='tab'?'Dossier tableau ':'Note de calcul ')+S.name;
   setTimeout(()=>{try{window.print()}catch(e){toast('Impression indisponible sur cet appareil')}document.title=old},80);
 }
 

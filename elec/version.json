@@ -1,11 +1,11 @@
 {
- "build": "202612300045",
+ "build": "202701012250",
  "ver": "2.3",
  "notes": [
-  "Groupe électrogène : puissance, démarrage des moteurs, altitude, taux de charge et autonomie",
-  "Inverseur manuel ou automatique, protection et câble du groupe",
-  "Secours de toute l'installation, de circuits choisis ou d'un tableau divisionnaire",
-  "Contrôle du court-circuit et des chutes de tension sur groupe",
-  "Groupe et inverseur sur l'unifilaire, dans la note de calcul, le devis et la réception"
+  "Nouvel onglet Croquis : photo du plan à la main redressée et mise à l'échelle",
+  "Lecture des pièces, portes et fenêtres sur papier quadrillé, sans Internet",
+  "Lampes, interrupteurs, prises, tableau et circuits placés automatiquement",
+  "Dossier client en 4 planches A3 à l'échelle",
+  "Portes et fenêtres sur le Plan 2D et dans le DXF"
  ]
 }
