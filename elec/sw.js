@@ -1,5 +1,5 @@
 /* MUPGLOBAL SARL – MupELEC : disponible hors connexion, mise à jour automatique quand Internet est disponible */
-const CACHE = "mupglobal-elec-202701020330";
+const CACHE = "mupglobal-elec-202701020430";
 const FONTS = "mupglobal-elec-fonts";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.758a94be.png", "./icon-512.4eccb599.png", "./icon-maskable-192.ef4c740c.png", "./icon-maskable-512.3c9cc4e1.png", "./apple-touch-icon.a261f344.png", "./nacl-fast.min.js", "./pdf.min.js", "./pdf.worker.min.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });

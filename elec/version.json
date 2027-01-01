@@ -1,9 +1,9 @@
 {
- "build": "202701020330",
+ "build": "202701020430",
  "ver": "2.3",
  "notes": [
-  "Travail en équipe : envoyez un projet par WhatsApp et fusionnez les changements",
-  "Copie de chantier sans prix ni marge pour vos équipes",
-  "Journal du projet : qui a changé quoi, et quand"
+  "Classeur Excel de l'étude et du devis, avec formules",
+  "Carte d'éclairement des pièces, en lux",
+  "Plusieurs bâtiments sur un même site : puissances, devis et matériel additionnés"
  ]
 }
