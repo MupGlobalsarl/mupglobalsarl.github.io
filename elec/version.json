@@ -1,10 +1,9 @@
 {
- "build": "202701021400",
+ "build": "202701021500",
  "ver": "2.3",
  "notes": [
-  "Retoucher les schémas : notes, flèches et cadres à faire glisser",
-  "Unifilaire : changer l'ordre des circuits et des tableaux",
-  "Les retouches s'impriment dans les PDF, sans changer les calculs",
-  "Équipe : mettez à jour tous les téléphones avant d'échanger un projet retouché"
+  "MupELEC en anglais et en swahili (à relire) : Profil, puis « Langue »",
+  "Documents imprimés en français ou en anglais",
+  "Les calculs, vos projets et vos prix ne changent pas"
  ]
 }
