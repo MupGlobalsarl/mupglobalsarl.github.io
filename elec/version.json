@@ -1,11 +1,10 @@
 {
- "build": "202701021200",
+ "build": "202701021300",
  "ver": "2.3",
  "notes": [
-  "Métrés par lot, par étage et par pièce",
-  "Devis : échéancier, frais indirects et rentabilité",
-  "Comparaison des offres des fournisseurs",
-  "Bibliothèque : photo, fiche PDF, délai et historique des prix",
-  "Normes et plan d'actions, réglages des nouveaux projets"
+  "Tableaux en cascade : un tableau divisionnaire peut en alimenter un autre, sur trois niveaux",
+  "Chutes de tension, courts-circuits et sélectivité calculés sur tout le chemin",
+  "Schémas et dossier PDF adaptés",
+  "Équipe : mettez à jour tous les téléphones avant d'échanger un projet en cascade"
  ]
 }
