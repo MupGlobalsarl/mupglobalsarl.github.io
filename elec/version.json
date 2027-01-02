@@ -1,9 +1,9 @@
 {
- "build": "202701021800",
+ "build": "202701021900",
  "ver": "2.3",
  "notes": [
-  "Images de bâtiments en 3D réaliste",
-  "Nouvel accueil avec reprise du projet en cours",
-  "Choix du type de bâtiment plus clair"
+  "Croquis trouvé automatiquement, même sur une capture d'écran",
+  "Plan architectural généré depuis le croquis : coté, meublé, 3D et surfaces",
+  "Noms de pièces écrits à la main lus par l'application"
  ]
 }
