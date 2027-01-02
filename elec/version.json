@@ -1,7 +1,9 @@
 {
- "build": "202701022000",
+ "build": "202701022100",
  "ver": "2.3",
  "notes": [
+  "Générer le plan depuis un croquis : choix clair si le projet a déjà un plan",
+  "La photo du croquis reste affichée au retour d'une autre application",
   "« Ouvrir » ramène là où vous vous étiez arrêté dans le projet",
   "Croquis trouvé automatiquement, même sur une capture d'écran",
   "Plan architectural généré depuis le croquis : coté, meublé, 3D et surfaces",
