@@ -1,1 +1,10 @@
-{"build": "202701020900", "ver": "2.3", "notes": ["Correction : MupELEC s'ouvre de nouveau normalement après l'utilisation du travail en équipe."]}
+{
+ "build": "202701021000",
+ "ver": "2.3",
+ "notes": [
+  "Nouveau visuel : accueil, compteurs, modules, recherche et notifications",
+  "Assistant de création de projet en cinq étapes",
+  "Projets en cartes, avec photo, code, avancement et archives",
+  "Licence, entreprise et sauvegarde réunies dans Profil"
+ ]
+}

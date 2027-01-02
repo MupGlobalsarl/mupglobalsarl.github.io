@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MupELEC™ – Électricité de bâtiment</title>
 <meta name="description" content="Dimensionnement des installations électriques de bâtiment, schémas, réseau de terre et devis — MUPGLOBAL SARL, Lubumbashi">
-<meta name="theme-color" content="#1B2833">
+<meta name="theme-color" content="#0A1A3C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.758a94be.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.a261f344.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="M.E">
+<script>(function(){var t="light";try{t=localStorage.getItem("mupelec-theme")||"light"}catch(e){}if(t!=="auto")document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")})()</script>
 <script src="nacl-fast.min.js"></script>
 <style>
 :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -191,7 +192,7 @@ textarea#fb{width:100%;height:200px;font:12px var(--f-mono);background:var(--bg)
 .side-pc,.pcsel,.pc-only{display:none}
 .tw select{min-height:36px;padding:5px 8px;font-size:14px;width:auto}
 @media (max-width:999px){.g2{display:grid;gap:14px}}
-:root{--mark:#1D62C9}@media (prefers-color-scheme:dark){:root{--mark:#5B93EA}}
+:root{--mark:#1D62C9}
 /* ===== Présentation PC ===== */
 @media screen and (min-width:1000px) and (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#EDF1F8;--sunk:#E1E8F3;--line:#D2DBE8;--accent:#1450B4;--accent-soft:#DFE9FA;--ink:#0F1B33;--muted:#52607A}}
 @media screen and (min-width:1000px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#7FAEF5;--accent-ink:#0A1428;--accent-soft:#1B2C4C}}
@@ -224,6 +225,75 @@ textarea#fb{width:100%;height:200px;font:12px var(--f-mono);background:var(--bg)
   .cadw svg{height:66vh}.schwrap{max-height:74vh}.cadl{grid-template-columns:repeat(4,1fr)}
   .sheet{top:6vh;bottom:auto;margin:0 auto;width:660px;max-height:86vh;border-radius:16px;padding-top:18px}.sheet .in{max-width:none}.grab{display:none}
   .toast{bottom:28px}
+}
+/* ===== Nouveau visuel : bleu nuit, compteurs colorés, bandeau de projet ===== */
+@media screen{
+:root,:root[data-theme="light"]{--bg:#EEF3FB;--surface:#FFF;--sunk:#E1E9F6;--ink:#0F1B33;--muted:#4F5E79;--line:#D0DAEA;--accent:#1450B4;--accent-ink:#FFF;--accent-soft:#DFE9FA;--mark:#1D62C9;--gold:#F5B82E;--head:#0A1A3C;--head-ink:#F2F6FF;--head-muted:#B4C3E2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1222;--surface:#121D33;--sunk:#1A2742;--ink:#E6ECF7;--muted:#9FB0CC;--line:#2A3A59;--accent:#7FAEF5;--accent-ink:#0A1428;--accent-soft:#1B2C4C;--mark:#5B93EA;--gold:#F5B82E;--head:#071129;--head-ink:#F2F6FF;--head-muted:#B4C3E2}}
+:root[data-theme="dark"]{--bg:#0A1222;--surface:#121D33;--sunk:#1A2742;--ink:#E6ECF7;--muted:#9FB0CC;--line:#2A3A59;--accent:#7FAEF5;--accent-ink:#0A1428;--accent-soft:#1B2C4C;--mark:#5B93EA;--gold:#F5B82E;--head:#071129;--head-ink:#F2F6FF;--head-muted:#B4C3E2}
+.wires{display:none}.g2>div{display:grid;gap:14px;min-width:0}.tile b{font-size:24px}.card{box-shadow:0 1px 3px rgba(15,35,80,.07)}
+header.top .in{gap:10px}header.top .lg0{width:38px;height:38px;border-radius:9px;flex:none}
+.brand h1 span{color:var(--gold)}.iconbtn{position:relative;padding:0}.iconbtn i{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#C62828;color:#fff;font:700 11px/19px var(--f-body);text-align:center}
+.hq,.who{display:none}
+nav.tabs .in{grid-template-columns:repeat(5,1fr)}nav.tabs{box-shadow:0 -2px 12px rgba(15,35,80,.08)}nav.tabs a{font-size:11.5px}
+/* bandeau */
+#bn{margin-bottom:14px}#pn{margin-top:16px}#bn:empty,#pn:empty{display:none}
+.bn{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,35,80,.07)}
+.bn-h{display:grid;grid-template-columns:auto minmax(0,1fr) 112px;align-items:center;gap:12px;padding-left:12px;min-height:84px}
+.bn-h>a{width:40px;height:40px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}.bn-h>a svg{width:20px;height:20px}
+.bn-h b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 17px/1.2 var(--f-display);font-stretch:88%}.bn-h span{display:block;color:var(--muted);font-size:13.5px;margin-top:3px}
+.bn-i{align-self:stretch;min-height:84px;position:relative}.bn-i svg,.bn-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stp{display:flex;overflow-x:auto;scrollbar-width:none;padding:4px 8px;border-top:1px solid var(--line)}.stp::-webkit-scrollbar{display:none}
+.stp button{flex:1 0 44px;min-height:44px;padding:0;border:0;background:transparent;position:relative;display:grid;place-items:center;border-radius:0}
+.stp button::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--line)}.stp button:first-child::before{left:50%}.stp button:last-child::before{right:50%}
+.stp i{position:relative;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font:700 12.5px var(--f-body);background:var(--surface);border:2px solid var(--line);color:var(--muted)}
+.stp .ok i{background:#1B7A34;border-color:#1B7A34;color:#fff}.stp .warn i{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}.stp [aria-current] i{background:#1450B4;border-color:#1450B4;color:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+.pt{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.pt h2{font-size:23px}
+.pn2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pn2 button{min-width:0;white-space:normal;line-height:1.25}.pn2 :only-child{grid-column:2}
+main.hasfab{padding-bottom:calc(var(--nav-h) + 92px + env(safe-area-inset-bottom,0px))}
+/* compteurs */
+.tile{position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(15,35,80,.16)}.tile.i{padding-right:46px}.tile>svg{position:absolute;right:11px;top:12px;width:28px;height:28px;opacity:.9}
+.tile.a{background:linear-gradient(135deg,#1F66D6,#0F469F)}.tile.b{background:linear-gradient(135deg,#1C8039,#12642B)}.tile.c{background:linear-gradient(135deg,#BD560C,#9C4306)}.tile.d{background:linear-gradient(135deg,#7340C8,#56279F)}.tile.e{background:linear-gradient(135deg,#C93030,#A31E1E)}.tile.t{background:linear-gradient(135deg,#0B7688,#075968)}
+.tiles>:last-child:nth-child(odd){grid-column:1/-1}.tile b{overflow-wrap:anywhere}
+/* accès rapides, modules */
+.qk{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.qk button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:12px 6px;min-height:100px;white-space:normal;line-height:1.2;font-size:13px;text-align:center;border-radius:12px}
+.ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none}.ic svg{width:23px;height:23px}
+.ic.a{background:#1959C0}.ic.b{background:#1B7A34}.ic.c{background:#B4500A}.ic.d{background:#6330B8}.ic.e{background:#B32626}.ic.t{background:#0A6B7B}
+/* anneaux */
+.dn{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:center}.dn svg{width:132px;height:132px}.dn text{fill:var(--ink);font-family:var(--f-display);font-weight:700}
+.dn ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13.5px}.dn li{display:grid;grid-template-columns:11px minmax(0,1fr) auto;gap:8px;align-items:center}.dn li i{width:11px;height:11px;border-radius:3px}.dn li b{font-variant-numeric:tabular-nums}
+/* projets en cartes */
+.pcs{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.pc{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,35,80,.07);display:flex;flex-direction:column}.pc.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pc-i{position:relative;height:118px}.pc-i svg,.pc-i img{width:100%;height:100%;object-fit:cover;display:block}.pc-i .pill{position:absolute;top:10px;left:10px}
+.pc-b{padding:12px 14px 14px;display:grid;gap:9px;flex:1;align-content:start}.pc-b .lk{font:700 17px/1.25 var(--f-display);text-decoration:none;min-height:0}.pc-b .bar{height:9px}.pc-b p{margin:0}
+.pc-a{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:auto}.pc-a button{padding:8px 4px;font-size:13.5px}
+.mini{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:11px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:9px 0;font-weight:400}.mini>svg,.mini>img{width:58px;height:42px;border-radius:8px;object-fit:cover}
+/* calendrier */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:13px}.cal b{font-size:11.5px;color:var(--muted);padding:4px 0}.cal span{padding:7px 0;border-radius:8px;font-variant-numeric:tabular-nums}.cal .tj{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700}.cal .du{background:var(--accent-soft);font-weight:700}.cal .lt{background:var(--bad-soft);color:var(--bad);font-weight:700}
+/* assistant */
+.wz{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.wz div{display:grid;justify-items:center;gap:5px;font-size:12px;text-align:center;color:var(--muted);line-height:1.2}.wz i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-body);background:var(--surface);border:2px solid var(--line)}
+.wz .ok i{background:#1B7A34;border-color:#1B7A34;color:#fff}.wz .on{color:var(--ink);font-weight:700}.wz .on i{background:#1450B4;border-color:#1450B4;color:#fff}
+.tys{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tys button{padding:0 0 8px;overflow:hidden;font-size:12.5px;line-height:1.2;white-space:normal;display:flex;flex-direction:column;gap:7px;align-items:center}.tys svg{width:100%;height:56px;display:block}.tys [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.chs{display:grid;gap:8px}.chs button{text-align:left;display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;white-space:normal;padding:10px}.chs small{display:block;font-weight:400;color:var(--muted);font-size:13px}.chs [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.im0{height:130px;border-radius:12px;overflow:hidden;margin-bottom:10px}.im0 svg,.im0 img{width:100%;height:100%;object-fit:cover;display:block}
+textarea.ta{font:16px/1.4 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 11px;width:100%;min-height:76px;resize:vertical}
+.sr{display:grid;gap:0;margin-top:10px}.sr button{text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;white-space:normal;font-weight:400}.sr small{display:block;color:var(--muted)}
+}
+@media screen and (min-width:1000px){
+.side-pc{background:linear-gradient(180deg,#0A1A3C,#0C2352)}.side-pc .lg{background:#0A1A3C}.side-pc .lg b span{color:var(--gold)}
+.side-pc details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;margin:2px 8px;padding:9px;border-radius:8px;font-weight:700;font-size:14px}.side-pc summary::-webkit-details-marker{display:none}.side-pc summary:hover{background:#1A2E5A}.side-pc summary svg{width:18px;height:18px;color:var(--gold);flex:none}.side-pc summary::after{content:"›";margin-left:auto;transition:transform .15s;color:#AEBEDD}.side-pc details[open]>summary::after{transform:rotate(90deg)}
+.side-pc details a{margin-left:20px}.side-pc a[aria-current]{background:linear-gradient(90deg,#1F66D6,#1450B4)}.side-pc summary:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+header.top .lg0{display:none}.hq{display:flex;align-items:center;gap:9px;flex:0 1 330px;min-height:40px;background:#fff;color:#4F5E79;border-color:#fff;border-radius:20px;font-weight:400;padding:6px 16px;text-align:left}.hq svg{width:17px;height:17px}#btnQ{display:none}
+.who{display:flex;align-items:center;gap:9px;color:var(--head-ink);text-decoration:none;font-size:14px;font-weight:600}.who i{width:36px;height:36px;border-radius:50%;background:#F5B82E;color:#0A1A3C;display:grid;place-items:center;font:800 14px var(--f-body)}
+.brand h1{font-size:19px}.pcsel select{width:220px}
+.bn,.pt{max-width:1500px}.bn-h{grid-template-columns:auto minmax(0,1fr) 380px;padding-left:18px;min-height:96px}.bn-h b{font-size:22px}.bn-h span{font-size:15px}.bn-i::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--surface),transparent 32%)}
+.stp button{flex:1 0 60px;padding:6px 2px 4px;gap:4px;align-content:start}.stp button::before{top:20px}.stp button::after{content:attr(data-l);font-size:12px;font-weight:600;color:var(--muted);line-height:1.15}.stp [aria-current]::after{color:var(--ink)}
+#pn{max-width:1500px}.pn2{display:flex;justify-content:flex-end}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.tile b{font-size:27px}.g2>div{gap:16px}.qk{grid-template-columns:repeat(6,1fr)}.v-modules .qk{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.pcsel{font-size:0;gap:0}.tiles>:last-child:nth-child(odd){grid-column:auto}
+.v-accueil{display:grid;columns:auto}.v-accueil>*{margin-bottom:0}.v-nouveau{max-width:900px}.v-profil .g2>div{align-content:start}
+.tys{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.tys svg{height:74px}.im0{height:190px}
 }
 </style>
 <style>
@@ -293,18 +363,23 @@ textarea#fb{width:100%;height:200px;font:12px var(--f-mono);background:var(--bg)
 <div class="app">
 <header class="top gut">
   <div class="in">
+    <img class="lg0" src="icon-192.758a94be.png" alt="">
     <div class="brand">
       <div class="eb" id="hdEb">MupGlobal SARL · Électricité bâtiment</div>
       <h1 id="hdTitle">MupELEC™</h1>
       <div class="wires" aria-hidden="true"><i style="background:#9A5E36"></i><i style="background:#555"></i><i style="background:#8A949C"></i><i style="background:#3B7BC8"></i><i style="background:linear-gradient(90deg,#3E8E3E 50%,#E2C33B 50%)"></i></div>
     </div>
+    <button class="hq" id="btnQ2" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-6-6"/></svg>Rechercher un projet, un module…</button>
     <label class="pcsel">Projet ouvert <select id="pcProj"></select></label>
-    <button class="iconbtn" id="btnReport" type="button" aria-label="Partager le rapport complet" title="Partager le rapport">
+    <button class="iconbtn" id="btnQ" type="button" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-6-6"/></svg></button>
+    <button class="iconbtn" id="btnBell" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V10a6 6 0 0 1 12 0v7l2 2H4zM10 21h4"/></svg><i id="bellN" hidden></i></button>
+    <a class="who" id="who" href="#profil"></a>
+    <button hidden class="iconbtn" id="btnReport" type="button" aria-label="Partager le rapport complet" title="Partager le rapport">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg>
     </button>
   </div>
 </header>
-<main class="gut"><div id="view" class="view"></div></main>
+<main class="gut" id="main"><div id="bn"></div><div id="view" class="view"></div><div id="pn"></div></main><input type="file" id="imgIn" accept="image/*" hidden aria-label="Photo du bâtiment">
 </div>
 
 <button class="fab primary" id="fab" type="button" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="fabTxt">Ajouter</span></button>
@@ -375,7 +450,7 @@ const PROFILS={
 };
 const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
 const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
-const BUILD='202701020900';
+const BUILD='202701021000';
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -1498,7 +1573,7 @@ function fix(p){
   const own=isPid(p.ref)?cleanProf(p.refc):null,known=Object.prototype.hasOwnProperty.call(PROFILS,p.ref);
   const etg=(Array.isArray(p.etg)?p.etg:[]).slice(0,40).map(x=>str(x,40).trim()||'Étage');if(!etg.length)etg.push('Rez-de-chaussée');
   return {ref:known?p.ref:own?p.ref:'nf2024',refc:known?null:own,refx:(p.refx||(p.ref&&!known&&!own))?1:0,usage:oneOf(p.usage,Object.keys(USAGE),'logement'),pos:oneOf(p.pos,['public','prive'],'public'),
-    ...(x=>x?{site:x}:{})(str(p.site,80).trim()),name:str(p.name??b.name,120)||'Projet',lieu:str(p.lieu??b.lieu,120),auteur:str(p.auteur??b.auteur,120),
+    ...(x=>x?{site:x}:{})(str(p.site,80).trim()),...(x=>x?{inf:x}:{})(cleanInf(p.inf)),name:str(p.name??b.name,120)||'Projet',lieu:str(p.lieu??b.lieu,120),auteur:str(p.auteur??b.auteur,120),
     alim:oneOf(p.alim,['mono','tri'],'mono'),pose:oneOf(p.pose,['B','C'],'B'),temp:oneOf(p.temp,['25','30','35','40','45'],'30'),
     ks:(p.ks==null||p.ks==='auto')?'auto':String(clampN(p.ks,0.3,1,0.8)),res:clampN(p.res,0,100,20),lbr:clampN(p.lbr,1,1000,15),tabRoom:clampI(p.tabRoom,0,199,0),cli:isCid(p.cli)?p.cli:'',phase:clampI(p.phase,0,5,0),etg,
     circuits:(Array.isArray(p.circuits)?p.circuits:[]).slice(0,60).map(c=>{c=c&&typeof c==='object'?c:{};return {name:str(c.name,80)||'Circuit',
@@ -1896,16 +1971,17 @@ const ICON={
   schemas:'<path d="M5 3v18M5 8h5v8h5M15 5v14M19 9v6"/>',
   devis:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>'
 };
-const TABS=[['accueil','Accueil'],['circuits','Circuits'],['pieces','Pièces'],['calculs','Calculs'],['schemas','Schémas'],['devis','Devis']];
-const ROUTES=['aide','site','equipe','achats','docs','etudes','accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint','bord','projets','clients'];
+const TABS=[['bord','Accueil'],['projets','Projets'],['modules','Modules'],['docs','Rapports'],['profil','Profil']];
+Object.assign(ICON,{bord:'<path d="M3 11 12 3l9 8M5 10v11h14V10M10 21v-6h4v6"/>',projets:'<path d="M3 6h7l2 3h9v11H3z"/>',modules:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',docs:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 18v-4M12.5 18v-6M16 18v-2"/>',profil:'<path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-7 8-7s8 3 8 7"/>'});
+const ROUTES=['nouveau','modules','profil','aide','site','equipe','achats','docs','etudes','accueil','projet','circuits','pieces','calculs','schemas','devis','essais','chantier','maint','bord','projets','clients'];
 $('tabs').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</a>`).join('');
 let route='accueil',calcSeg='circuits',schSeg='unif',cxSel=0;
 const zoom={crq:1,cad:1,unif:1,face:1,plan:1,cx:1};
 function go(){
-  const h=(location.hash||'').slice(1);route=ROUTES.includes(h)?h:PC.matches?'bord':'accueil';
-  const tab=['aide','site','equipe','docs','projet','essais','chantier','maint','bord','projets','clients'].includes(route)?'accueil':route==='achats'?'devis':route==='etudes'?'calculs':route;
+  const h=(location.hash||'').slice(1);route=ROUTES.includes(h)?h:'bord';
+  const tab=['bord','docs','profil'].includes(route)?route:['projets','nouveau','accueil','projet'].includes(route)?'projets':'modules';
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  render();window.scrollTo(0,0);
+  render();bellPaint();window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',go);
 
@@ -1916,18 +1992,11 @@ const cliOf=p=>Object.prototype.hasOwnProperty.call(DB.clients,p.cli)?DB.clients
 const cliOpts=()=>[['','Aucun client choisi'],...Object.entries(DB.clients).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')).map(([k,c])=>[k,esc(c.n)])];
 const rName=r=>(S.etg.length>1?(S.etg[r.e]||S.etg[0])+' · ':'')+r.name;
 const BTXT=()=>`mise à jour du ${BUILD.slice(6,8)}/${BUILD.slice(4,6)}/${BUILD.slice(0,4)}, n° ${BUILD.slice(8)}`;
-const NOUV=[['Aide intégrée','aide'],['Dossier technique complet en un PDF','docs'],['Études avancées : moteurs, courbes, fusibles','etudes:mot'],['Carte d\'éclairement des pièces','etudes:iso'],['Matériel, marques et marge','achats:bib'],['Bons de commande','achats:bc'],['Budget du chantier','achats:bud'],['Photos de chantier','chantier'],['Travail en équipe','equipe'],['Plusieurs bâtiments','site'],['Croquis, plans PDF et vue 3D','schemas:crq']];
+const NOUV=[['Nouveau visuel : modules, recherche et notifications','modules'],['Assistant de création en cinq étapes','nouveau'],['Projets en cartes, photo, code et archives','projets'],['Profil : entreprise, licence, sauvegarde','profil'],['Aide intégrée','aide'],['Dossier technique complet en un PDF','docs'],['Études avancées : moteurs, courbes, fusibles','etudes:mot'],['Carte d\'éclairement des pièces','etudes:iso'],['Matériel, marques et marge','achats:bib'],['Bons de commande','achats:bc'],['Budget du chantier','achats:bud'],['Photos de chantier','chantier'],['Travail en équipe','equipe'],['Plusieurs bâtiments','site'],['Croquis, plans PDF et vue 3D','schemas:crq']];
 let nouvOn=(()=>{try{const v=localStorage.getItem('mupelec-vu');if(!HAD){localStorage.setItem('mupelec-vu',BUILD);return false}return v!==BUILD}catch(e){return false}})();
 const nouvCard=()=>nouvOn?`<div class="card" style="border-color:var(--ok)"><div class="row"><h2>MupELEC est à jour</h2><span class="pill ok">Nouveau</span></div><p class="sub" style="margin-bottom:8px">Touchez une nouveauté pour l\'ouvrir.</p>${NOUV.map(x=>`<button type="button" data-dgo="${x[1]}" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;background:transparent">${x[0]} ›</button>`).join('')}<button type="button" class="primary" data-nv="1" style="width:100%;margin-top:10px">J\'ai vu, masquer</button><p class="note" style="margin-top:8px">${APPV}, ${BTXT()}</p></div>`:'';
 const LOCKMSG='Essai gratuit terminé : activez votre licence pour modifier vos projets.';
 let cliSel=null,cliQ='',prjQ='',prjF='';
-/* Chaque projet est recalculé avec ses propres données ; le projet ouvert n'est pas modifié */
-function projStats(){
-  const o=S,out=[];
-  try{Object.entries(DB.list).forEach(([id,p])=>{S=p;const r=compute(),u={};r.cs.forEach(x=>u[x.c.type]=(u[x.c.type]||0)+x.P);
-    out.push({id,p,Pd:r.Pd,Pinst:r.Pinst,u,n:r.cs.length,etat:r.etat,bad:r.alerts.filter(a=>a[0]==='bad'),ttc:totals(buildBom(r)).ttc,ch:chSum(p.ch)})})}finally{S=o}
-  return out;
-}
 const hbars=(l,un)=>{const m=Math.max(...l.map(x=>x[1]),1e-9);return l.map(x=>`<div class="hbar" title="${esc(x[0])} : ${fr(x[1],1)} ${un}"><span>${esc(x[0])}</span><i style="width:${x[1]/m*100}%"></i><b>${fr(x[1],1)} ${un}</b></div>`).join('')};
 const dueRows=(D,n)=>D.slice(0,n).map(x=>`<button type="button" data-due="${x.id}:${x.r}" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:8px 0;font-weight:400"><b style="font-weight:600;color:${x.late?'var(--bad)':'inherit'}">${dFr(x.d)}${x.late?' · en retard':''}</b> ${x.t}${x.x?' : '+esc(short(x.x,50)):''}<br><span class="sub" style="margin:0">${esc(x.p)}</span></button>`).join('')+(D.length>n?`<p class="note">Et ${D.length-n} autres.</p>`:'');
 /* Planning : barres entre deux dates réelles, avec la ligne du jour */
@@ -1942,34 +2011,7 @@ function gantt(L){
 }
 const chDates=c=>{const a=c.deb||c.tasks.map(t=>t.a).filter(Boolean).sort()[0]||'',b=c.fin||c.tasks.map(t=>t.b).filter(Boolean).sort().pop()||'';return [a,b]};
 const phPill=p=>pl(PHASES[p.phase][1],PHASES[p.phase][0]);
-const subNav=k=>`<div class="seg ph-only" role="navigation" aria-label="Vue générale">${[['bord','Tableau de bord'],['projets','Projets'],['clients','Clients'],['accueil','Projet ouvert']].map(a=>`<button type="button" data-goto="${a[0]}" aria-pressed="${a[0]===k}">${a[1]}</button>`).join('')}</div>`;
 const projActs=()=>`<div class="btns grow"><button type="button" data-act="ex">Ajouter l'exemple</button><button type="button" data-act="backup">Sauvegarde complète</button><button type="button" data-act="import">Importer un fichier</button></div>`;
-function vBord(){
-  const st=projStats(),D=dues(),late=D.filter(d=>d.late).length,U={};st.forEach(s=>Object.keys(s.u).forEach(k=>U[k]=(U[k]||0)+s.u[k]));
-  const nbad=st.reduce((a,s)=>a+s.bad.length,0),ch=st.filter(s=>s.p.phase===3),us=Object.entries(U).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[TYPES[k].label,v/1000]),pw=[...st].filter(s=>s.Pd>0).sort((a,b)=>b.Pd-a.Pd).slice(0,10).map(s=>[s.p.name,s.Pd/1000]);
-  const nc=Object.keys(DB.clients).length;
-  return subNav('bord')+`<div class="tiles"><div class="tile a"><span>Projets</span><b>${st.length}</b><small>${nc} client${nc>1?'s':''}</small></div><div class="tile b"><span>Chantiers en cours</span><b>${ch.length}</b><small>étape indiquée par vous</small></div><div class="tile c"><span>Échéances en retard</span><b>${late}</b><small>${D.length-late} dans les 30 jours</small></div><div class="tile d"><span>Points bloquants</span><b>${nbad}</b><small>calculs de tous les projets</small></div></div>
-  <div class="btns grow"><button type="button" class="primary" data-act="new">Nouveau projet</button><button type="button" data-act="clinew">Nouveau client</button></div>
-  <div class="g2"><div>
-    <div class="card"><h2 style="margin-bottom:10px">Puissance de pointe par projet</h2>${pw.length?hbars(pw,'kW')+(st.length>10?'<p class="note">Les 10 plus puissants.</p>':''):'<p class="note">Aucune puissance : ajoutez des circuits.</p>'}</div>
-    <div class="card"><h2 style="margin-bottom:10px">Puissance installée par usage</h2>${us.length?hbars(us,'kW')+'<p class="note">Total de tous les projets, avant coefficients.</p>':'<p class="note">Aucun circuit saisi.</p>'}</div></div>
-   <div><div class="card"><div class="row" style="margin-bottom:10px"><h2>Projets</h2><a class="btnlink sm" href="#projets">Tous les projets</a></div>${st.slice(-6).reverse().map(s=>`<button type="button" data-due="${s.id}:accueil" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:9px 0;font-weight:400;align-items:center"><span style="min-width:0"><b>${esc(s.p.name)}</b><br><span class="sub" style="margin:0">${esc((cliOf(s.p)||{n:'Client non indiqué'}).n)} · ${fr(s.Pd/1000,1)} kW</span></span>${phPill(s.p)}</button>`).join('')}</div>
-    <div class="card"><h2 style="margin-bottom:6px">Points bloquants</h2>${nbad?`<ul class="alerts">${st.flatMap(s=>s.bad.map(b=>`<li class="bad"><b>${esc(s.p.name)}</b><br>${esc(b[1])}</li>`)).slice(0,6).join('')}</ul>${nbad>6?`<p class="note" style="margin-top:6px">Et ${nbad-6} autres.</p>`:''}`:'<p class="note">Aucun point bloquant sur les contrôles réalisés par le logiciel.</p>'}</div>
-    <div class="card"><h2 style="margin-bottom:6px">Échéances</h2>${D.length?dueRows(D,8):'<p class="note">Rien en retard ni prévu dans les 30 jours.</p>'}</div></div></div>`;
-}
-function prjList(){
-  const q=prjQ.trim().toLowerCase(),L=projStats().filter(s=>(prjF===''||s.p.phase===+prjF)&&(!q||[s.p.name,s.p.lieu,(cliOf(s.p)||{n:''}).n].join(' ').toLowerCase().includes(q)));
-  if(!L.length)return '<div class="empty">Aucun projet ne correspond.</div>';
-  const ps=s=>`<select data-phase="${s.id}" aria-label="Étape de ${esc(s.p.name)}"${locked()?' disabled':''}>${PHASES.map((p,i)=>`<option value="${i}"${i===s.p.phase?' selected':''}>${p[0]}</option>`).join('')}</select>`,cn=s=>esc((cliOf(s.p)||{n:'—'}).n),av=s=>s.p.ch.tasks.length?fr(s.ch.pct)+' %':'—',bl=s=>s.bad.length?pl('bad',s.bad.length+' bloquant'+(s.bad.length>1?'s':'')):pl(...s.etat);
-  if(PC.matches)return `<div class="card" style="padding:0;overflow:hidden"><div class="tw"><table><thead><tr><th>Projet</th><th>Client</th><th>Lieu</th><th class="r">Circuits</th><th class="r">Pointe</th><th class="r">Devis TTC</th><th class="r">Chantier</th><th>Étude</th><th>Étape</th></tr></thead><tbody>${L.map(s=>`<tr class="${s.id===DB.cur?'cur':''}"><td><button type="button" class="lk" data-due="${s.id}:accueil">${esc(s.p.name)}</button></td><td>${cn(s)}</td><td>${esc(s.p.lieu)}</td><td class="r">${s.n}</td><td class="r">${fr(s.Pd/1000,1)} kW</td><td class="r">${fr(s.ttc)} ${esc(s.p.devis.dev)}</td><td class="r">${av(s)}</td><td>${bl(s)}</td><td>${ps(s)}</td></tr>`).join('')}</tbody></table></div></div>`;
-  return `<div class="list">${L.map(s=>`<div class="card"><button type="button" class="lk" data-due="${s.id}:accueil" style="min-height:40px">${esc(s.p.name)}</button><p class="sub">${cn(s)} · ${esc(s.p.lieu)}<br>${s.n} circuits · ${fr(s.Pd/1000,1)} kW · ${fr(s.ttc)} ${esc(s.p.devis.dev)} · chantier ${av(s)}</p><div class="row" style="margin-top:10px">${bl(s)}<span style="flex:1;max-width:190px">${ps(s)}</span></div></div>`).join('')}</div>`;
-}
-function vProjets(){
-  const g=gantt(Object.values(DB.list).map(p=>{const [a,b]=chDates(p.ch),s=chSum(p.ch);return {n:p.name,a,b,p:s.pct,late:s.pct<100&&b&&b<today()}}));
-  return subNav('projets')+`<div class="card"><div class="fgrid">${fld('q_prj','Rechercher',prjQ)}${sel('q_ph','Étape',prjF,[['','Toutes les étapes'],...PHASES.map((p,i)=>[i,p[0]])])}</div><div class="btns grow" style="margin-top:12px"><button type="button" class="primary" data-act="new">Nouveau projet</button></div></div>
-  <div id="prjList">${prjList()}</div><div class="card"><h2 style="margin-bottom:10px">Planning des chantiers</h2>${g||'<p class="note">Indiquez le début et la fin prévue dans la rubrique Chantier de chaque projet.</p>'}</div>
-  <div class="card"><h2 style="margin-bottom:10px">Fichiers</h2>${projActs()}<p class="note" style="margin-top:10px">Les projets restent sur cet appareil : le téléphone et le PC ne se synchronisent pas tout seuls. Pour passer un projet de l'un à l'autre, exportez-le puis importez le fichier.</p></div>`;
-}
 function cliList(){
   const q=cliQ.trim().toLowerCase(),L=Object.entries(DB.clients).filter(([,c])=>!q||[c.n,c.ct,c.tel,c.adr].join(' ').toLowerCase().includes(q)).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')),np=k=>Object.values(DB.list).filter(p=>p.cli===k).length;
   if(!L.length)return `<div class="empty">${q?'Aucun client ne correspond.':'Aucun client.<br>Touchez « Nouveau client » pour créer le premier.'}</div>`;
@@ -1982,7 +2024,7 @@ function vClients(){
     <div class="btns grow" style="margin-top:12px"><button type="button" data-act="cliedit">Modifier</button>${c.tel?`<a class="btnlink" href="tel:${c.tel.replace(/ /g,'')}">Appeler</a>`:''}</div>
     <h3 style="margin-top:16px">Projets de ce client</h3>${P.length?P.map(([id,p])=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><button type="button" class="lk" data-due="${id}:accueil">${esc(p.name)}</button>${phPill(p)}</div>`).join(''):'<p class="note">Aucun projet lié. Choisissez ce client dans les paramètres d\'un projet.</p>'}
     <div class="btns grow" style="margin-top:12px"><button type="button" class="primary" data-act="cliprj">Nouveau projet pour ce client</button></div></div>`:'';
-  return subNav('clients')+`<div class="tiles"><div class="tile a"><span>Clients</span><b>${V.length}</b></div><div class="tile b"><span>Entreprises</span><b>${n('ent')}</b></div><div class="tile c"><span>Particuliers</span><b>${n('par')}</b></div><div class="tile d"><span>Institutions</span><b>${n('ins')}</b></div></div>
+  return `<div class="tiles"><div class="tile a"><span>Clients</span><b>${V.length}</b></div><div class="tile b"><span>Entreprises</span><b>${n('ent')}</b></div><div class="tile c"><span>Particuliers</span><b>${n('par')}</b></div><div class="tile d"><span>Institutions</span><b>${n('ins')}</b></div></div>
   <div class="card"><div class="fgrid">${fld('q_cli','Rechercher un client',cliQ,'text','full')}</div><div class="btns grow" style="margin-top:12px"><button type="button" class="primary" data-act="clinew">Nouveau client</button></div></div>
   ${c?`<div class="g2 w">${PC.matches?`<div id="cliList">${cliList()}</div>${det}`:`${det}<div id="cliList">${cliList()}</div>`}</div>`:`<div id="cliList">${cliList()}</div>`}`;
 }
@@ -2008,20 +2050,21 @@ function cirPC(){const n=k=>R.cs.filter(x=>x.status===k).length;
   return `<div class="tiles"><div class="tile a"><span>Circuits</span><b>${R.cs.length}</b></div><div class="tile b"><span>Puissance installée</span><b>${fr(R.Pinst/1000,1)} kW</b></div><div class="tile c"><span>À revoir</span><b>${n('warn')}</b></div><div class="tile d"><span>Non conformes</span><b>${n('bad')}</b></div></div><div><button type="button" class="primary" data-add="c">Ajouter un circuit</button> <button type="button" data-tdo="1">Tableaux divisionnaires</button></div>${R.cs.length?cirTable():'<div class="empty">Aucun circuit.</div>'}`}
 /* ---- menu PC ---- */
 const NI={bord:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',cli:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 7M19 14c2 1 3 4 3 7',prj:'M3 6h7l2 3h9v11H3z',bat:'M5 21V3h10v18M15 9h5v12M3 21h18M8 7h1M11 7h1M8 11h1M11 11h1M8 15h1M11 15h1',cir:'M13 2 5 14h6l-1 8 9-13h-6z',cal:'M5 2h14v20H5zM8 6h8M8 11h1M12 11h1M16 11h.1M8 15h1M12 15h1M16 15v4M8 19h1M12 19h1',cab:'M3 8c5 0 5 8 10 8h8M3 12c4 0 4 8 9 8M3 4c6 0 7 8 12 8h6',sh:'M12 2 4 5v6c0 5 3 9 8 11 5-2 8-6 8-11V5zM8 12l3 3 5-6',mot:'M4 7h11v10H4zM15 10h5v4h-5M7 17v3M12 17v3M7 7V4h5v3',lum:'M9 18h6M10 21h4M7 13a6 6 0 1 1 10 0c-1 1-2 2-2 4H9c0-2-1-3-2-4z',ter:'M12 2v10M4 12h16M7 16h10M10 20h4',ref:'M4 4h7v16H4zM13 4h7v16h-7',pla:'M3 3h18v18H3zM3 11h8V3M11 21v-6M15 11h6',uni:'M12 2v6M5 8h14M5 8v5M12 8v5M19 8v5M3 13h4v5H3zM10 13h4v5h-4zM17 13h4v5h-4z',dev:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5',cha:'M3 18h18M5 18v-3a7 7 0 0 1 14 0v3M10 8V5h4v3',ess:'M9 3h6v3H9zM5 5h14v17H5zM8 14l3 3 5-6',mai:'M14 6a4 4 0 0 1 6-1l-3 3 1 2 3-1a4 4 0 0 1-6 4l-8 8-3-3 8-8a4 4 0 0 1 2-4z',par:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6'};
-const MENU=[['Général',[['bord','Tableau de bord','bord'],['clients','Clients','cli'],['projets','Projets','prj'],['aide','Aide','ref']]],
+const MENU=[['Général',[['bord','Tableau de bord','bord'],['nouveau','Nouveau projet','prj'],['modules','Tous les modules','pla'],['clients','Clients','cli'],['projets','Projets','prj'],['profil','Profil et paramètres','par'],['aide','Aide','ref']]],
   ['Projet ouvert',[['accueil','Synthèse','cal'],['projet','Paramètres','par'],['pieces','Bâtiment et pièces','bat'],['circuits','Circuits','cir'],['site','Plusieurs bâtiments','bat']]],
   ['Calculs',[['calculs:branchement','Bilan de puissance','cal'],['calculs:phases','Équilibrage des phases','uni'],['calculs:circuits','Câbles et chutes de tension','cab'],['calculs:sel','Protections et sélectivité','sh'],['calculs:cc','Court-circuit','cir'],['calculs:mot','Moteurs','mot'],['calculs:ecl','Éclairage','lum'],['calculs:ter','Mise à la terre','ter'],['calculs:tableau','Tableau électrique','bord'],['calculs:ge','Groupe électrogène','mot'],['calculs:ref','Référentiel','ref']]],
   ['Études avancées',[['etudes:pfc','Énergie réactive','cal'],['etudes:qual','Qualité de l\'énergie','lum'],['etudes:tra','Transformateur','mot'],['etudes:def','Défauts, TN et IT','cir'],['etudes:fus','Fusibles','sh'],['etudes:crb','Courbes','uni'],['etudes:mot','Schémas des moteurs','mot'],['etudes:mul','Schéma multifilaire','cab'],['etudes:iso','Carte d\'éclairement','lum']]],
   ['Plans et schémas',[['schemas:crq','Croquis, 3D et meubles','pla'],['schemas:cad','Plan CAO 2D','pla'],['schemas:unif','Schéma unifilaire','uni'],['schemas:face','Face avant et étiquettes','bord'],['schemas:plan','Schéma de position','bat'],['schemas:cx','Schéma de connexion','cab']]],
   ['Réalisation',[['docs','Dossier technique','dev'],['devis','Devis et métrés','dev'],['achats:bib','Matériel et marques','cab'],['achats:bc','Bons de commande','dev'],['achats:bud','Budget','cal'],['chantier','Chantier','cha'],['equipe','Équipe','cli'],['essais','Contrôle et réception','ess'],['maint','Maintenance','mai']]]];
+const MIC=['bord','bat','cal','cir','pla','cha'];let sdO={0:1,1:1};
 const segKey=()=>route==='achats'?'achats:'+acSeg:route==='etudes'?'etudes:'+etSeg:route==='calculs'?'calculs:'+(calcSeg==='terre'?'ter':calcSeg):route==='schemas'?'schemas:'+schSeg:route;
 function sidePaint(){
-  const k=segKey();$('side').innerHTML=`<div class="lg"><img src="icon-192.758a94be.png" alt="Logo MupELEC"><div><b>MupELEC™</b><small>MupGlobal SARL</small></div></div>${MENU.map(g=>`<h4>${g[0]}</h4>${g[1].map(m=>`<a href="#${m[0].split(':')[0]}" data-nav="${m[0]}"${m[0]===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${NI[m[2]]}"/></svg>${m[1]}</a>`).join('')}`).join('')}<div class="ft">${esc(licLabel())}<br>MupELEC™ ${APPV}</div>`;
-  if(PC.matches){const m=MENU.flatMap(g=>g[1]).find(m=>m[0]===k),q=$('side').querySelector('[aria-current]');if(m)$('hdTitle').textContent=m[1];$('hdEb').textContent=['bord','clients','projets'].includes(route)?'MupGlobal SARL':S.name;if(q){const a=$('side'),t=q.offsetTop;if(t<a.scrollTop+90||t>a.scrollTop+a.clientHeight-50)a.scrollTop=t-a.clientHeight/2}}
+  const k=segKey();$('side').innerHTML=`<div class="lg"><img src="icon-192.758a94be.png" alt="Logo MupELEC"><div><b>Mup<span>ELEC</span>™</b><small>par MupGlobal SARL</small></div></div>${MENU.map((g,gi)=>`<details data-g="${gi}"${sdO[gi]||g[1].some(m=>m[0]===k)?' open':''}><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${NI[MIC[gi]]}"/></svg>${g[0]}</summary>${g[1].map(m=>`<a href="#${m[0].split(':')[0]}" data-nav="${m[0]}"${m[0]===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${NI[m[2]]}"/></svg>${m[1]}</a>`).join('')}</details>`).join('')}<div class="ft">${esc(licLabel())}<br>MupELEC™ ${APPV}</div>`;
+  if(PC.matches){const m=MENU.flatMap(g=>g[1]).find(m=>m[0]===k),q=$('side').querySelector('[aria-current]');if(q){const a=$('side'),t=q.offsetTop;if(t<a.scrollTop+90||t>a.scrollTop+a.clientHeight-50)a.scrollTop=t-a.clientHeight/2}}
   $('pcProj').innerHTML=Object.entries(DB.list).map(([id,p])=>`<option value="${id}"${id===DB.cur?' selected':''}>${esc(p.name)}</option>`).join('');
 }
-$('side').addEventListener('click',e=>{const a=e.target.closest('[data-nav]');if(!a||e.ctrlKey||e.metaKey)return;const [r,s]=a.dataset.nav.split(':');if(s){if(r==='calculs')calcSeg=s==='ter'?'terre':s;else if(r==='etudes')etSeg=s;else if(r==='achats')acSeg=s;else schSeg=s}if(route===r){e.preventDefault();render();scrollTo(0,0)}});
-$('pcProj').addEventListener('change',e=>{if(DB.list[e.target.value]){DB.cur=e.target.value;S=DB.list[DB.cur];if(['bord','clients','projets'].includes(route))location.hash='#accueil';else render();toast('Projet ouvert')}});
+$('side').addEventListener('click',e=>{const u=e.target.closest('summary');if(u){const d=u.parentElement;sdO[d.dataset.g]=d.open?0:1;return}const a=e.target.closest('[data-nav]');if(!a||e.ctrlKey||e.metaKey)return;const [r,s]=a.dataset.nav.split(':');if(s){if(r==='calculs')calcSeg=s==='ter'?'terre':s;else if(r==='etudes')etSeg=s;else if(r==='achats')acSeg=s;else schSeg=s}if(route===r){e.preventDefault();render();scrollTo(0,0)}});
+$('pcProj').addEventListener('change',e=>{if(DB.list[e.target.value]){DB.cur=e.target.value;S=DB.list[DB.cur];if(GPG[route])location.hash='#accueil';else render();toast('Projet ouvert')}});
 PC.addEventListener('change',()=>{if($('sheet').hidden)render()});
 
 /* ================= Rendu ================= */
@@ -2029,13 +2072,11 @@ let R;
 function render(){
   R=compute();
   const v=$('view');
-  const gen={bord:'Tableau de bord',projets:'Projets',clients:'Clients'}[route];
-  $('hdTitle').textContent=gen||S.name||'Projet sans nom';
-  $('hdEb').textContent=gen?'MupELEC™ · '+licLabel():{aide:'Aide',site:'Plusieurs bâtiments',equipe:'Travail en équipe',achats:'Achats et budget',docs:'Dossier et rapports',etudes:'Études avancées',accueil:'Projet ouvert',projet:'Paramètres du projet',circuits:'Circuits',pieces:'Pièces et plan',calculs:'Calculs',schemas:'Schémas',devis:'Devis estimatif',essais:'Essais et réception',chantier:'Chantier',maint:'Maintenance'}[route]+' · '+licLabel();
   const fab=$('fab');fab.hidden=!(route==='circuits'||route==='pieces');
   $('fabTxt').textContent=route==='circuits'?'Circuit':'Pièce';
   v.className='view v-'+route;sidePaint();
-  v.innerHTML=({bord:vBord,projets:vProjets,clients:vClients,aide:vAide,site:vSite,equipe:vEq,achats:vAch,docs:vDocs,etudes:vEtu,accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
+  v.innerHTML=({nouveau:vNouveau,modules:vModules,profil:vProfil,bord:vBord,projets:vProjets,clients:vClients,aide:vAide,site:vSite,equipe:vEq,achats:vAch,docs:vDocs,etudes:vEtu,accueil:vAccueil,projet:vProjet,circuits:vCircuits,pieces:vPieces,calculs:vCalculs,schemas:vSchemas,devis:vDevis,essais:vEssais,chantier:vChantier,maint:vMaint}[route])();
+  bnPaint();
   if(route==='chantier')phPaint();
   if(route==='schemas'){if(schSeg==='cad')cadPaint();else if(schSeg==='crq')crqMount();else drawSchema()}
   const sg=v.querySelector('.seg [aria-pressed="true"]');if(sg){const p=sg.parentElement;p.scrollLeft=sg.offsetLeft-p.offsetLeft-(p.clientWidth-sg.offsetWidth)/2}
@@ -2044,61 +2085,12 @@ function render(){
   save();
 }
 function kpi(k,v,u,n,hl){return `<div class="kpi${hl?' hl':''}"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div><div class="n">${n}</div></div>`}
-function vAccueil(){
-  const f=R.feed,t=totals(buildBom(R));
-  const nb=R.alerts.filter(a=>a[0]==='bad').length,nw=R.alerts.filter(a=>a[0]==='warn').length;
-  const al=R.alerts.length?R.alerts:[['ok','Aucune alerte sur les contrôles réalisés par le logiciel.']];
-  const ids=Object.keys(DB.list);
-  return `${subNav('accueil')}${nouvCard()}${installCard()}${licensed()?'':licCard()}
-  <div class="card"><div class="row"><div style="min-width:0"><h2>${esc(S.name)}</h2><p class="sub">${cliOf(S)?esc(cliOf(S).n)+' · ':''}${esc(S.lieu)} · ${S.alim==='tri'?'Triphasé 400 V':'Monophasé 230 V'} · ${R.cs.length} circuits<br>${esc(profTag())}</p></div>
-    <a class="btnlink sm" href="#projet">Paramètres</a></div><a class="btnlink sm" href="#site" style="margin-top:10px">${S.site?'Site : '+esc(S.site):'Plusieurs bâtiments'}</a></div>
-  <div class="kpis">
-    ${kpi('Puissance installée',fr(R.Pinst/1000,1),'kW',`ku et ks non appliqués`)}
-    ${kpi('Puissance de pointe',fr(R.Pd/1000,1),'kW',`ks ${fr(R.ks,2)} sur éclairage et prises`,1)}
-    ${kpi('Abonnement',fr(Math.ceil(R.Skva)),'kVA',`cos φ ${fr(R.cosm,2)}`)}
-    ${kpi('AGCP',f.In,'A',`${R.triSupply?'4P':'2P'} · ${idnL()}`)}
-    ${kpi('Câble arrivée',(R.triSupply?'5G':'3G')+fsec(f.sec),'mm²',`ΔU ${fr(f.du,2)} %`)}
-    ${kpi('Devis TTC',fr(t.ttc),esc(S.devis.dev),`dont matériel ${fr(t.mat)}`)}
-  </div>
-  ${etapCard()}
-  <div class="card"><div class="row"><h2>État de l'étude</h2><span class="pill ${R.etat[0]}">${R.etat[1]}</span></div>
-    ${R.missing.length?`<p class="note" style="margin-top:8px">À renseigner : ${esc(R.missing.join(' ; '))}.</p>`:''}
-    <p class="note" style="margin-top:8px">Une étude n'est validée qu'après contrôle par un ingénieur et mesures sur site.</p></div>
-  <div class="card"><div class="row" style="margin-bottom:10px"><h2>Points de contrôle</h2>
-    <span>${nb?`<span class="pill bad">${nb} bloquant${nb>1?'s':''}</span> `:''}${nw?`<span class="pill warn">${nw} à revoir</span>`:''}${!nb&&!nw?'<span class="pill ok">Contrôles OK</span>':''}</span></div>
-    <ul class="alerts">${al.map(a=>`<li class="${a[0]}">${esc(a[1])}</li>`).join('')}</ul></div>
-  ${(q=>`<div class="card"><div class="row"><h2>Essais et réception</h2><span class="pill ${q.etat[0]}">${q.etat[1]}</span></div><p class="sub" style="margin-bottom:12px">${q.ok} contrôle${q.ok>1?'s':''} conforme${q.ok>1?'s':''} sur ${q.n}. Mesures sur site, réserves et procès-verbal.</p><a class="btnlink" href="#essais" style="width:100%">Ouvrir les essais</a></div>`)(ctlSum())}
-  ${workCard()}
-  <div class="card"><h2>Documents</h2><p class="sub" style="margin-bottom:12px">Dossier technique complet, rapport de conformité, fiches des circuits, note de calcul et devis.</p><a class="btnlink" href="#docs" style="width:100%;margin-bottom:8px">Dossier technique et rapports</a>
-    <div class="btns grow"><button type="button" class="primary" data-act="note">Note de calcul (PDF)</button><button type="button" data-act="devispdf">Devis (PDF)</button><button type="button" data-act="share">Partager le rapport</button></div></div>
-  <div class="card"><div class="row" style="margin-bottom:10px"><h2>Mes projets</h2><span class="sub">${ids.length} projet${ids.length>1?'s':''} sur cet appareil</span></div>
-    <div class="list ph-only">${ids.map(id=>{const p=DB.list[id];return `<button class="item${id===DB.cur?' cur':''}" type="button" data-proj="${id}">
-      <span class="num">${id===DB.cur?'●':'○'}</span><span style="min-width:0"><b>${esc(p.name)}</b><small>${esc(p.lieu)} · ${p.circuits.length} circuits</small></span>
-      <span class="side">${id===DB.cur?'<span class="pill ok">Ouvert</span>':'<span class="pill warn">Ouvrir</span>'}</span></button>`}).join('')}</div>
-    <div class="btns grow" style="margin-top:12px">
-      <button type="button" class="primary" data-act="new">Nouveau projet</button>
-      <button type="button" data-act="dup">Dupliquer</button>
-      <button type="button" data-act="ex">Ajouter l'exemple</button>
-      <button type="button" class="danger" data-act="del">Supprimer le projet</button>
-    </div>
-    <div class="btns grow" style="margin-top:8px">
-      <button type="button" data-act="export">Exporter ce projet</button>
-      <button type="button" data-act="backup">Sauvegarde complète</button>
-      <button type="button" data-act="import">Importer un fichier</button>
-    </div>
-    <p class="note" style="margin-top:10px">Les projets restent sur cet appareil. Faites régulièrement une « Sauvegarde complète » et gardez le fichier dans Google Drive ou WhatsApp : il permet de tout retrouver sur un autre appareil avec « Importer un fichier ».</p></div>
-  ${licensed()?licCard():''}
-  <p class="note" style="text-align:center">MupELEC™ ${APPV}, ${BTXT()}<br>Édité par MUPGLOBAL SARL, Lubumbashi</p>
-  <div style="text-align:center"><button type="button" class="ghost sm" data-act="upd">Vérifier les mises à jour</button></div>`;
-}
 function fld(id,label,val,type='text',extra=''){return `<label class="f${extra.includes('full')?' full':''}">${label}<input id="${id}" type="${type}" value="${esc(val)}" ${type==='number'?'inputmode="decimal" step="any"':''}></label>`}
 function sel(id,label,val,opts,cls=''){return `<label class="f ${cls}">${label}<select id="${id}">${opts.map(o=>`<option value="${o[0]}"${String(val)===String(o[0])?' selected':''}>${o[1]}</option>`).join('')}</select></label>`}
 function vProjet(){
-  const I=DB.issuer;
-  return `<div class="card"><h2>Entreprise émettrice des documents</h2><p class="sub" style="margin-bottom:12px">Imprimée en tête des notes de calcul et des devis, qui sont établis sous sa responsabilité. Ce réglage vaut pour tous les projets de cet appareil.</p>
-    <div class="fgrid">${licensed()?`<label class="f full">Raison sociale (titulaire de la licence, non modifiable)<input id="i_name_ro" type="text" value="${esc(LIC.name)}" disabled></label>`:fld('i_name','Raison sociale',I.name,'text','full')}${fld('i_adr','Adresse',I.adr,'text','full')}${fld('i_tel','Téléphone',I.tel)}${fld('i_rccm','RCCM ou Id. nat.',I.rccm)}</div></div>
-  <div class="card"><h2>Projet</h2><p class="sub" style="margin-bottom:12px">Ces informations figurent sur le rapport et le devis.</p>
-    <div class="fgrid">${fld('p_name','Nom du projet ou de l\'ouvrage',S.name,'text','full')}${sel('p_cli','Client',S.cli,cliOpts(),'full')}${sel('p_phase','Étape',S.phase,PHASES.map((p,i)=>[i,p[0]]),'full')}${fld('p_lieu','Localisation',S.lieu,'text','full')}${fld('p_auteur','Réalisé par',S.auteur,'text','full')}</div></div>
+  return `<div class="card"><h2>Projet</h2><p class="sub" style="margin-bottom:12px">Ces informations figurent sur le rapport et le devis.</p>
+    <div class="fgrid">${fld('p_name','Nom du projet ou de l\'ouvrage',S.name,'text','full')}${sel('p_cli','Client',S.cli,cliOpts(),'full')}${sel('p_phase','Étape',S.phase,PHASES.map((p,i)=>[i,p[0]]),'full')}${fld('p_lieu','Localisation',S.lieu,'text','full')}${fld('p_auteur','Étude réalisée par',S.auteur,'text','full')}</div><p class="note" style="margin-top:10px">L'en-tête des documents se règle dans <a href="#profil">Profil</a>.</p></div>
+  ${infCard()}
   <div class="card"><h2>Référentiel</h2><p class="sub" style="margin-bottom:12px">Un seul référentiel par projet : ses règles ne sont jamais mélangées à celles d'un autre.</p>
     <div class="fgrid">${sel('p_ref','Référentiel appliqué',S.ref,refOpts(),'full')}${sel('p_usage','Type de bâtiment',S.usage,Object.entries(USAGE),'full')}${sel('p_pos','Alimentation depuis',S.pos,[['public','Réseau public basse tension'],['prive','Poste de transformation privé']],'full')}</div>
     <p class="note" style="margin-top:10px">Détail, comparaison et profils personnalisés : Calculs › Référentiel.</p></div>
@@ -2640,7 +2632,8 @@ $('view').addEventListener('click',e=>{
   if((b=e.target.closest('[data-bc]')))return bcEdit(+b.dataset.bc);
   if((b=e.target.closest('[data-ph]')))return phEdit(+b.dataset.ph);
   if((b=e.target.closest('[data-ac]')))return acAct(b.dataset.ac,b);
-  if((b=e.target.closest('[data-dgo]'))){const [r1,s1]=b.dataset.dgo.split(':');if(s1){if(r1==='calculs')calcSeg=s1==='ter'?'terre':s1;else if(r1==='achats')acSeg=s1;else if(r1==='etudes')etSeg=s1;else schSeg=s1}location.hash='#'+r1;return}
+  if((b=e.target.closest('[data-nx]')))return nxAct(b.dataset.nx,b);
+  if((b=e.target.closest('[data-dgo]'))){if(b.dataset.dgo==='nouveau')return wzOpen();const [r1,s1]=b.dataset.dgo.split(':');if(s1){if(r1==='calculs')calcSeg=s1==='ter'?'terre':s1;else if(r1==='achats')acSeg=s1;else if(r1==='etudes')etSeg=s1;else schSeg=s1}location.hash='#'+r1;return}
   if((b=e.target.closest('[data-goto]'))){location.hash='#'+b.dataset.goto;return}
   if((b=e.target.closest('[data-cli]'))){cliSel=b.dataset.cli;render();if(!PC.matches&&$('cliDet'))$('cliDet').scrollIntoView({block:'center'});return}
   if((b=e.target.closest('[data-add]'))){if(locked())return openLic(LOCKMSG);const [k,f]=b.dataset.add.split(':');return k==='c'?editCircuit(null):editRoom(null,+f)}
@@ -2662,11 +2655,11 @@ $('view').addEventListener('click',e=>{
     if(d===0)zoom[schSeg]=Math.max(0.2,Math.min(2,(box.clientWidth-4)/(+box.dataset.w||1)));
     else zoom[schSeg]=Math.max(0.2,Math.min(3,zoom[schSeg]*(d>0?1.25:0.8)));drawSchema();return}
   if((b=e.target.closest('[data-act]'))){const a=b.dataset.act;
-    if(a==='new'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(BLANK());DB.cur=id;S=DB.list[id];location.hash='#projet';if(route==='projet')render();toast('Projet créé')}
+    if(a==='new')wzOpen();
     else if(a==='clinew')cliEdit();
     else if(a==='cliedit')cliEdit(cliSel);
-    else if(a==='cliprj'){if(!canCreate())return;const id='p'+Date.now().toString(36),k=DB.clients[cliSel];DB.list[id]=fix(BLANK());DB.list[id].cli=cliSel;DB.list[id].name=str('Projet '+k.n,120);DB.cur=id;S=DB.list[id];location.hash='#projet';toast('Projet créé')}
-    else if(a==='dup'){if(!canCreate())return;const id='p'+Date.now().toString(36);const c=clone(S);c.name=S.name+' (copie)';c.phase=0;c.ctl=CTL0();c.ch=WORK0('ch');c.mt=WORK0('mt');c.devis.fx=null;delete c.sy;DB.list[id]=c;DB.cur=id;S=c;render();toast('Projet dupliqué')}
+    else if(a==='cliprj')wzOpen({cli:cliSel});
+    else if(a==='dup')dupProj(DB.cur);
     else if(a==='ex'){if(!canCreate())return;const id='p'+Date.now().toString(36);DB.list[id]=fix(clone(EXAMPLE));DB.cur=id;S=DB.list[id];render();toast('Exemple ajouté')}
     else if(a==='del'){if(Object.keys(DB.list).length<2){toast('Gardez au moins un projet : créez-en un autre avant de supprimer celui-ci');return}
       arm(b,'Confirmer : supprimer « '+short(S.name,18)+' »',()=>{phDelAll(DB.cur);delete DB.list[DB.cur];DB.cur=Object.keys(DB.list)[0];S=DB.list[DB.cur];render();toast('Projet supprimé')})}
@@ -2703,15 +2696,17 @@ $('view').addEventListener('input',e=>{
   const t=e.target,id=t.id;
   if(id==='lr_n'||id==='lr_w'){if(id==='lr_n')LRQ.n=str(t.value,40);else LRQ.w=t.value.replace(/[^0-9+ ]/g,'').slice(0,20);licReqSync();return}
   if(id==='q_aid'){aidQ=t.value;$('aidList').innerHTML=aidList();return}if(id==='st_n')return;if(id==='st_k'){const v=parseFloat(String(t.value).replace(',','.'));if(v>=.1&&v<=1){DB.sites[siteK(S.site)]={k:v};save();$('stRes').innerHTML=`<dl class="dl dg">${siteR(siteCalc()).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`}return}
+  if(id==='th_m')return;if(id.startsWith('nz_')&&WZ){const k=id.slice(3),L={name:120,code:20,lieu:120,ncli:80,desc:400,chef:80,auteur:120,inst:60};WZ[k]=k==='lbr'?clampN(t.value,1,1000,15):k==='ne'||k==='nb'?clampI(t.value,0,30,0):str(t.value,L[k]||60);return}
   if(id==='eq_n'){DB.me.n=str(t.value,40).trimStart();save();return}
   if(id==='q_lib'){libQ=t.value;$('libList').innerHTML=libList();return}
   if(id==='q_cli'){cliQ=t.value;$('cliList').innerHTML=cliList();return}
   if(id==='q_prj'){prjQ=t.value;$('prjList').innerHTML=prjList();return}
   if(!id||(locked()&&id!=='licKey'))return;
   const nv=()=>t.type==='number'?(parseFloat(String(t.value).replace(',','.'))||0):t.value;
-  if(id.startsWith('i_')){DB.issuer[id.slice(2)]=str(t.value,120);save()}
+  if(id.startsWith('nf_')){infSet(S,id.slice(3),t.value);$('bnName').textContent=codeN(S);save()}
+  else if(id.startsWith('i_')){DB.issuer[id.slice(2)]=str(t.value,120);save()}
   else if(id==='p_ref'){setRef(t.value);liveProjet();save()}
-  else if(id.startsWith('p_')&&id!=='p_tab'){const k=id.slice(2);S[k]=k==='phase'?+t.value:nv();$(PC.matches?'hdEb':'hdTitle').textContent=S.name||'Projet sans nom';liveProjet();save()}
+  else if(id.startsWith('p_')&&id!=='p_tab'){const k=id.slice(2);S[k]=k==='phase'?+t.value:nv();$('bnName').textContent=codeN(S)||'Projet sans nom';liveProjet();save()}
   else if(id.startsWith('t_')){S.terre[id.slice(2)]=nv();R=compute();$('terreRes').innerHTML=terreRes();save()}
   else if(id.startsWith('ge_')){const k=id.slice(3);S.ge=cleanGe(Object.assign({},S.ge,{[k]:t.value}),S.tds.length);if(t.tagName!=='SELECT'){R=compute();$('geRes').innerHTML=geRes()}save()}
   else if(id==='ea_hp'){S.cad.hp=clampN(t.value,2,6,2.8);$('eaRes').innerHTML=eaBody();save()}
@@ -2732,6 +2727,7 @@ $('view').addEventListener('change',e=>{
   if(id==='et_cir'||id==='et_td'||id==='et_cmd'||id==='et_rev'){if(id==='et_cir')etCir=+t.value;else if(id==='et_td')etTd=+t.value;else if(!locked()){const m=R.cs.filter(x=>x.m),c=(m.find(x=>x.i===etCir)||m[0]).c;if(id==='et_cmd'){if(t.value==='flot')c.cmd='flot';else delete c.cmd}else if(+t.value)c.rev=1;else delete c.rev}const y=scrollY;render();scrollTo(0,y);return}
   if(t.tagName==='SELECT'&&id.startsWith('ge_')){const y=scrollY;render();scrollTo(0,y);return}
   if(t.dataset.phase){const p=DB.list[t.dataset.phase];if(p&&!locked()){p.phase=clampI(t.value,0,5,0);save();toast('Étape enregistrée');$('prjList').innerHTML=prjList()}return}if(!id)return;
+  if(id==='th_m')return themeSet(t.value);if(id==='nz_cli'||id==='nf_cat'){const y=scrollY;render();return scrollTo(0,y)}if(id==='q_ty'){prjT=t.value;$('prjList').innerHTML=prjList();return}
   if(id==='q_ph'){prjF=t.value;$('prjList').innerHTML=prjList();return}
   if(id==='p_tab'){S.tabRoom=+t.value;render()}
   else if(id==='cx_sel'){cxSel=+t.value;drawSchema()}
@@ -3252,13 +3248,13 @@ function syKey(k){return typeof k==='string'&&k.length<170&&/^(etu|adm|doc|dev|(
 function cleanSy(o){if(!o||typeof o!=='object'||!/^u[a-z0-9]{8,24}$/.test(o.u))return null;const r={u:o.u,lim:o.lim?1:0,v:{},h:{},j:[]},V=o.v&&typeof o.v==='object'?o.v:{},H=o.h&&typeof o.h==='object'?o.h:{};Object.keys(V).slice(0,6000).forEach(k=>{if(!syKey(k)||!V[k]||typeof V[k]!=='object')return;const c={};Object.keys(V[k]).slice(0,40).forEach(d=>{const n=clampI(V[k][d],0,1e7,0);if(/^[a-z0-9]{4,12}$/.test(d)&&n)c[d]=n});r.v[k]=c;r.h[k]=H[k]?str(H[k],14):0});
   r.j=(Array.isArray(o.j)?o.j:[]).slice(-300).map(x=>({t:/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x&&x.t)?x.t:'',w:str(x&&x.w,40),r:clampI(x&&x.r,0,5,5),a:str(x&&x.a,160),k:syKey(x&&x.k)?x.k:''})).filter(x=>x.t&&x.a);return r}
 const syHash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
-const ADM=['site','name','lieu','auteur','phase','cli'],DOC=['dt','ea'],NOE=[...ADM,...DOC,'devis','ch','mt','ctl','sy'];
+const ADM=['site','inf','name','lieu','auteur','phase','cli'],DOC=['dt','ea'],NOE=[...ADM,...DOC,'devis','ch','mt','ctl','sy'];
 /* Découpe un projet contrôlé par fix() en parties indépendantes */
 function syUnits(p){const U={},pick=l=>Object.fromEntries(l.map(k=>[k,p[k]]));U.etu=Object.fromEntries(Object.entries(p).filter(([k])=>!NOE.includes(k)));U.adm=pick(ADM);U.doc=pick(DOC);if(!(p.sy&&p.sy.lim))U.dev=p.devis;
   const q=p.ctl,{v,g,c,d,...h}=q;U['ctl.h']=h;[['v',v],['g',g],['c',c],['d',d]].forEach(([n,m])=>Object.keys(m).forEach(k=>U[`ctl.${n}.${k}`]=m[k]));
   U['ch.h']={chef:p.ch.chef,deb:p.ch.deb,fin:p.ch.fin};Object.keys(p.ch.f).forEach(k=>U['ch.f.'+k]=p.ch.f[k]);U['mt.h']={ms:p.mt.ms,gar:p.mt.gar,ct:p.mt.ct,tel:p.mt.tel};
   for(const g in SYL)SYL[g].forEach(l=>p[g][l].forEach(x=>{if(x.id)U[`${g}.${l}#${x.id}`]=x}));return U}
-function sySet(p,k,v){if(k==='etu')Object.assign(p,v);else if(k==='adm'&&!v.site){delete p.site;Object.assign(p,v);if(!p.site)delete p.site}else if(k==='adm'||k==='doc')Object.assign(p,v);else if(k==='dev')p.devis=v;else if(k==='ctl.h')Object.assign(p.ctl,v);else if(k==='ch.h')Object.assign(p.ch,v);else if(k==='mt.h')Object.assign(p.mt,v);
+function sySet(p,k,v){if(k==='etu')Object.assign(p,v);else if(k==='adm'){delete p.site;delete p.inf;Object.assign(p,v);if(!p.site)delete p.site;if(!p.inf)delete p.inf}else if(k==='doc')Object.assign(p,v);else if(k==='dev')p.devis=v;else if(k==='ctl.h')Object.assign(p.ctl,v);else if(k==='ch.h')Object.assign(p.ch,v);else if(k==='mt.h')Object.assign(p.mt,v);
   else if(k.startsWith('ctl.')||k.startsWith('ch.f.')){const [a,b]=k.split('.'),n=k.slice(a.length+b.length+2);if(v===undefined)delete p[a][b][n];else p[a][b][n]=v}
   else{const m=k.match(/^(ch|mt)\.(\w+)#(.+)$/);if(!m||!SYL[m[1]].includes(m[2]))return;const L=p[m[1]][m[2]],i=L.findIndex(x=>x.id===m[3]);if(v===undefined){if(i>=0)L.splice(i,1)}else if(i>=0)L[i]=v;else L.push(v)}}
 function syLab(k,v){if(SYN[k])return SYN[k];let m;if((m=k.match(/^(ch|mt)\.(\w+)#/)))return `${SYR[m[2]]||'Ligne'}${v?' : '+short(v.no||v[mainF[{tasks:'task'}[m[2]]||m[2]]]||v.n||v.s||'',60):''}`;if(k.startsWith('ch.f.'))return 'Fourniture : '+short(k.slice(5),60);if((m=k.match(/^ctl\.c\.(\d+)/)))return 'Essais du circuit '+pad2(+m[1]+1);if((m=k.match(/^ctl\.d\.(.+)/)))return 'Essais du différentiel '+m[1];if(k.startsWith('ctl.g.'))return {terre:'Mesure de terre',ph:'Ordre des phases',agcp:'Essai du différentiel de tête',fonc:'Essai fonctionnel',icc:'Icc mesuré'}[k.slice(6)]||'Essai général';if(k.startsWith('ctl.v.'))return 'Contrôle visuel : '+((VIS.find(a=>a[0]===k.slice(6))||[])[1]||'');return k}
@@ -3374,35 +3370,242 @@ function etapes(){const c=ctlSum(),b=buildBom(R),n=R.cs.length;return [['Client 
 function etapCard(){const L=etapes(),k=L.filter(x=>x[1]).length,s=L.find(x=>!x[1]);return `<div class="card"><div class="row"><h2>Étapes du projet</h2><b>${k} sur ${L.length}</b></div><div class="bar" style="margin:10px 0"><div style="width:${k/L.length*100}%;background:var(--ok)"></div></div>${s?`<button type="button" class="primary" data-dgo="${s[2]}" style="width:100%">Étape suivante : ${s[0].toLowerCase()}</button>`:'<p class="note" style="margin:0">Toutes les étapes sont faites.</p>'}<details style="margin-top:10px"><summary style="cursor:pointer;padding:8px 0;font-weight:600">Voir toutes les étapes</summary>${L.map((x,i)=>`<div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><span class="num">${i+1}</span><span>${x[0]}</span>${x[1]?pl('ok','Fait'):`<button type="button" class="sm" data-dgo="${x[2]}">Ouvrir</button>`}</div>`).join('')}</details><a class="btnlink" href="#aide" style="width:100%;margin-top:8px">Aide : comment faire ?</a></div>`}
 /* [thème, question, étapes, écran, mots pour la recherche] */
 const AID=[
-['Commencer','Créer un projet',['Sur l\'accueil, touchez « Nouveau projet ».','Donnez un nom, choisissez le client et le lieu.','Choisissez l\'alimentation : monophasé ou triphasé.'],'projet','nouveau client lieu'],
+['Commencer','Créer un projet',['Ouvrez Projets, puis touchez « Nouveau projet ».','Suivez les cinq étapes : informations, bâtiment, alimentation, équipe et dates, confirmation.','Choisissez par quoi commencer : croquis, pièces ou circuits.'],'nouveau','nouveau client lieu'],
 ['Commencer','Partir d\'un croquis ou d\'un plan',['Ouvrez Schémas, puis « Croquis et 3D ».','Choisissez une photo, une image, un PDF ou un DXF.','Contrôlez les pièces et les dimensions trouvées, puis nommez chaque pièce.','Passez à l\'étape Électricité : MupELEC place lampes, interrupteurs, prises et tableau.'],'schemas:crq','photo dessin architecte pdf dxf 3d meubles implantation'],
 ['Commencer','Ajouter des circuits à la main',['Ouvrez Circuits et touchez « Circuit ».','Choisissez le type, le nombre, la puissance et la longueur du câble.','Le calibre, la section et la chute de tension se calculent tout seuls.'],'circuits','prise lampe moteur pompe câble section disjoncteur'],
-['Étude','Corriger « Données manquantes »',['L\'accueil liste ce qu\'il faut renseigner.','Le plus souvent, c\'est le court-circuit au compteur : demandez à la SNEL la puissance et l\'Ucc du transformateur, ou relevez la plaque.','Pour un moteur, relevez cos φ, rendement et Id/In sur sa plaque.'],'calculs:cc','icc transformateur snel plaque ucc'],
+['Étude','Corriger « Données manquantes »',['La synthèse du projet liste ce qu\'il faut renseigner.','Le plus souvent, c\'est le court-circuit au compteur : demandez à la SNEL la puissance et l\'Ucc du transformateur, ou relevez la plaque.','Pour un moteur, relevez cos φ, rendement et Id/In sur sa plaque.'],'calculs:cc','icc transformateur snel plaque ucc'],
 ['Étude','Corriger une chute de tension trop forte',['Vérifiez d\'abord la longueur saisie.','Partagez la charge en deux circuits, ou rapprochez un tableau divisionnaire.','MupELEC augmente déjà la section quand c\'est possible.'],'calculs:circuits','tension câble long'],
 ['Étude','Ajouter un tableau divisionnaire',['Dans Circuits, touchez « Tableaux ».','Donnez un nom et la longueur du câble depuis le tableau général.','Cochez les circuits de ce tableau.'],'calculs:tableau','étage annexe atelier td'],
 ['Étude','Prévoir un groupe électrogène',['Ouvrez Calculs, puis « Groupe ».','Choisissez ce qu\'il faut secourir et le type d\'inverseur.','Saisissez les valeurs données par le fournisseur.'],'calculs:ge','secours inverseur snel coupure'],
 ['Étude','Voir les courbes et les schémas de moteurs',['Ouvrez Calculs, puis « Études avancées ».','Choisissez « Courbes », « Moteurs » ou « Multifilaire ».','Faites glisser le schéma avec le doigt pour tout voir.'],'etudes:mot','étoile triangle contacteur commande puissance multifilaire fusible tn it condensateur'],
 ['Étude','Contrôler l\'éclairage d\'une pièce',['Dans la fiche de la pièce, saisissez l\'éclairement visé, le flux de la lampe et le facteur de maintenance.','Ouvrez Études avancées, puis « Éclairement ».'],'etudes:iso','lux lumière lampe carte flux'],
-['Documents','Sortir le dossier technique',['Ouvrez Accueil, puis « Dossier technique et rapports ».','Décochez les parties inutiles et complétez celles qui le demandent.','Touchez « Dossier technique (PDF) » et enregistrez en PDF.'],'docs','pdf imprimer conformité fiche note unifilaire'],
+['Documents','Sortir le dossier technique',['Ouvrez Rapports.','Décochez les parties inutiles et complétez celles qui le demandent.','Touchez « Dossier technique (PDF) » et enregistrez en PDF.'],'docs','pdf imprimer conformité fiche note unifilaire'],
 ['Documents','Envoyer l\'étude en Excel',['Dans Devis, touchez « Excel ».','Le classeur contient l\'étude et le devis avec ses formules. La marge n\'y figure pas.'],'devis','xlsx classeur tableur'],
 ['Devis et achats','Mettre mes prix et ma marge',['Dans Devis, remplacez les prix de départ par vos prix d\'achat.','Saisissez votre marge en pourcentage : le client ne la voit pas.','Si votre bénéfice est déjà dans vos prix, laissez la marge à 0.'],'devis','bénéfice prix vente tva'],
 ['Devis et achats','Remplir la bibliothèque de matériel',['Ouvrez Devis, puis « Matériel et marques ».','Ajoutez un article, ou touchez « Tableau à remplir (CSV) » pour le faire dans Excel.','Enregistrez le tableau en CSV, puis touchez « Importer le tableau ».'],'achats:bib','marque référence fournisseur csv'],
 ['Devis et achats','Passer une commande',['Ouvrez Devis, puis « Commandes ».','Touchez « Créer le bon » en face du fournisseur.','Contrôlez quantités et prix, sortez le PDF, puis passez l\'état à « Envoyé ».','À la livraison, saisissez les quantités reçues dans le bon.'],'achats:bc','bon fournisseur livraison reçu'],
 ['Devis et achats','Suivre le budget du chantier',['Quand le client accepte, ouvrez Budget et touchez « Figer le devis accepté ».','Ajoutez chaque dépense et chaque paiement du client.'],'achats:bud','dépense paiement acompte trésorerie'],
-['Chantier','Suivre les travaux et ajouter des photos',['Ouvrez Accueil, puis « Chantier ».','Ajoutez les tâches, le journal du jour et les photos.','Sortez le rapport de chantier en PDF.'],'chantier','photo tâche journal anomalie planning'],
-['Chantier','Faire les essais et la réception',['Ouvrez Accueil, puis « Ouvrir les essais ».','Saisissez les mesures : terre, isolement, continuité, différentiels.','Sortez le procès-verbal de réception.'],'essais','mesure terre isolement pv'],
-['Équipe','Travailler avec un collègue',['Ouvrez Accueil, puis « Équipe », et saisissez votre nom.','Envoyez une « Copie de chantier, sans prix » ou un « Projet complet, avec prix ».','Votre collègue enregistre le fichier reçu, puis touche « Choisir le fichier ».','À son retour, choisissez son fichier de la même façon pour fusionner.'],'equipe','whatsapp partager fusion collaborateur'],
-['Équipe','Regrouper plusieurs bâtiments',['Sur l\'accueil, touchez « Plusieurs bâtiments ».','Donnez un nom au site, puis ajoutez ou copiez des bâtiments.'],'site','concession école hôpital site'],
-['Sécurité des données','Sauvegarder mes projets',['Sur l\'accueil, touchez « Sauvegarde complète » et gardez le fichier dans Google Drive ou WhatsApp.','Dans Chantier, touchez « Sauvegarder les photos » : elles ne sont pas dans la sauvegarde des projets.','Sur un autre téléphone, utilisez « Importer un fichier ».'],'accueil','perdu téléphone restaurer import export'],
-['Sécurité des données','Mettre l\'application à jour',['Ouvrez MupELEC avec Internet.','En bas de l\'accueil, touchez « Vérifier les mises à jour ».','Vos projets, prix et licence sont gardés.'],'accueil','version nouvelle']];
+['Chantier','Suivre les travaux et ajouter des photos',['Ouvrez Modules, puis « Chantier ».','Ajoutez les tâches, le journal du jour et les photos.','Sortez le rapport de chantier en PDF.'],'chantier','photo tâche journal anomalie planning'],
+['Chantier','Faire les essais et la réception',['Ouvrez Modules, puis « Contrôle et réception ».','Saisissez les mesures : terre, isolement, continuité, différentiels.','Sortez le procès-verbal de réception.'],'essais','mesure terre isolement pv'],
+['Équipe','Travailler avec un collègue',['Ouvrez Modules, puis « Équipe », et saisissez votre nom.','Envoyez une « Copie de chantier, sans prix » ou un « Projet complet, avec prix ».','Votre collègue enregistre le fichier reçu, puis touche « Choisir le fichier ».','À son retour, choisissez son fichier de la même façon pour fusionner.'],'equipe','whatsapp partager fusion collaborateur'],
+['Équipe','Regrouper plusieurs bâtiments',['Ouvrez Modules, puis « Plusieurs bâtiments ».','Donnez un nom au site, puis ajoutez ou copiez des bâtiments.'],'site','concession école hôpital site'],
+['Sécurité des données','Sauvegarder mes projets',['Ouvrez Profil, touchez « Sauvegarde complète » et gardez le fichier dans Google Drive ou WhatsApp.','Dans Chantier, touchez « Sauvegarder les photos » : elles ne sont pas dans la sauvegarde des projets.','Sur un autre téléphone, utilisez « Importer un fichier ».'],'profil','perdu téléphone restaurer import export'],
+['Commencer','Retrouver un écran ou un projet',['Touchez la loupe en haut de l\'écran et tapez un mot.','Ou ouvrez Modules : tous les écrans y sont rangés.','Les ronds numérotés sous le nom du projet mènent à chaque étape. Vert : fait. Orange : à revoir.'],'modules','chercher loupe menu étape'],
+['Sécurité des données','Mettre l\'application à jour',['Ouvrez MupELEC avec Internet.','Ouvrez Profil, puis touchez « Vérifier les mises à jour ».','Vos projets, prix et licence sont gardés.'],'profil','version nouvelle']];
 let aidQ='';const aidN=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function aidList(){const q=aidN(aidQ).split(/\s+/).filter(Boolean),L=AID.filter(a=>q.every(w=>aidN([a[0],a[1],a[2].join(' '),a[4]].join(' ')).includes(w)));return L.length?[...new Set(L.map(a=>a[0]))].map(t=>`<div class="card"><h2 style="margin-bottom:6px">${t}</h2>${L.filter(a=>a[0]===t).map(a=>`<details style="border-top:1px solid var(--line)"${L.length<3?' open':''}><summary style="cursor:pointer;padding:12px 0;font-weight:600">${a[1]}</summary><ol style="margin:0 0 10px;padding-left:22px;display:grid;gap:6px">${a[2].map(x=>`<li>${x}</li>`).join('')}</ol><button type="button" class="sm" data-dgo="${a[3]}" style="margin-bottom:12px">Ouvrir cet écran</button></details>`).join('')}</div>`).join(''):'<div class="empty">Rien trouvé.<br>Essayez un autre mot, comme « commande » ou « photo ».</div>'}
 function vAide(){return `<label class="f">Que voulez-vous faire ?<input id="q_aid" type="search" value="${esc(aidQ)}" placeholder="croquis, prix, commande, photo…"></label><div id="aidList" style="display:grid;gap:12px">${aidList()}</div><p class="note">Une question sans réponse ici ? MUPGLOBAL SARL, WhatsApp +243 995 679 353.</p>`}
 
+
+/* ================= Nouveau visuel : bandeau de projet, tableau de bord, projets, assistant, modules, profil =================
+   Présentation seulement : tous les chiffres viennent de compute() et des projets enregistrés sur l'appareil. */
+const svgI=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const BAT={mai:['Maison','logement'],imm:['Immeuble d\'habitation','logement'],bur:['Bureaux','commercial'],com:['Commerce','commercial'],eco:['École','institutionnel'],hop:['Hôpital, clinique','institutionnel'],hot:['Hôtel','institutionnel'],adm:['Administration','institutionnel'],ind:['Usine, atelier','industriel'],cul:['Lieu de culte','institutionnel'],aut:['Autre','']};
+const batDef=p=>p.inf&&p.inf.cat||{logement:'mai',commercial:'bur',industriel:'ind',institutionnel:'adm'}[p.usage]||'mai';
+/* Dessins d'origine, un par type de bâtiment */
+function batSvg(k){
+  const r=(x,y,w,h,f,q='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${q}/>`,g=(x,y,nx,ny,w,h,dx,dy,f)=>{let o='';for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)o+=r(x+i*dx,y+j*dy,w,h,f);return o},pg=(p,f)=>`<polygon points="${p}" fill="${f}"/>`,tr=(x,s=1)=>r(x-1.2*s,78-12*s,2.4*s,12*s,'#6B4A2E')+`<circle cx="${x}" cy="${78-16*s}" r="${8*s}" fill="#3E9A57"/><circle cx="${x+4*s}" cy="${78-12*s}" r="${6*s}" fill="#2F8147"/>`,W='#F7F9FC',S='#D5DEEC',V='#2E6CC7',L='#FFD566';
+  const B={mai:()=>r(108,46,58,32,W)+pg('100,48 137,22 174,48','#B5532F')+r(132,56,11,22,'#6B4A2E')+r(114,54,12,10,V)+r(149,54,12,10,L)+r(156,24,6,14,'#96442A')+tr(90)+tr(184,.8),
+    imm:()=>r(112,12,52,66,W)+r(112,12,52,4,S)+g(117,20,4,5,8,7,12,11,V)+g(141,31,1,2,8,7,12,22,L)+r(133,70,10,8,'#33445F')+r(168,30,26,48,'#E3EAF5')+g(172,36,2,4,6,5,10,10,V)+tr(98),
+    bur:()=>r(92,28,92,50,'#25406F')+g(95,32,8,4,9,8,11,11,'#8FC1F5')+g(106,43,2,2,9,8,44,11,L)+r(88,25,100,4,W)+r(130,62,18,16,'#DCE9FA')+r(138.5,62,1,16,'#25406F')+tr(80)+tr(198,.8),
+    com:()=>r(92,38,92,40,W)+r(92,30,92,10,'#1450B4')+[0,1,2,3,4,5,6,7].map(i=>r(92+i*11.5,44,11.5,8,i%2?'#F7F9FC':'#D9482B')).join('')+r(98,55,32,18,'#9CC8F5')+r(146,55,32,18,'#9CC8F5')+r(133,55,10,23,'#33445F')+tr(80,.8)+tr(197,.9),
+    eco:()=>r(84,42,108,36,'#F3E3C7')+pg('122,42 138,26 154,42','#B5532F')+`<circle cx="138" cy="36" r="4" fill="#fff" stroke="#33445F"/>`+g(90,49,3,2,8,8,11,14,V)+g(156,49,3,2,8,8,11,14,V)+r(132,60,12,18,'#33445F')+r(76,18,1.6,60,'#67758F')+r(77.6,18,13,8,'#F5B82E')+tr(200,.8),
+    hop:()=>r(96,20,54,58,W)+r(150,40,42,38,'#E6EEF9')+r(115,24,16,16,'#1450B4')+`<path d="M119.5 27v10M126.5 27v10M119.5 32h7" stroke="#fff" stroke-width="2.4" fill="none"/>`+g(101,45,5,2,6,7,10,11,V)+g(156,46,3,2,7,7,12,12,V)+r(116,67,14,11,'#33445F')+tr(84),
+    hot:()=>r(110,10,46,68,'#F3E3C7')+g(115,26,3,4,8,7,14,11,V)+g(129,37,1,1,8,7,1,1,L)+r(114,14,38,8,'#56279F')+`<text x="133" y="20.4" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">HÔTEL</text>`+r(104,70,58,3,'#56279F')+r(127,73,12,5,'#33445F')+tr(94)+tr(174),
+    adm:()=>pg('90,40 138,18 186,40',S)+r(92,40,92,5,W)+g(97,45,7,1,6,27,13,1,W)+r(92,45,92,27,'#B9C8DF','opacity=".55"')+g(97,45,7,1,6,27,13,1,W)+r(88,72,100,6,S)+r(132,52,12,20,'#33445F')+tr(78,.9)+tr(198,.9),
+    ind:()=>r(92,46,96,32,'#C9D5E6')+pg('92,46 92,32 116,46','#8496B3')+pg('116,46 116,32 140,46','#8496B3')+pg('140,46 140,32 164,46','#8496B3')+pg('164,46 164,32 188,46','#8496B3')+r(176,12,7,26,'#B5532F')+`<circle cx="186" cy="10" r="4" fill="#fff" opacity=".8"/><circle cx="194" cy="6" r="5.5" fill="#fff" opacity=".6"/>`+r(100,54,26,24,'#33445F')+g(134,54,4,1,9,8,12,1,L)+tr(80,.8),
+    cul:()=>r(112,44,64,34,W)+pg('106,46 144,22 182,46','#8A5A36')+r(96,26,18,52,'#E6EEF9')+pg('93,27 105,10 117,27','#8A5A36')+`<path d="M138 78V64a6 6 0 0 1 12 0v14z" fill="#6B4A2E"/><circle cx="144" cy="40" r="5" fill="${V}"/><path d="M121 70V58a4 4 0 0 1 8 0v12zM159 70V58a4 4 0 0 1 8 0v12zM101 46V38a4 4 0 0 1 8 0v8z" fill="${V}"/>`+tr(192,.9),
+    aut:()=>r(104,34,56,44,'#DCE5F2')+g(109,40,4,3,8,7,12,12,'#9FB4D4')+r(104,34,56,3,'#F5B82E')+r(174,14,3,64,'#E08A1E')+r(132,16,58,3,'#E08A1E')+r(140,19,1,14,'#33445F')+r(136,33,9,5,'#33445F')+tr(90)};
+  return `<svg viewBox="0 0 220 90" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect width="220" height="90" fill="#BFDAF7"/><rect y="46" width="220" height="34" fill="#DCEBFB"/><circle cx="36" cy="20" r="8" fill="#FFE08A"/><path d="M52 30h26a6 6 0 0 0-5-9 9 9 0 0 0-16-1 6 6 0 0 0-5 10z" fill="#fff" opacity=".9"/><path d="M0 78V64h14v-9h12v12h12V58h14v20z" fill="#A9C5E8"/>${(B[k]||B.aut)()}<rect y="78" width="220" height="12" fill="#5FAE6B"/><rect y="84" width="220" height="6" fill="#8393AB"/></svg>`;
+}
+const batImg=p=>p.inf&&p.inf.img?`<img src="${p.inf.img}" alt="">`:batSvg(batDef(p));
+function cleanInf(o){if(!o||typeof o!=='object')return null;const r={},t=(k,n)=>{const v=str(o[k],n).trim();if(v)r[k]=v};t('code',20);t('desc',400);t('chef',80);if(typeof o.cat==='string'&&/^(mai|imm|bur|com|eco|hop|hot|adm|ind|cul|aut)$/.test(o.cat))r.cat=o.cat;if(typeof o.img==='string'&&o.img.length<12e4&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.img))r.img=o.img;if(+o.arc)r.arc=1;return Object.keys(r).length?r:null}
+function infSet(p,k,v){const q=cleanInf(Object.assign({},p.inf,{[k]:v}));if(q)p.inf=q;else delete p.inf}
+function nextCode(){let m=0;Object.values(DB.list).forEach(p=>{const x=/^P-(\d{1,6})$/.exec(p.inf&&p.inf.code||'');if(x)m=Math.max(m,+x[1])});return 'P-'+String(m+1).padStart(3,'0')}
+const codeN=p=>(p.inf&&p.inf.code?p.inf.code+' – ':'')+p.name;
+const isArc=p=>!!(p.inf&&p.inf.arc);
+function imgSmall(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),i=new Image(),no=()=>{URL.revokeObjectURL(u);ko(new Error('image'))};i.onerror=no;i.onload=()=>{const k=Math.min(1,480/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);let d=c.toDataURL('image/jpeg',.66);if(d.length>=12e4)d=c.toDataURL('image/jpeg',.4);d.length>100&&d.length<12e4?ok(d):ko(new Error('image'))};i.src=u})}
+/* ---- apparence ---- */
+const themeGet=()=>{try{return oneOf(localStorage.getItem('mupelec-theme'),['light','dark','auto'],'light')}catch(e){return 'light'}};
+function themeSet(t){try{localStorage.setItem('mupelec-theme',t)}catch(e){}themeApply(t)}
+function themeApply(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t}
+themeApply(themeGet());
+/* ---- étapes et bandeau ---- */
+const STEPS=[['projet','Informations'],['pieces','Bâtiment'],['schemas:crq','Plan'],['circuits','Circuits'],['calculs:branchement','Bilan de puissance'],['calculs:circuits','Câbles'],['calculs:sel','Protections'],['calculs:tableau','Tableaux'],['calculs:ter','Mise à la terre'],['schemas:unif','Schémas'],['devis','Devis'],['docs','Dossier'],['chantier','Chantier'],['essais','Réception']];
+/* Un repère vert n'apparaît que si la chose est vérifiable dans le projet */
+function stepSt(){const n=R.cs.length,w=n?(R.cs.some(x=>x.status!=='ok')?'warn':'ok'):'',b=buildBom(R),c=ctlSum(),g=S.ctl&&S.ctl.g&&S.ctl.g.terre,prot=R.alerts.some(a=>a[0]==='bad');
+  return [cliOf(S)&&S.lieu.trim()?'ok':'',S.rooms.length?'ok':'',S.cad.e.length?'ok':'',n?'ok':'',n?'ok':'',w,n?(prot||!R.cc.ok?'warn':'ok'):'',n?(prot?'warn':'ok'):'',g?'ok':'',n?'ok':'',n&&!noPx(b).length&&b.some(x=>PR[x[0]]!=null)?'ok':'',n?(R.etat[0]!=='bad'&&!R.missing.length?'ok':'warn'):'',S.ch.tasks.length?(chSum(S.ch).pct>=100?'ok':'warn'):'',c.full&&!c.ko.length?'ok':c.ko.length?'warn':'']}
+const stepIdx=()=>{const k=segKey(),m={'schemas:cad':2,'calculs:phases':4,'calculs:cc':6};if(k in m)return m[k];const i=STEPS.findIndex(s=>s[0]===k);return i>=0?i:k.startsWith('schemas:')?9:k.startsWith('achats')?10:-1};
+const GPG={bord:['Tableau de bord','Tous vos projets'],projets:['Projets','Recherche, suivi et planning'],clients:['Clients','Vos contacts et leurs projets'],nouveau:['Nouveau projet','Cinq étapes, modifiables ensuite'],modules:['Modules',''],profil:['Profil et paramètres','Entreprise, licence, sauvegarde, apparence'],aide:['Aide','']};
+const modName=()=>{const k=segKey(),m=MENU.flatMap(g=>g[1]).find(x=>x[0]===k);return m?m[1]:'Projet'};
+function navTo(k){const [r,s]=k.split(':');if(s){if(r==='calculs')calcSeg=s==='ter'?'terre':s;else if(r==='achats')acSeg=s;else if(r==='etudes')etSeg=s;else if(r==='schemas')schSeg=s}if(location.hash==='#'+r&&route===r){render();scrollTo(0,0)}else location.hash='#'+r}
+function bnPaint(){
+  const G=GPG[route],b=$('bn'),p=$('pn');$('main').classList.toggle('hasfab',!$('fab').hidden);
+  $('hdTitle').innerHTML=PC.matches?'Électricité de bâtiment':'Mup<span>ELEC</span>™';$('hdEb').textContent=licLabel();
+  const w=(DB.me&&DB.me.n||issuerName()||'Profil').trim();$('who').innerHTML=`<i>${esc(w.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</i>${esc(short(w,22))}`;
+  if(G){b.innerHTML=`<div class="pt"><h2>${G[0]}</h2><span class="sub">${G[1]||(route==='modules'?'Projet ouvert : '+esc(codeN(S)):'')}</span></div>`;p.innerHTML='';return}
+  const i=stepIdx(),st=stepSt();
+  b.innerHTML=`<div class="bn"><div class="bn-h"><a href="${route==='accueil'?'#projets':'#accueil'}" aria-label="${route==='accueil'?'Retour aux projets':'Synthèse du projet'}">${svgI('M19 12H5M11 6l-6 6 6 6')}</a><div style="min-width:0"><b id="bnName">${esc(codeN(S))}</b><span>${i>=0?`Étape ${i+1} sur ${STEPS.length} : ${STEPS[i][1]}`:route==='accueil'?'Synthèse du projet':esc(modName())}</span></div><div class="bn-i">${batImg(S)}</div></div>
+   <nav class="stp" aria-label="Étapes de l'étude">${STEPS.map((s,j)=>`<button type="button" class="${st[j]}" data-go="${s[0]}" data-l="${s[1]}" title="${s[1]}" aria-label="${j+1}. ${s[1]}${st[j]==='ok'?', fait':st[j]==='warn'?', à revoir':''}"${j===i?' aria-current="step"':''}><i>${st[j]==='ok'&&j!==i?'✓':j+1}</i></button>`).join('')}</nav></div>`;
+  p.innerHTML=i<0?'':`<div class="pn2">${i?`<button type="button" data-go="${STEPS[i-1][0]}">‹ ${STEPS[i-1][1]}</button>`:''}${i<STEPS.length-1?`<button type="button" class="primary" data-go="${STEPS[i+1][0]}">${STEPS[i+1][1]} ›</button>`:''}</div>`;
+  const q=b.querySelector('[aria-current]'),n=b.querySelector('.stp');if(q)n.scrollLeft=q.offsetLeft-n.offsetLeft-(n.clientWidth-q.offsetWidth)/2;
+}
+['bn','pn'].forEach(k=>$(k).addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)navTo(b.dataset.go)}));
+/* ---- compteurs, anneaux, calendrier ---- */
+const tile=(c,i,l,v,s)=>`<div class="tile i ${c}">${svgI(NI[i])}<span>${l}</span><b>${v}</b><small>${s||'&nbsp;'}</small></div>`;
+const DNC=['#1D62C9','#1F8A3C','#D9700F','#7340C8','#0E8EA3','#C0325E','#7D8AA3'];
+function donut(L,mid,sub,un,dec=0){
+  L=L.filter(x=>x[1]>0);const T=L.reduce((a,x)=>a+x[1],0);if(!T)return '<p class="note">Rien à afficher pour le moment.</p>';
+  if(L.length>6&&!L[0][2]){L=[...L].sort((a,b)=>b[1]-a[1]);L=[...L.slice(0,5),['Autres',L.slice(5).reduce((a,x)=>a+x[1],0)]]}
+  const C=2*Math.PI*46;let o=0;const arc=L.map((x,i)=>{const d=x[1]/T*C,s=`<circle cx="60" cy="60" r="46" fill="none" stroke="${x[2]||DNC[i]}" stroke-width="18" stroke-dasharray="${Math.max(.5,d-(L.length>1?1.6:0))} ${C}" stroke-dashoffset="${-o}"/>`;o+=d;return s}).join('');
+  return `<div class="dn"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(L.map(x=>`${x[0]} ${fr(x[1],dec)} ${un}`).join(', '))}"><g transform="rotate(-90 60 60)">${arc}</g><text x="60" y="61" text-anchor="middle" font-size="19">${mid}</text><text x="60" y="76" text-anchor="middle" font-size="10.5">${sub}</text></svg><ul>${L.map((x,i)=>`<li><i style="background:${x[2]||DNC[i]}"></i><span>${esc(x[0])}</span><b>${fr(x[1],dec)}${un?' '+un:''}</b></li>`).join('')}</ul></div>`;
+}
+function calCard(D){
+  const t=today(),y=+t.slice(0,4),m=+t.slice(5,7)-1,n=new Date(y,m+1,0).getDate(),f=(new Date(y,m,1).getDay()+6)%7,M={};D.forEach(x=>{(M[x.d]=M[x.d]||[]).push(x)});let o=['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(f);
+  for(let d=1;d<=n;d++){const k=t.slice(0,8)+pad2(d),q=M[k];o+=`<span class="${[k===t?'tj':'',q?(q.some(x=>x.late)?'lt':'du'):''].join(' ').trim()}"${q?` title="${q.length} échéance${q.length>1?'s':''}"`:''}>${d}</span>`}
+  return `<div class="card"><h2 style="margin-bottom:10px;text-transform:capitalize">${new Date(y,m,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</h2><div class="cal">${o}</div><h3 style="margin-top:14px">Échéances</h3>${D.length?dueRows(D,6):'<p class="note">Rien en retard ni prévu dans les 30 jours.</p>'}</div>`;
+}
+/* Chaque projet est recalculé avec ses propres données ; le projet ouvert n'est pas modifié */
+function projStats(){
+  const o=S,o2=R,out=[];
+  try{Object.entries(DB.list).forEach(([id,p])=>{S=p;const r=R=compute(),u={},c={ok:0,warn:0,bad:0};r.cs.forEach(x=>{u[x.c.type]=(u[x.c.type]||0)+x.P;c[x.status]++});const E=etapes();
+    out.push({id,p,Pd:r.Pd,Pinst:r.Pinst,u,c,n:r.cs.length,etat:r.etat,bad:r.cs.length?r.alerts.filter(a=>a[0]==='bad'):[],ttc:totals(buildBom(r)).ttc,ch:chSum(p.ch),av:Math.round(E.filter(x=>x[1]).length/E.length*100)})})}finally{S=o;R=o2}
+  return out;
+}
+const QK=[['nouveau','Nouveau projet','prj','b'],['schemas:crq','Croquis et plan','pla','a'],['pieces','Pièces','bat','t'],['circuits','Circuits','cir','c'],['calculs:branchement','Bilan de puissance','cal','a'],['calculs:ecl','Éclairage','lum','c'],['schemas:unif','Schémas','uni','d'],['devis','Devis','dev','b'],['docs','Dossier technique','dev','a'],['chantier','Chantier','cha','c'],['clients','Clients','cli','d'],['modules','Tous les modules','bord','t']];
+const qkGrid=L=>`<div class="qk">${L.map(q=>`<button type="button" data-dgo="${q[0]}"><span class="ic ${q[3]}">${svgI(NI[q[2]])}</span>${q[1]}</button>`).join('')}</div>`;
+const licBar=()=>licensed()?'':`<div class="card"><div class="row"><div><b>${esc(licLabel())}</b><p class="sub">Vos projets restent toujours consultables.</p></div><a class="btnlink sm primary" href="#profil">Activer la licence</a></div></div>`;
+function vBord(){
+  const st=projStats().filter(s=>!isArc(s.p)),D=dues().filter(d=>!isArc(DB.list[d.id])),late=D.filter(d=>d.late).length,nb=st.reduce((a,s)=>a+s.bad.length,0),nph=(...k)=>st.filter(s=>k.includes(s.p.phase)).length,P=st.reduce((a,s)=>a+s.Pd,0)/1000,C={ok:0,warn:0,bad:0},T={},U={};
+  st.forEach(s=>{for(const k in C)C[k]+=s.c[k];const l=s.p.inf&&s.p.inf.cat?BAT[s.p.inf.cat][0]:USAGE[s.p.usage];T[l]=(T[l]||0)+s.Pd/1000;for(const k in s.u)U[k]=(U[k]||0)+s.u[k]/1000});
+  const nc=C.ok+C.warn+C.bad,us=Object.entries(U).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[TYPES[k].label,v]),rec=[...st].reverse().sort((a,b)=>(b.id===DB.cur)-(a.id===DB.cur)).slice(0,5);
+  return `${nouvCard()}${installCard()}${licBar()}
+  <div class="tiles">${tile('a','prj','Projets en cours',nph(0,2,3),`${st.length} projet${st.length>1?'s':''} au total`)}${tile('c','dev','Devis en attente',nph(1),'envoyés au client')}${tile('b','ess','Projets terminés',nph(4),'étape indiquée par vous')}${tile('d','cir','Puissance de pointe',fr(P,1)+' kW','somme de vos projets')}${tile(nb?'e':'b','sh','Points bloquants',nb,'à corriger dans les études')}${tile(late?'e':'t','ref','Échéances en retard',late,`${D.length-late} dans les 30 jours`)}</div>
+  <div class="card"><h2 style="margin-bottom:12px">Accès rapide</h2>${qkGrid(QK)}</div>
+  <div class="g2"><div>
+    <div class="card"><div class="row" style="margin-bottom:8px"><h2>Projets récents</h2><a class="btnlink sm" href="#projets">Tous les projets</a></div>${rec.map(s=>`<button type="button" class="mini" data-due="${s.id}:accueil">${batImg(s.p)}<span style="min-width:0"><b>${esc(codeN(s.p))}</b><br><span class="sub" style="margin:0">${esc((cliOf(s.p)||{n:'Client non indiqué'}).n)} · ${fr(s.Pd/1000,1)} kW</span></span>${phPill(s.p)}</button>`).join('')||'<p class="note">Aucun projet.</p>'}</div>
+    <div class="card"><h2 style="margin-bottom:12px">Puissance par type de bâtiment</h2>${donut(Object.entries(T).sort((a,b)=>b[1]-a[1]),fr(P,1),'kW de pointe','kW',1)}</div>
+    <div class="card"><h2 style="margin-bottom:10px">Puissance installée par usage</h2>${us.length?hbars(us,'kW')+'<p class="note">Total de tous les projets, avant coefficients.</p>':'<p class="note">Aucun circuit saisi.</p>'}</div></div>
+   <div><div class="card"><h2 style="margin-bottom:12px">État des circuits</h2>${donut([['Contrôles OK',C.ok,'#1F8A3C'],['À revoir',C.warn,'#D9700F'],['Non conformes',C.bad,'#C93030']],nc,'circuits','')}</div>
+    <div class="card"><h2 style="margin-bottom:8px">Alertes techniques</h2>${nb?`<ul class="alerts">${st.flatMap(s=>s.bad.map(b=>`<li class="bad"><b>${esc(s.p.name)}</b><br>${esc(b[1])}</li>`)).slice(0,5).join('')}</ul>${nb>5?`<p class="note" style="margin-top:6px">Et ${nb-5} autres.</p>`:''}`:'<p class="note">Aucun point bloquant sur les contrôles réalisés par le logiciel.</p>'}</div>
+    ${calCard(D)}</div></div>`;
+}
+/* ---- projets ---- */
+let prjT='',prjV=(()=>{try{return localStorage.getItem('mupelec-vue')==='liste'?'liste':'cartes'}catch(e){return 'cartes'}})();
+function prjList(){
+  const q=aidN(prjQ.trim()),L=projStats().filter(s=>(prjF==='arc'?isArc(s.p):!isArc(s.p)&&(prjF===''||s.p.phase===+prjF))&&(!prjT||batDef(s.p)===prjT)&&(!q||aidN([codeN(s.p),s.p.lieu,(cliOf(s.p)||{n:''}).n,s.p.inf&&s.p.inf.chef||''].join(' ')).includes(q))).reverse();
+  if(!L.length)return '<div class="empty">Aucun projet ne correspond.</div>';
+  const ps=s=>`<select data-phase="${s.id}" aria-label="Étape de ${esc(s.p.name)}"${locked()?' disabled':''}>${PHASES.map((p,i)=>`<option value="${i}"${i===s.p.phase?' selected':''}>${p[0]}</option>`).join('')}</select>`,cn=s=>esc((cliOf(s.p)||{n:'Client non indiqué'}).n),bl=s=>!s.n?pl('warn','À commencer'):s.bad.length?pl('bad',s.bad.length+' bloquant'+(s.bad.length>1?'s':'')):pl(...s.etat);
+  if(PC.matches&&prjV==='liste')return `<div class="card" style="padding:0;overflow:hidden"><div class="tw"><table><thead><tr><th>Projet</th><th>Client</th><th>Lieu</th><th class="r">Circuits</th><th class="r">Pointe</th><th class="r">Devis TTC</th><th class="r">Avancement</th><th>Étude</th><th>Étape</th></tr></thead><tbody>${L.map(s=>`<tr class="${s.id===DB.cur?'cur':''}"><td><button type="button" class="lk" data-due="${s.id}:accueil">${esc(codeN(s.p))}</button></td><td>${cn(s)}</td><td>${esc(s.p.lieu)}</td><td class="r">${s.n}</td><td class="r">${fr(s.Pd/1000,1)} kW</td><td class="r">${s.n?`${fr(s.ttc)} ${esc(s.p.devis.dev)}`:'—'}</td><td class="r">${s.av} %</td><td>${bl(s)}</td><td>${ps(s)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return `<div class="pcs">${L.map(s=>`<div class="pc${s.id===DB.cur?' cur':''}"><div class="pc-i">${batImg(s.p)}${phPill(s.p)}</div><div class="pc-b"><button type="button" class="lk" data-due="${s.id}:accueil">${esc(codeN(s.p))}</button><p class="sub">${cn(s)} · ${esc(s.p.lieu)||'lieu non indiqué'}<br>${s.n} circuit${s.n>1?'s':''} · ${fr(s.Pd/1000,1)} kW${s.n?` · ${fr(s.ttc)} ${esc(s.p.devis.dev)}`:''}</p><div><div class="row" style="font-size:13px;margin-bottom:4px"><span>Avancement</span><b>${s.av} %</b></div><div class="bar"><div style="width:${s.av}%;background:var(--ok)"></div></div></div><div class="row">${bl(s)}<span style="flex:1;max-width:170px">${ps(s)}</span></div><div class="pc-a"><button type="button" class="primary" data-due="${s.id}:accueil">Ouvrir</button><button type="button" data-nx="dup:${s.id}">Copier</button><button type="button" data-nx="arc:${s.id}">${isArc(s.p)?'Rétablir':'Archiver'}</button></div></div></div>`).join('')}</div>`;
+}
+function vProjets(){
+  const V=Object.values(DB.list),A=V.filter(p=>!isArc(p)),n=(...k)=>A.filter(p=>k.includes(p.phase)).length,g=gantt(A.map(p=>{const [a,b]=chDates(p.ch),s=chSum(p.ch);return {n:p.name,a,b,p:s.pct,late:s.pct<100&&b&&b<today()}}));
+  return `<div class="tiles">${tile('a','prj','Projets',A.length,'hors archives')}${tile('c','cal','À l\'étude',n(0,1),'étude ou devis')}${tile('d','cha','Acceptés, en chantier',n(2,3),'')}${tile('b','ess','Terminés',n(4),'')}${tile('t','dev','Archivés',V.length-A.length,'')}</div>
+  <div class="card"><div class="fgrid">${fld('q_prj','Rechercher un projet, un client ou un lieu',prjQ,'search','full')}${sel('q_ph','Étape',prjF,[['','Toutes'],...PHASES.map((p,i)=>[i,p[0]]),['arc','Archivés']])}${sel('q_ty','Bâtiment',prjT,[['','Tous'],...Object.entries(BAT).map(([k,b])=>[k,b[0]])])}</div><div class="btns grow" style="margin-top:12px"><button type="button" class="primary" data-act="new">Nouveau projet</button><button type="button" class="pc-only" data-nx="vue">${prjV==='liste'?'Afficher en cartes':'Afficher en liste'}</button></div></div>
+  <div id="prjList">${prjList()}</div><div class="card"><h2 style="margin-bottom:10px">Planning des chantiers</h2>${g||'<p class="note">Indiquez le début et la fin prévue dans la rubrique Chantier de chaque projet.</p>'}</div>
+  <div class="card"><h2 style="margin-bottom:10px">Fichiers</h2>${projActs()}<p class="note" style="margin-top:10px">Les projets restent sur cet appareil : le téléphone et le PC ne se synchronisent pas tout seuls. Pour passer un projet de l'un à l'autre, exportez-le puis importez le fichier.</p></div>`;
+}
+function dupProj(id){const p=DB.list[id];if(!p||!canCreate())return;const n='p'+Date.now().toString(36),c=clone(p);c.name=str(p.name+' (copie)',120);c.phase=0;c.ctl=CTL0();c.ch=WORK0('ch');c.mt=WORK0('mt');c.devis.fx=null;delete c.sy;if(c.inf){infSet(c,'arc',0);if(c.inf&&c.inf.code)infSet(c,'code',nextCode())}DB.list[n]=c;DB.cur=n;S=c;toast('Projet dupliqué');if(route==='accueil')render();else location.hash='#accueil'}
+/* ---- synthèse du projet ---- */
+function vAccueil(){
+  const f=R.feed,t=totals(buildBom(R)),nb=R.alerts.filter(a=>a[0]==='bad').length,nw=R.alerts.filter(a=>a[0]==='warn').length,al=R.alerts.length?R.alerts:[['ok','Aucune alerte sur les contrôles réalisés par le logiciel.']],q=ctlSum(),I=S.inf||{};
+  return `<div class="tiles">${tile('a','cal','Puissance installée',fr(R.Pinst/1000,1)+' kW','avant coefficients')}${tile('c','cir','Puissance de pointe',fr(R.Pd/1000,1)+' kW',`ks ${fr(R.ks,2)} sur éclairage et prises`)}${tile('d','bord','Abonnement',fr(Math.ceil(R.Skva))+' kVA',`cos φ ${fr(R.cosm,2)}`)}${tile('t','sh','AGCP',f.In+' A',`${R.triSupply?'4P':'2P'} · ${idnL()}`)}${tile('a','cab','Câble arrivée',(R.triSupply?'5G':'3G')+fsec(f.sec)+' mm²',`ΔU ${fr(f.du,2)} %`)}${tile('b','dev','Devis TTC',fr(t.ttc)+' '+esc(S.devis.dev),`dont matériel ${fr(t.mat)}`)}</div>
+  <div class="g2"><div>
+  <div class="card"><div class="row"><h2>Fiche du projet</h2><a class="btnlink sm" href="#projet">Modifier</a></div>${I.desc?`<p style="margin:8px 0 0">${esc(I.desc)}</p>`:''}<dl class="dl dg" style="margin-top:12px">${[['Client',cliOf(S)?cliOf(S).n:''],['Lieu',S.lieu],['Bâtiment',I.cat?BAT[I.cat][0]:USAGE[S.usage]],['Étages et pièces',`${S.etg.length} étage${S.etg.length>1?'s':''}, ${S.rooms.length} pièce${S.rooms.length>1?'s':''}`],['Alimentation',S.alim==='tri'?'Triphasé 400 V':'Monophasé 230 V'],['Circuits',String(R.cs.length)],['Chef de projet',I.chef],['Étude réalisée par',S.auteur],['Référentiel',profTag()]].map(r=>`<dt>${r[0]}</dt><dd style="overflow-wrap:anywhere">${esc(r[1])||'—'}</dd>`).join('')}</dl><a class="btnlink sm" href="#site" style="margin-top:12px">${S.site?'Site : '+esc(S.site):'Plusieurs bâtiments'}</a></div>
+  ${etapCard()}
+  <div class="card"><h2>Documents</h2><p class="sub" style="margin-bottom:12px">Dossier technique complet, rapport de conformité, fiches des circuits, note de calcul et devis.</p><a class="btnlink" href="#docs" style="width:100%;margin-bottom:8px">Dossier technique et rapports</a>
+    <div class="btns grow"><button type="button" class="primary" data-act="note">Note de calcul (PDF)</button><button type="button" data-act="devispdf">Devis (PDF)</button><button type="button" data-act="share">Partager le rapport</button></div></div></div>
+  <div><div class="card"><div class="row"><h2>État de l'étude</h2><span class="pill ${R.etat[0]}">${R.etat[1]}</span></div>${R.missing.length?`<p class="note" style="margin-top:8px">À renseigner : ${esc(R.missing.join(' ; '))}.</p>`:''}<p class="note" style="margin-top:8px">Une étude n'est validée qu'après contrôle par un ingénieur et mesures sur site.</p></div>
+  <div class="card"><div class="row" style="margin-bottom:10px"><h2>Points de contrôle</h2><span>${nb?pl('bad',`${nb} bloquant${nb>1?'s':''}`)+' ':''}${nw?pl('warn',nw+' à revoir'):''}${!nb&&!nw?pl('ok','Contrôles OK'):''}</span></div><ul class="alerts">${al.map(a=>`<li class="${a[0]}">${esc(a[1])}</li>`).join('')}</ul></div>
+  <div class="card"><div class="row"><h2>Essais et réception</h2><span class="pill ${q.etat[0]}">${q.etat[1]}</span></div><p class="sub" style="margin-bottom:12px">${q.ok} contrôle${q.ok>1?'s':''} conforme${q.ok>1?'s':''} sur ${q.n}. Mesures sur site, réserves et procès-verbal.</p><a class="btnlink" href="#essais" style="width:100%">Ouvrir les essais</a></div>
+  ${workCard()}
+  <div class="card"><h2 style="margin-bottom:12px">Gérer ce projet</h2><div class="btns grow"><button type="button" data-act="dup">Dupliquer</button><button type="button" data-act="export">Exporter ce projet</button><button type="button" data-nx="arc:${DB.cur}">${isArc(S)?'Rétablir':'Archiver'}</button><button type="button" class="danger" data-act="del">Supprimer le projet</button></div></div></div></div>`;
+}
+/* ---- modules et profil ---- */
+const MCO=['a','t','c','d','b','a'];
+function vModules(){return MENU.map((g,i)=>[g[0],g[1].filter(m=>m[0]!=='modules').map(m=>[m[0],m[1],m[2],MCO[i]])]).map(g=>`<div class="card"><h2 style="margin-bottom:12px">${g[0]}</h2>${qkGrid(g[1])}</div>`).join('')}
+function issCard(){const I=DB.issuer;return `<div class="card"><h2>Mon entreprise</h2><p class="sub" style="margin-bottom:12px">Imprimée en tête des notes de calcul et des devis, qui sont établis sous sa responsabilité. Ce réglage vaut pour tous les projets de cet appareil.</p><div class="fgrid">${licensed()?`<label class="f full">Raison sociale (titulaire de la licence, non modifiable)<input id="i_name_ro" type="text" value="${esc(LIC.name)}" disabled></label>`:fld('i_name','Raison sociale',I.name,'text','full')}${fld('i_adr','Adresse',I.adr,'text','full')}${fld('i_tel','Téléphone',I.tel)}${fld('i_rccm','RCCM ou Id. nat.',I.rccm)}</div></div>`}
+function vProfil(){
+  return `<div class="g2"><div>${issCard()}
+  <div class="card"><h2 style="margin-bottom:12px">Moi</h2><div class="fgrid">${fld('eq_n','Mon nom',DB.me.n,'text','full')}${sel('eq_r','Mon rôle',DB.me.r,ROL.map((r,i)=>[i,r]),'full')}</div><p class="note" style="margin-top:10px">Votre nom signe vos changements quand vous travaillez en équipe.</p><a class="btnlink" href="#equipe" style="width:100%;margin-top:10px">Travailler en équipe</a></div>
+  <div class="card"><h2 style="margin-bottom:12px">Apparence</h2><div class="fgrid">${sel('th_m','Couleurs de l\'application',themeGet(),[['light','Claires'],['dark','Sombres'],['auto','Comme le téléphone ou le PC']],'full')}</div></div></div>
+  <div>${licCard()}${installCard()}
+  <div class="card"><h2 style="margin-bottom:12px">Sauvegarde</h2><div class="btns grow"><button type="button" class="primary" data-act="backup">Sauvegarde complète</button><button type="button" data-act="import">Importer un fichier</button></div><p class="note" style="margin-top:10px">Les projets restent sur cet appareil. Gardez régulièrement le fichier de sauvegarde dans Google Drive ou WhatsApp : il permet de tout retrouver avec « Importer un fichier ». Les photos de chantier se sauvegardent à part, dans Chantier.</p></div>
+  <div class="card"><h2>À propos</h2><p class="sub" style="margin:8px 0 12px">MupELEC™ ${APPV}, ${BTXT()}<br>Édité par MUPGLOBAL SARL, Lubumbashi<br>WhatsApp +243 995 679 353</p><div class="btns grow"><button type="button" data-act="upd">Vérifier les mises à jour</button><a class="btnlink" href="#aide">Aide</a></div></div></div></div>`;
+}
+/* fiche du projet, dans les paramètres */
+function infCard(){const I=S.inf||{};return `<div class="card"><h2 style="margin-bottom:12px">Fiche du projet</h2><div class="im0">${batImg(S)}</div><div class="btns grow" style="margin-bottom:12px"><button type="button" data-nx="img">${I.img?'Changer la photo':'Ajouter une photo du bâtiment'}</button>${I.img?'<button type="button" data-nx="imgx">Retirer la photo</button>':''}</div><div class="fgrid">${fld('nf_code','Code',I.code||'')}${sel('nf_cat','Bâtiment',I.cat||'',[['','À choisir'],...Object.entries(BAT).map(([k,b])=>[k,b[0]])])}${fld('nf_chef','Chef de projet',I.chef||'','text','full')}<label class="f full">Description<textarea class="ta" id="nf_desc" maxlength="400">${esc(I.desc||'')}</textarea></label></div></div>`}
+/* ---- assistant de création ---- */
+let WZ=null;
+const WZ0=()=>({st:0,name:'',code:nextCode(),desc:'',cat:'mai',cli:'',ncli:'',lieu:'',img:'',usage:'logement',nb:0,ne:0,alim:'mono',pos:'public',ref:'nf2024',pose:'B',temp:'30',lbr:15,ge:'0',chef:'',auteur:issuerName()||'',inst:'',deb:'',fin:'',go:'schemas:crq'});
+const WZT=['Informations','Bâtiment','Alimentation','Équipe et dates','Confirmation'];
+const WZG=[['schemas:crq','Partir d\'un croquis ou d\'un plan','Photo, image, PDF ou DXF : les pièces sont détectées','pla','a'],['pieces','Saisir les pièces à la main','Nom et dimensions de chaque pièce','bat','t'],['circuits','Saisir directement les circuits','Si vous connaissez déjà les appareils','cir','c']];
+function wzOpen(o){if(locked())return openLic(LOCKMSG);if(!canCreate())return;if(!WZ||o)WZ=Object.assign(WZ0(),o);if(route==='nouveau')render();else location.hash='#nouveau'}
+const wzEtg=w=>['Rez-de-chaussée',...Array.from({length:+w.ne},(_,i)=>'Étage '+(i+1)),...Array.from({length:+w.nb},(_,i)=>+w.nb>1?'Sous-sol '+(i+1):'Sous-sol')];
+function vNouveau(){
+  if(locked())return licBar();if(!WZ)WZ=WZ0();const w=WZ,n=w.st,num=m=>Array.from({length:m+1},(_,i)=>[i,i]);
+  const B=[()=>`<div class="fgrid">${fld('nz_name','Nom du projet',w.name,'text','full')}${fld('nz_code','Code',w.code)}${fld('nz_lieu','Ville, adresse',w.lieu)}${sel('nz_cli','Client',w.cli,cliOpts(),'full')}${w.cli?'':fld('nz_ncli','Ou nouveau client : nom',w.ncli,'text','full')}<label class="f full">Description (facultatif)<textarea class="ta" id="nz_desc" maxlength="400">${esc(w.desc)}</textarea></label></div>`,
+   ()=>`<h3>Type de bâtiment</h3><div class="tys">${Object.entries(BAT).map(([k,b])=>`<button type="button" data-nx="cat:${k}" aria-pressed="${k===w.cat}">${batSvg(k)}<span>${b[0]}</span></button>`).join('')}</div><div class="fgrid" style="margin-top:14px">${sel('nz_ne','Étages (sans le RDC)',w.ne,num(30))}${sel('nz_nb','Sous-sols',w.nb,num(5))}${sel('nz_usage','Règles à appliquer',w.usage,Object.entries(USAGE),'full')}</div><h3 style="margin-top:16px">Photo du bâtiment (facultatif)</h3>${w.img?`<div class="im0"><img src="${w.img}" alt="Photo du bâtiment"></div>`:''}<div class="btns grow"><button type="button" data-nx="wimg">${w.img?'Changer la photo':'Choisir une photo'}</button>${w.img?'<button type="button" data-nx="wimgx">Retirer</button>':''}</div>`,
+   ()=>`<div class="fgrid">${sel('nz_alim','Alimentation',w.alim,[['mono','Monophasé 230 V'],['tri','Triphasé 400 V']],'full')}${sel('nz_pos','Alimentation depuis',w.pos,[['public','Réseau public basse tension'],['prive','Poste de transformation privé']],'full')}${sel('nz_ge','Groupe électrogène',w.ge,[['0','Non'],['1','Oui, à dimensionner ensuite']],'full')}${sel('nz_ref','Référentiel',w.ref,Object.entries(PROFILS).map(([k,f])=>[k,f.nom]),'full')}${sel('nz_pose','Mode de pose',w.pose,[['B','Encastré sous conduit (B)'],['C','Apparent / chemin de câbles (C)']],'full')}${sel('nz_temp','Température',w.temp,[[25,'25 °C'],[30,'30 °C'],[35,'35 °C'],[40,'40 °C'],[45,'45 °C']])}${fld('nz_lbr','Compteur → tableau (m)',w.lbr,'number')}</div><p class="note" style="margin-top:10px">Mesurez la distance entre le compteur et le tableau : elle fixe la section du câble d'arrivée.</p>`,
+   ()=>`<div class="fgrid">${fld('nz_chef','Chef de projet',w.chef,'text','full')}${fld('nz_auteur','Étude réalisée par',w.auteur,'text','full')}${fld('nz_inst','Chef de chantier ou installateur',w.inst,'text','full')}${fld('nz_deb','Début prévu',w.deb,'date')}${fld('nz_fin','Fin prévue',w.fin,'date')}</div><p class="note" style="margin-top:10px">Tout est facultatif et modifiable plus tard.</p>`,
+   ()=>`<div class="im0">${w.img?`<img src="${w.img}" alt="">`:batSvg(w.cat)}</div><dl class="dl dg">${[['Projet',[w.code,w.name].filter(Boolean).join(' – ')],['Client',w.cli&&DB.clients[w.cli]?DB.clients[w.cli].n:w.ncli],['Lieu',w.lieu],['Bâtiment',`${BAT[w.cat][0]}, ${wzEtg(w).length} niveau${wzEtg(w).length>1?'x':''}`],['Alimentation',`${w.alim==='tri'?'Triphasé 400 V':'Monophasé 230 V'}${w.ge==='1'?', avec groupe':''}`],['Compteur → tableau',String(w.lbr).replace('.',',')+' m'],['Référentiel',PROFILS[w.ref].nom],['Chef de projet',w.chef],['Dates',w.deb||w.fin?`${w.deb?dFr(w.deb):'?'} au ${w.fin?dFr(w.fin):'?'}`:'']].map(r=>`<dt>${r[0]}</dt><dd style="overflow-wrap:anywhere">${esc(r[1])||'Non indiqué'}</dd>`).join('')}</dl><h3 style="margin-top:18px">Commencer par</h3><div class="chs">${WZG.map(g=>`<button type="button" data-nx="wgo:${g[0]}" aria-pressed="${g[0]===w.go}"><span class="ic ${g[4]}">${svgI(NI[g[3]])}</span><span>${g[1]}<small>${g[2]}</small></span></button>`).join('')}</div>`];
+  return `<div class="wz">${WZT.map((t,i)=>`<div class="${i<n?'ok':i===n?'on':''}"${i===n?' aria-current="step"':''}><i>${i<n?'✓':i+1}</i>${t}</div>`).join('')}</div>
+  <div class="card"><h2 style="margin-bottom:14px">${n+1}. ${WZT[n]}</h2>${B[n]()}</div>
+  <div class="pn2"><button type="button" data-nx="${n?'wprev':'wquit'}">${n?'‹ Précédent':'Annuler'}</button><button type="button" class="primary" data-nx="${n<4?'wnext':'wok'}">${n<4?'Suivant ›':'Créer le projet'}</button></div>`;
+}
+function wzCheck(){const w=WZ;if(w.st===0&&!w.name.trim()){toast('Donnez un nom au projet');$('nz_name')&&$('nz_name').focus();return false}if(w.st===3&&w.deb&&w.fin&&w.fin<w.deb){toast('La fin prévue est avant le début');return false}return true}
+function wzCreate(){
+  const w=WZ;if(!w||!canCreate())return;if(!w.name.trim()){w.st=0;render();return toast('Donnez un nom au projet')}
+  let cli=w.cli;const nc=cleanCli({n:w.ncli});if(!cli&&nc.n.trim()){const ex=Object.entries(DB.clients).find(([,c])=>aidN(c.n.trim())===aidN(nc.n.trim()));if(ex)cli=ex[0];else if(Object.keys(DB.clients).length<1000){cli='k'+Date.now().toString(36);DB.clients[cli]=nc}}
+  const b=BLANK(),p=fix(Object.assign(b,{name:w.name.trim(),lieu:w.lieu.trim(),auteur:w.auteur.trim(),cli,usage:w.usage,pos:w.pos,ref:w.ref,alim:w.alim,pose:w.pose,temp:w.temp,lbr:w.lbr,etg:wzEtg(w),inf:{code:w.code,desc:w.desc,chef:w.chef,cat:w.cat,img:w.img}}));
+  p.ch.deb=isoOk(w.deb);p.ch.fin=isoOk(w.fin);p.ch.chef=str(w.inst,60).trim();if(w.ge==='1')p.ge=cleanGe(Object.assign({},p.ge,{on:1}),0);
+  const id='p'+Date.now().toString(36);DB.list[id]=p;DB.cur=id;S=p;const g=w.go;WZ=null;navTo(g);toast('Projet créé')}
+function nxAct(a,b){
+  const [k,...q]=a.split(':'),v=q.join(':');
+  if(k==='vue'){prjV=prjV==='liste'?'cartes':'liste';try{localStorage.setItem('mupelec-vue',prjV)}catch(e){}return render()}
+  if(k==='wquit'){WZ=null;location.hash='#projets';return}
+  if(locked())return openLic(LOCKMSG);
+  if(k==='dup')return dupProj(v);
+  if(k==='arc'){const p=DB.list[v];if(!p)return;const on=!isArc(p);infSet(p,'arc',on?1:0);const y=scrollY;render();scrollTo(0,y);return toast(on?'Projet archivé : retrouvez-le avec le filtre « Archivés »':'Projet rétabli')}
+  if(k==='img'||k==='wimg'){imgFor=k;$('imgIn').value='';$('imgIn').click();return}
+  if(k==='imgx'){infSet(S,'img','');return render()}
+  if(!WZ)return;const y=scrollY;
+  if(k==='wimgx'){WZ.img='';render();return scrollTo(0,y)}
+  if(k==='cat'&&BAT[v]){WZ.cat=v;if(BAT[v][1])WZ.usage=BAT[v][1];render();return scrollTo(0,y)}
+  if(k==='wgo'){WZ.go=v;render();return scrollTo(0,y)}
+  if(k==='wprev'){WZ.st=Math.max(0,WZ.st-1);render();return scrollTo(0,0)}
+  if(k==='wnext'){if(wzCheck()){WZ.st=Math.min(4,WZ.st+1);render();scrollTo(0,0)}return}
+  if(k==='wok')wzCreate();
+}
+let imgFor='img';
+$('imgIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f||locked())return;const p=S,w=WZ;try{const d=await imgSmall(f);if(imgFor==='img')infSet(p,'img',d);else if(w)w.img=d;const y=scrollY;render();scrollTo(0,y);toast('Photo ajoutée')}catch(x){toast('Cette image ne peut pas être lue')}});
+/* ---- recherche et notifications ---- */
+function findAll(t){
+  const q=aidN(t).split(/\s+/).filter(Boolean);if(!q.length)return [];const ok=(...x)=>{const h=aidN(x.join(' '));return q.every(w=>h.includes(w))},o=[];
+  Object.entries(DB.list).forEach(([id,p])=>{const c=(cliOf(p)||{n:''}).n;if(ok(codeN(p),p.lieu,c))o.push(['due:'+id+':accueil',codeN(p),'Projet'+(c?' · '+c:'')])});
+  Object.entries(DB.clients).forEach(([id,c])=>{if(ok(c.n,c.ct,c.tel))o.push(['cli:'+id,c.n,'Client'])});
+  MENU.forEach(g=>g[1].forEach(m=>{if(ok(m[1],g[0]))o.push(['nav:'+m[0],m[1],'Module · '+g[0]])}));
+  S.circuits.forEach((c,i)=>{if(ok(c.name,(TYPES[c.type]||{}).label||''))o.push(['cir:'+i,`${pad2(i+1)} ${c.name}`,'Circuit du projet ouvert'])});
+  S.rooms.forEach(r=>{if(ok(r.name))o.push(['nav:pieces',rName(r),'Pièce du projet ouvert'])});
+  AID.forEach(a=>{if(ok(a[1],a[4]))o.push(['aid:'+a[1],a[1],'Aide'])});return o.slice(0,40);
+}
+const srRows=L=>L.map(x=>`<button type="button" data-gq="${esc(x[0])}"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></button>`).join('');
+const SHC='<span class="sp"></span><button type="button" data-sh="cancel">Fermer</button>';
+function openFind(){openSheet('Rechercher',`<label class="f">Projet, client, circuit, pièce, module ou aide<input id="q_all" type="search" autocomplete="off"></label><div class="sr" id="q_res"></div>`,SHC,{focus:1})}
+const bellL=()=>[...projStats().filter(s=>!isArc(s.p)).flatMap(s=>s.bad.map(b=>['due:'+s.id+':accueil',b[1],codeN(s.p)+' · point bloquant'])),...dues().filter(d=>d.late&&!isArc(DB.list[d.id])).map(d=>[`due:${d.id}:${d.r}`,`${d.t}${d.x?' : '+d.x:''}`,`${d.p} · en retard depuis le ${dFr(d.d)}`])];
+function bellPaint(){const n=bellL().length;$('bellN').textContent=n>99?'99+':n;$('bellN').hidden=!n;$('btnBell').setAttribute('aria-label',n?`Notifications : ${n}`:'Notifications : aucune')}
+function openBell(){const L=bellL();openSheet('Notifications',L.length?`<div class="sr">${srRows(L.slice(0,40))}</div>${L.length>40?`<p class="note">Et ${L.length-40} autres.</p>`:''}`:'<p class="note">Aucun point bloquant ni retard.</p>',SHC,null)}
+$('btnQ').addEventListener('click',openFind);$('btnQ2').addEventListener('click',openFind);$('btnBell').addEventListener('click',openBell);
+$('sheet').addEventListener('input',e=>{if(e.target.id==='q_all'){const L=findAll(e.target.value);$('q_res').innerHTML=L.length?srRows(L):e.target.value.trim()?'<p class="note">Aucun résultat.</p>':''}});
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-gq]');if(!b)return;const a=b.dataset.gq,i=a.indexOf(':'),k=a.slice(0,i),v=a.slice(i+1);closeSheet();
+  if(k==='nav')navTo(v);else if(k==='cir'){navTo('circuits');if(!locked())setTimeout(()=>S.circuits[+v]&&editCircuit(+v),60)}else if(k==='cli'){cliSel=v;navTo('clients')}else if(k==='aid'){aidQ=v;navTo('aide')}
+  else if(k==='due'){const [id,r]=v.split(':');if(DB.list[id]){DB.cur=id;S=DB.list[id];navTo(r)}}});
+
 function printDoc(kind,arg){
   if(kind==='ch'&&PH.id!==DB.cur){phLoad().then(()=>printDoc('ch'));return}
   R=compute();
-  if(!String(issuerName()||'').trim()){toast('Renseignez d\'abord l\'entreprise émettrice des documents');location.hash='#projet';return}
+  if(!String(issuerName()||'').trim()){toast('Renseignez d\'abord l\'entreprise émettrice des documents');location.hash='#profil';return}
   if(['note','tech','conf','fiches','etu'].includes(kind)&&R.horsDomaine.length){toast('Étude hors du domaine du logiciel : ce document n\'est pas imprimé');return}
   if(['conf','fiches','etu'].includes(kind)&&!R.cs.length){toast('Ajoutez d\'abord des circuits');return}
   let el=$('print');if(!el){el=document.createElement('div');el.id='print';document.body.appendChild(el)}
@@ -3550,7 +3753,7 @@ function licCard(){
     <div class="btns grow" style="margin-top:10px"><button type="button" class="primary" data-act="activate">Activer la licence</button></div>
     <p class="note" style="margin-top:8px">Une licence par appareil. MUPGLOBAL SARL · ${PHONE}</p></div>`;
 }
-function openLic(m){if(m)toast(m);if(route!=="accueil")location.hash="#accueil";setTimeout(()=>{const c=$("licCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},120)}
+function openLic(m){if(m)toast(m);if(route!=="profil")location.hash="#profil";setTimeout(()=>{const c=$("licCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},120)}
 function activate(){
   const raw=($("licKey")||{}).value||"";const r=checkKey(raw);
   if(!r.ok){toast(r.why==="vide"?"Collez d'abord la clé reçue de MUPGLOBAL SARL":r.why);return}
