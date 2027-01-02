@@ -1,10 +1,11 @@
 {
- "build": "202701021000",
+ "build": "202701021100",
  "ver": "2.3",
  "notes": [
-  "Nouveau visuel : accueil, compteurs, modules, recherche et notifications",
-  "Assistant de création de projet en cinq étapes",
-  "Projets en cartes, avec photo, code, avancement et archives",
-  "Licence, entreprise et sauvegarde réunies dans Profil"
+  "Bibliothèque de récepteurs et puissance par pièce",
+  "Bilan par catégorie et équilibrage des phases",
+  "Comparaison des câbles cuivre et aluminium",
+  "Schémas de terre, points de court-circuit et distribution",
+  "Luminaires, éclairage de sécurité et courants faibles"
  ]
 }
