@@ -1,8 +1,1 @@
-{
- "build": "202701020630",
- "ver": "2.3",
- "notes": [
-  "Les nouveautés s'affichent en haut de l'accueil après chaque mise à jour",
-  "Date et numéro de la mise à jour visibles en bas de l'accueil"
- ]
-}
+{"build": "202701020900", "ver": "2.3", "notes": ["Correction : MupELEC s'ouvre de nouveau normalement après l'utilisation du travail en équipe."]}

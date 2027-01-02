@@ -375,7 +375,7 @@ const PROFILS={
 };
 const RMAP={ecl:['sE','iE','ptE'],pc:['sP','iP','ptP'],spe:['sS','iS','pt1'],cuis:['sC','iC','pt1'],ce:['sCe','iCe','pt1'],clim:['sCl','iCl','pt1'],pompe:['sM','iM','pt1'],tri:['sM','','pt1'],autre:['sE','','']};
 const USAGE={logement:'Habitation',commercial:'Commercial, bureaux',industriel:'Industriel',institutionnel:'École, hôpital, hôtel, administration'};
-const BUILD='202701020630';
+const BUILD='202701020900';
 const EXAMPLE={
   name:'Villa plain-pied, 3 chambres (exemple)',lieu:'Lubumbashi, Haut-Katanga',auteur:'MupGlobal SARL',
   alim:'tri',pose:'B',temp:'30',ks:'auto',res:20,lbr:25,tabRoom:3,
@@ -3248,7 +3248,7 @@ const SYL={ch:['tasks','jour','ano','sup','dep','enc','bc'],mt:['vis','pan']},SY
 const SYN={etu:'Étude : circuits, pièces et plan',adm:'Nom, lieu, client et étape',doc:'Dossier et études avancées',dev:'Réglages du devis','ch.h':'Chef et dates du chantier','mt.h':'Garantie et contact','ctl.h':'Réception : responsable et réserves'};
 const SYR={tasks:'Tâche',jour:'Journal',ano:'Anomalie',sup:'Travail supplémentaire',dep:'Dépense',enc:'Paiement du client',bc:'Bon de commande',vis:'Visite',pan:'Panne'};
 function cleanMe(o){o=o&&typeof o==='object'?o:{};return {n:str(o.n,40),r:clampI(o.r,0,5,1)}}
-const syKey=k=>typeof k==='string'&&k.length<170&&/^(etu|adm|doc|dev|(ch|mt|ctl)\.)/.test(k);
+function syKey(k){return typeof k==='string'&&k.length<170&&/^(etu|adm|doc|dev|(ch|mt|ctl)\.)/.test(k)}
 function cleanSy(o){if(!o||typeof o!=='object'||!/^u[a-z0-9]{8,24}$/.test(o.u))return null;const r={u:o.u,lim:o.lim?1:0,v:{},h:{},j:[]},V=o.v&&typeof o.v==='object'?o.v:{},H=o.h&&typeof o.h==='object'?o.h:{};Object.keys(V).slice(0,6000).forEach(k=>{if(!syKey(k)||!V[k]||typeof V[k]!=='object')return;const c={};Object.keys(V[k]).slice(0,40).forEach(d=>{const n=clampI(V[k][d],0,1e7,0);if(/^[a-z0-9]{4,12}$/.test(d)&&n)c[d]=n});r.v[k]=c;r.h[k]=H[k]?str(H[k],14):0});
   r.j=(Array.isArray(o.j)?o.j:[]).slice(-300).map(x=>({t:/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x&&x.t)?x.t:'',w:str(x&&x.w,40),r:clampI(x&&x.r,0,5,5),a:str(x&&x.a,160),k:syKey(x&&x.k)?x.k:''})).filter(x=>x.t&&x.a);return r}
 const syHash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
