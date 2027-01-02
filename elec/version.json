@@ -1,11 +1,9 @@
 {
- "build": "202701021700",
+ "build": "202701021800",
  "ver": "2.3",
  "notes": [
-  "Copier un étage avec ses circuits et son plan",
-  "Écrire du texte sur le plan 2D, imprimé sur les planches A3",
-  "Dossier des ouvrages exécutés à remettre au client",
-  "Journal des modifications : ancienne et nouvelle valeur",
-  "Importer vos prix depuis Excel"
+  "Images de bâtiments en 3D réaliste",
+  "Nouvel accueil avec reprise du projet en cours",
+  "Choix du type de bâtiment plus clair"
  ]
 }
