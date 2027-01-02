@@ -1,10 +1,10 @@
 {
- "build": "202701021300",
+ "build": "202701021400",
  "ver": "2.3",
  "notes": [
-  "Tableaux en cascade : un tableau divisionnaire peut en alimenter un autre, sur trois niveaux",
-  "Chutes de tension, courts-circuits et sélectivité calculés sur tout le chemin",
-  "Schémas et dossier PDF adaptés",
-  "Équipe : mettez à jour tous les téléphones avant d'échanger un projet en cascade"
+  "Retoucher les schémas : notes, flèches et cadres à faire glisser",
+  "Unifilaire : changer l'ordre des circuits et des tableaux",
+  "Les retouches s'impriment dans les PDF, sans changer les calculs",
+  "Équipe : mettez à jour tous les téléphones avant d'échanger un projet retouché"
  ]
 }
