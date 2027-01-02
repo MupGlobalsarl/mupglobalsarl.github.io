@@ -1,9 +1,11 @@
 {
- "build": "202701021600",
+ "build": "202701021700",
  "ver": "2.3",
  "notes": [
-  "MupELEC en anglais et en swahili (à relire) : Profil, puis « Langue »",
-  "Documents imprimés en français ou en anglais",
-  "Améliorations internes"
+  "Copier un étage avec ses circuits et son plan",
+  "Écrire du texte sur le plan 2D, imprimé sur les planches A3",
+  "Dossier des ouvrages exécutés à remettre au client",
+  "Journal des modifications : ancienne et nouvelle valeur",
+  "Importer vos prix depuis Excel"
  ]
 }
